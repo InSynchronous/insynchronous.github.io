@@ -1,0 +1,209 @@
+// Minimal Markdown renderer. No dependencies, no dangerouslySetInnerHTML —
+// everything is built from React elements, so raw HTML in posts is inert.
+// Supports: headings, paragraphs, bold, italic, inline code, links, images,
+// fenced code blocks, unordered/ordered lists, blockquotes, tables, hr.
+
+function renderInline(text, prefix) {
+  const out = []
+  const re = /(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*|\*[^*]+\*)/g
+  let last = 0
+  let m
+  let i = 0
+  while ((m = re.exec(text)) !== null) {
+    if (m.index > last) out.push(text.slice(last, m.index))
+    const tok = m[0]
+    const key = `${prefix}-${i++}`
+    if (tok.startsWith('![')) {
+      const mt = /!\[([^\]]*)\]\(([^)]+)\)/.exec(tok)
+      if (mt) out.push(<img key={key} src={mt[2]} alt={mt[1]} loading="lazy" />)
+      else out.push(tok)
+    } else if (tok.startsWith('[')) {
+      const mt = /\[([^\]]+)\]\(([^)]+)\)/.exec(tok)
+      if (mt) {
+        const href = mt[2]
+        const external = /^(https?:|mailto:)/.test(href)
+        out.push(
+          <a
+            key={key}
+            href={href}
+            {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
+          >
+            {mt[1]}
+          </a>,
+        )
+      } else out.push(tok)
+    } else if (tok.startsWith('`')) {
+      out.push(<code key={key}>{tok.slice(1, -1)}</code>)
+    } else if (tok.startsWith('**')) {
+      out.push(<strong key={key}>{tok.slice(2, -2)}</strong>)
+    } else {
+      out.push(<em key={key}>{tok.slice(1, -1)}</em>)
+    }
+    last = m.index + tok.length
+  }
+  if (last < text.length) out.push(text.slice(last))
+  return out
+}
+
+function isTableDivider(line) {
+  return /^\|?[\s:|-]+\|?[\s:|-]*$/.test(line) && line.includes('-')
+}
+
+function splitRow(line) {
+  return line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split('|')
+    .map((c) => c.trim())
+}
+
+export default function Markdown({ text }) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n')
+  const blocks = []
+  let i = 0
+  let n = 0
+  const key = () => `b${n++}`
+
+  while (i < lines.length) {
+    const line = lines[i]
+
+    // Fenced code block
+    if (line.startsWith('```')) {
+      const lang = line.slice(3).trim()
+      const buf = []
+      i++
+      while (i < lines.length && !lines[i].startsWith('```')) {
+        buf.push(lines[i])
+        i++
+      }
+      i++ // closing fence
+      blocks.push(
+        <figure className="md-code" key={key()}>
+          {lang && <figcaption>{lang}</figcaption>}
+          <pre>
+            <code>{buf.join('\n')}</code>
+          </pre>
+        </figure>,
+      )
+      continue
+    }
+
+    // Headings
+    const heading = /^(#{1,4})\s+(.*)$/.exec(line)
+    if (heading) {
+      const level = heading[1].length
+      const Tag = `h${level + 1}` // h1 reserved for post title
+      blocks.push(
+        <Tag key={key()} className="md-heading">
+          {renderInline(heading[2], `h${n}`)}
+        </Tag>,
+      )
+      i++
+      continue
+    }
+
+    // Horizontal rule
+    if (/^---+$/.test(line.trim())) {
+      blocks.push(<hr key={key()} className="md-hr" />)
+      i++
+      continue
+    }
+
+    // Table
+    if (
+      line.includes('|') &&
+      i + 1 < lines.length &&
+      isTableDivider(lines[i + 1])
+    ) {
+      const head = splitRow(line)
+      i += 2
+      const rows = []
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim() !== '') {
+        rows.push(splitRow(lines[i]))
+        i++
+      }
+      blocks.push(
+        <div className="md-table-wrap" key={key()}>
+          <table className="md-table">
+            <thead>
+              <tr>
+                {head.map((c, ci) => (
+                  <th key={ci}>{renderInline(c, `th${n}-${ci}`)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((r, ri) => (
+                <tr key={ri}>
+                  {r.map((c, ci) => (
+                    <td key={ci}>{renderInline(c, `td${n}-${ri}-${ci}`)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>,
+      )
+      continue
+    }
+
+    // Blockquote
+    if (/^>\s?/.test(line)) {
+      const buf = []
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        buf.push(lines[i].replace(/^>\s?/, ''))
+        i++
+      }
+      blocks.push(
+        <blockquote key={key()} className="md-quote">
+          {renderInline(buf.join(' '), `q${n}`)}
+        </blockquote>,
+      )
+      continue
+    }
+
+    // Lists (single level — nested indents are flattened)
+    if (/^\s*([-*]|\d+\.)\s+/.test(line)) {
+      const ordered = /^\s*\d+\.\s+/.test(line)
+      const items = []
+      while (i < lines.length && /^\s*([-*]|\d+\.)\s+/.test(lines[i])) {
+        items.push(lines[i].replace(/^\s*([-*]|\d+\.)\s+/, ''))
+        i++
+      }
+      const Tag = ordered ? 'ol' : 'ul'
+      blocks.push(
+        <Tag key={key()} className="md-list">
+          {items.map((item, ii) => (
+            <li key={ii}>{renderInline(item, `li${n}-${ii}`)}</li>
+          ))}
+        </Tag>,
+      )
+      continue
+    }
+
+    // Blank line
+    if (line.trim() === '') {
+      i++
+      continue
+    }
+
+    // Paragraph (fold consecutive lines)
+    const buf = [line]
+    i++
+    while (
+      i < lines.length &&
+      lines[i].trim() !== '' &&
+      !lines[i].startsWith('```') &&
+      !/^(#{1,4})\s+/.test(lines[i]) &&
+      !/^>\s?/.test(lines[i]) &&
+      !/^\s*([-*]|\d+\.)\s+/.test(lines[i])
+    ) {
+      if (lines[i].includes('|') && i + 1 < lines.length && isTableDivider(lines[i + 1])) break
+      buf.push(lines[i].trim())
+      i++
+    }
+    blocks.push(<p key={key()}>{renderInline(buf.join(' '), `p${n}`)}</p>)
+  }
+
+  return <>{blocks}</>
+}

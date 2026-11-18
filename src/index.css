@@ -1,60 +1,75 @@
 *,
 *::before,
 *::after {
-	box-sizing: border-box;
-	margin: 0;
-	padding: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 :root {
-	--bg: #0a0a0f;
-	--bg-card: rgba(255, 255, 255, 0.03);
-	--bg-card-hover: rgba(255, 255, 255, 0.06);
-	--navbar-bg-scrolled: rgba(10, 10, 15, 0.85);
-	--skill-bar-bg: rgba(255, 255, 255, 0.05);
-	--text: #a1a1aa;
-	--text-heading: #f4f4f5;
-	--accent: #a78bfa;
-	--accent-dim: rgba(167, 139, 250, 0.15);
-	--border: rgba(255, 255, 255, 0.06);
-	--font: "Inter", system-ui, sans-serif; /* It doesnt matter that much lol*/
+  --bg: #0a0b0d;
+  --bg-raised: #101214;
+  --ink: #eceee9;
+  --muted: #a3a8ab;
+  --faint: #6d7276;
+  --line: rgba(236, 238, 233, 0.1);
+  --line-soft: rgba(236, 238, 233, 0.06);
+  --accent: #3d8bff;
+  --accent-dim: rgba(61, 139, 255, 0.14);
+  --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
-	font-family: var(--font);
-	color-scheme: dark;
-	color: var(--text); /* imo css has the worst naming ever, this is why tailwind exists smh */
-	background: var(--bg);
-	scroll-behavior: smooth;
-	-webkit-font-smoothing: antialiased; /* 67% success rate */
+  font-family: var(--sans);
+  color-scheme: dark;
+  color: var(--muted);
+  background: var(--bg);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
 }
-
 
 body {
   min-height: 100vh;
-}
-
-::-webkit-scrollbar {
-  width: 6px;
-}
-
-::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(167, 139, 250, 0.3);
-  border-radius: 3px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(167, 139, 250, 0.5);
-}
-
-html {
-  scrollbar-color: rgba(167, 139, 250, 0.3) transparent;
-  scrollbar-width: thin;
+  background: var(--bg);
+  font-feature-settings: "tnum" 1, "ss01" 1;
 }
 
 ::selection {
-  background: var(--accent-dim);
-  color: var(--text-heading);
+  background: var(--accent);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2d31;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3a3e42;
+}
+
+html {
+  scrollbar-color: #2a2d31 transparent;
+  scrollbar-width: thin;
+}
+
+section[id],
+footer[id] {
+  scroll-margin-top: 4.5rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    scroll-behavior: auto;
+  }
 }

@@ -1,51 +1,122 @@
-import { useState, useEffect } from "react"
+import { useEffect, useState } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-const links = [
-  { label: "Home", href: "#hero" },
-  { label: 'About', href: '#about' },
-  { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
-  { label: 'Contact', href: '#contact' },
+export const CONTACT_EVENT = 'open-contact'
+
+export function scrollToId(id) {
+  const el = document.getElementById(id)
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+const sections = [
+  { label: 'About', id: 'about', index: '01' },
+  { label: 'Toolkit', id: 'skills', index: '02' },
+  { label: 'Projects', id: 'projects', index: '03' },
 ]
 
 export default function Navbar() {
-  const [active, setActive] = useState('');
-  const [scrolled, setScrolled] = useState(false);
+  const [scrolled, setScrolled] = useState(false)
+  const [open, setOpen] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const onBlog = location.pathname.startsWith('/blog')
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 50)
-    window.addEventListener('scroll', onScroll)
+    const onScroll = () => setScrolled(window.scrollY > 24)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActive(`#${entry.target.id}`)
-          }
-        }
-      },
-      { rootMargin: '-50% 0px -50% 0px' }
-    )
-    for (const { href } of links) {
-      const el = document.querySelector(href)
-      if (el) observer.observe(el)
+    setOpen(false)
+  }, [location.pathname])
+
+  function go(id) {
+    setOpen(false)
+    if (location.pathname !== '/') {
+      navigate('/')
+      // Wait a tick for Home to mount before scrolling.
+      setTimeout(() => scrollToId(id), 90)
+    } else {
+      scrollToId(id)
     }
-    return () => observer.disconnect()
-  }, [])
+  }
+
+  function contact() {
+    setOpen(false)
+    window.dispatchEvent(new CustomEvent(CONTACT_EVENT))
+  }
 
   return (
-    <nav className={`navbar${scrolled ? 'scrolled' : ''}`}> {/* Fancy ahh way to just let the css know*/}
-      <a href="https://github.com/InSynchronous" className="logo" target="_blank" rel="noopener noreferrer">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z" /></svg>
-      </a>
-      <div className="nav-links">
-        {links.map(({ label, href }) => (
-          <a key={href} href={href} className={active === href ? 'active' : ''}>{label}</a>
-        ))}
+    <nav className={`navbar${scrolled ? ' scrolled' : ''}`}>
+      <div className="wrap nav-inner">
+        <Link to="/" className="brand" aria-label="Home">
+          <span className="brand-path">~/ahsan</span>
+          <span className="brand-caret" aria-hidden="true" />
+        </Link>
+
+        <div className="nav-links">
+          {sections.map(({ label, id, index }) => (
+            <button
+              key={id}
+              type="button"
+              className="nav-link"
+              onClick={() => go(id)}
+            >
+              <span className="nav-index">{index}</span>
+              {label}
+            </button>
+          ))}
+          <Link
+            to="/blog"
+            className={`nav-link${onBlog ? ' active' : ''}`}
+          >
+            <span className="nav-index">04</span>
+            Blog
+          </Link>
+          <button type="button" className="nav-cta" onClick={contact}>
+            Contact
+          </button>
+        </div>
+
+        <button
+          type="button"
+          className="nav-menu-btn"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-label={open ? 'Close menu' : 'Open menu'}
+        >
+          {open ? 'Close' : 'Menu'}
+        </button>
       </div>
+
+      {open && (
+        <div className="nav-panel">
+          {sections.map(({ label, id, index }) => (
+            <button
+              key={id}
+              type="button"
+              className="nav-panel-link"
+              onClick={() => go(id)}
+            >
+              <span className="nav-index">{index}</span>
+              {label}
+            </button>
+          ))}
+          <Link to="/blog" className="nav-panel-link">
+            <span className="nav-index">04</span>
+            Blog
+          </Link>
+          <button
+            type="button"
+            className="nav-panel-link nav-panel-cta"
+            onClick={contact}
+          >
+            Contact
+          </button>
+        </div>
+      )}
     </nav>
   )
 }

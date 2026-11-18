@@ -1,86 +1,134 @@
-import { useRef, useMemo } from 'react'
+import { Suspense, useEffect, useRef } from 'react'
+import { SRGBColorSpace, BackSide } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Float, MeshDistortMaterial, Sparkles } from '@react-three/drei'
-import { EffectComposer, Bloom } from '@react-three/postprocessing'
+import { Stars, Trail, useTexture } from '@react-three/drei'
 
-function FloatingShape({ position, color, speed, distort, scale = 1 }) {
-  const ref = useRef();
-  useFrame(({ clock }) => {
-    ref.current.rotation.x = clock.getElapsedTime() * speed * 0.3
-    ref.current.rotation.y = clock.getElapsedTime() * speed * 0.2
-  })
+const TEX_URL = `${import.meta.env.BASE_URL}textures/earth.jpg`
+const ACCENT = '#3d8bff'
+
+function useReducedMotion() {
   return (
-    <Float speed={speed} rotationIntensity={0.6} floatIntensity={1.2}>
-      <mesh ref={ref} position={position} scale={scale}>
-        <icosahedronGeometry args={[2.0, 0]} />
-        <MeshDistortMaterial
-          color={color}
-          speed={3}
-          distort={distort}
-          roughness={0.5}
-          metalness={0.3}
-          transparent
-          opacity={0.85}
-        />
-      </mesh>
-    </Float>
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
 }
 
-function CentralGlow() {
-  const ref = useRef()
+// Textured earth. Lives in its own Suspense boundary so a slow texture
+// can never blank the rest of the scene — it just pops in when ready.
+function Earth() {
+  const map = useTexture(TEX_URL)
+  useEffect(() => {
+    // Three.js requires setting colorSpace imperatively after load;
+    // there is no declarative equivalent in this R3F version.
+    // eslint-disable-next-line react-hooks/immutability
+    map.colorSpace = SRGBColorSpace
+    map.needsUpdate = true
+  }, [map])
+  const ref = useRef(null)
+  const reduce = useReducedMotion()
+
   useFrame(({ clock }) => {
-    const t = clock.getElapsedTime()
-    ref.current.scale.setScalar(1 + Math.sin(t * 0.5) * 0.05)
+    if (reduce || !ref.current) return
+    ref.current.rotation.y = clock.getElapsedTime() * 0.05
   })
+
   return (
-    <mesh ref={ref} position={[0, 0, 0]}>
-      <sphereGeometry args={[0.6, 16, 16]} />
-      <meshBasicMaterial color="#a78bfa" transparent opacity={0.3} />
-    </mesh>
+    <group>
+      <mesh ref={ref}>
+        <sphereGeometry args={[2, 48, 48]} />
+        <meshStandardMaterial map={map} roughness={0.9} metalness={0} />
+      </mesh>
+      <mesh scale={1.14}>
+        <sphereGeometry args={[2, 48, 48]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.07} side={BackSide} depthWrite={false} />
+      </mesh>
+    </group>
+  )
+}
+
+// A glowing dot on a circular orbit with a fading trail, plus a static
+// ring showing the full path. Cheap, legible, hard to make ugly.
+function DotSatellite({
+  radius,
+  speed,
+  phase = 0,
+  inclination = 0.42,
+  tiltZ = 0.18,
+  color = '#cfe1ff',
+  dotSize = 0.05,
+}) {
+  const dot = useRef(null)
+  const reduce = useReducedMotion()
+
+  useFrame(({ clock }) => {
+    if (!dot.current) return
+    const t = reduce ? phase : clock.getElapsedTime() * speed + phase
+    dot.current.position.set(Math.cos(t) * radius, 0, Math.sin(t) * radius)
+  })
+
+  return (
+    <group rotation={[inclination, 0, tiltZ]}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[radius, 0.006, 8, 160]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.35} />
+      </mesh>
+      <Trail width={1.6} length={4.5} color={color} attenuation={(w) => w * w}>
+        <mesh ref={dot}>
+          <sphereGeometry args={[dotSize, 12, 12]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+      </Trail>
+    </group>
+  )
+}
+
+function SceneContent() {
+  const tilt = useRef(null)
+  const reduce = useReducedMotion()
+
+  useTexture.preload(TEX_URL)
+
+  useFrame(({ pointer }) => {
+    if (reduce || !tilt.current) return
+    tilt.current.rotation.x += (0.18 + pointer.y * 0.1 - tilt.current.rotation.x) * 0.03
+    tilt.current.rotation.z += (pointer.x * 0.12 - tilt.current.rotation.z) * 0.03
+  })
+
+  return (
+    <group position={[2.9, 0.3, -1.6]}>
+      <group ref={tilt} rotation={[0.18, 0, 0]}>
+        <Suspense fallback={null}>
+          <Earth />
+        </Suspense>
+        <DotSatellite radius={3.1} speed={0.5} color="#cfe1ff" dotSize={0.05} />
+        <DotSatellite
+          radius={3.7}
+          speed={-0.32}
+          phase={2.4}
+          inclination={-0.3}
+          tiltZ={0.4}
+          color={ACCENT}
+          dotSize={0.04}
+        />
+      </group>
+    </group>
   )
 }
 
 export default function Scene() {
   return (
-    <div className="scene-container">
+    <div className="scene" aria-hidden="true">
       <Canvas
-        camera={{ position: [0, 0, 10], fov: 65 }}
-        dpr={[1, 1.5]}
-        gl={{ powerPreference: "high-performance", antialias: false }}
+        camera={{ position: [0, 0.6, 8], fov: 55 }}
+        dpr={[1, 1.25]}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
-        <color attach="background" args={['#07070d']} />
-        <fog attach="fog" args={['#07070d', 15, 30]} />
-
-        <ambientLight intensity={0.6} />
-        <directionalLight position={[5, 5, 5]} intensity={1.2} />
-        <pointLight position={[-5, -5, -5]} intensity={0.8} color="#a78bfa" />
-        <pointLight position={[5, -5, 5]} intensity={0.5} color="#818cf8" />
-
-        <Sparkles
-          count={80}
-          scale={30}
-          size={0.8}
-          speed={0.2}
-          color="#a78bfa"
-          opacity={0.25}
-        />
-
-        <CentralGlow />
-
-        <FloatingShape position={[-8, 5, -6]} color="#a78bfa" speed={0.6} distort={0.4} scale={2.0} />
-        <FloatingShape position={[8, -5, -7]} color="#818cf8" speed={0.4} distort={0.6} scale={1.8} />
-        <FloatingShape position={[-5, -6, -5]} color="#c084fc" speed={0.5} distort={0.3} scale={1.5} />
-        <FloatingShape position={[6, 6, -8]} color="#6366f1" speed={0.7} distort={0.5} scale={1.7} />
-
-        <EffectComposer>
-          <Bloom
-            intensity={0.15}
-            luminanceThreshold={0.5}
-            luminanceSmoothing={0.6}
-          />
-        </EffectComposer>
-
+        <ambientLight intensity={0.5} />
+        <directionalLight position={[-6, 3, 4]} intensity={2.4} color="#fff4e0" />
+        <directionalLight position={[5, -2, -3]} intensity={0.3} color={ACCENT} />
+        <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.4} />
+        <SceneContent />
       </Canvas>
     </div>
   )
