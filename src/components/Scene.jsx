@@ -122,8 +122,9 @@ export default function Scene() {
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
-        <ambientLight intensity={0.5} />
-        <directionalLight position={[-6, 3, 4]} intensity={2.4} color="#fff4e0" />
+        <ambientLight intensity={0.9} />
+        <directionalLight position={[-6, 3, 4]} intensity={3.2} color="#fff4e0" />
+        <directionalLight position={[3, 1, 7]} intensity={0.9} color="#ffffff" />
         <directionalLight position={[5, -2, -3]} intensity={0.3} color={ACCENT} />
         <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.4} />
         <SceneContent />

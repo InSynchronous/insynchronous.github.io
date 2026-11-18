@@ -24,7 +24,7 @@ export default function Hero() {
           </p>
         </Reveal>
         <Reveal delay={0.08}>
-          <h1 className="hero-name">Ahsan Ahmed</h1>
+          <h1 className="hero-name hero-glitch" data-text="Ahsan Ahmed">Ahsan Ahmed</h1>
         </Reveal>
         <Reveal delay={0.16}>
           <p className="lede">

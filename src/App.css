@@ -272,6 +272,46 @@
   margin-bottom: 1.25rem;
 }
 
+/* Monochrome glitch: brief slice displacements every few seconds.
+   White-on-white, so it reads as signal interference, not rainbow. */
+.hero-glitch {
+  position: relative;
+}
+
+.hero-glitch::before,
+.hero-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  opacity: 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.hero-glitch::before {
+  animation: glitch-a 6s infinite;
+}
+
+.hero-glitch::after {
+  animation: glitch-b 6s infinite;
+}
+
+@keyframes glitch-a {
+  0%, 91%, 100% { opacity: 0; transform: none; }
+  92% { opacity: 0.9; transform: translate(-6px, 2px); clip-path: inset(8% 0 62% 0); }
+  94% { opacity: 0.9; transform: translate(5px, -2px); clip-path: inset(56% 0 12% 0); }
+  96% { opacity: 0.9; transform: translate(-3px, 1px); clip-path: inset(30% 0 46% 0); }
+  97.5% { opacity: 0; transform: none; }
+}
+
+@keyframes glitch-b {
+  0%, 92%, 100% { opacity: 0; transform: none; }
+  93% { opacity: 0.75; transform: translate(5px, 1px); clip-path: inset(64% 0 8% 0); }
+  95% { opacity: 0.75; transform: translate(-5px, -1px); clip-path: inset(16% 0 70% 0); }
+  96.5% { opacity: 0; transform: none; }
+}
+
 .lede {
   font-size: clamp(1.02rem, 2vw, 1.25rem);
   line-height: 1.6;
@@ -1256,6 +1296,11 @@
   .modal,
   .brand-caret,
   .terminal-caret {
+    animation: none;
+  }
+
+  .hero-glitch::before,
+  .hero-glitch::after {
     animation: none;
   }
 
