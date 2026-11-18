@@ -7,22 +7,20 @@
 }
 
 :root {
-  --bg: #f2efe9;
-  --bg-raised: #e9e4d7;
-  --bg-dark: #101214;
-  --ink: #17191b;
-  --muted: #565a5e;
-  --faint: #8b908a;
-  --line: rgba(23, 25, 27, 0.16);
-  --line-soft: rgba(23, 25, 27, 0.08);
-  --hover: rgba(23, 25, 27, 0.045);
-  --accent: #2b4bff;
-  --accent-dim: rgba(43, 75, 255, 0.1);
+  --bg: #0a0b0d;
+  --bg-raised: #101214;
+  --ink: #eceee9;
+  --muted: #a3a8ab;
+  --faint: #6d7276;
+  --line: rgba(236, 238, 233, 0.1);
+  --line-soft: rgba(236, 238, 233, 0.06);
+  --accent: #3d8bff;
+  --accent-dim: rgba(61, 139, 255, 0.14);
   --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   font-family: var(--sans);
-  color-scheme: light;
+  color-scheme: dark;
   color: var(--muted);
   background: var(--bg);
   scroll-behavior: smooth;
@@ -53,15 +51,15 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c8c3b4;
+  background: #2a2d31;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #aaa496;
+  background: #3a3e42;
 }
 
 html {
-  scrollbar-color: #c8c3b4 transparent;
+  scrollbar-color: #2a2d31 transparent;
   scrollbar-width: thin;
 }
 
