@@ -37,7 +37,7 @@ function Earth() {
     <group>
       <mesh ref={ref}>
         <sphereGeometry args={[2, 48, 48]} />
-        <meshStandardMaterial map={map} roughness={0.9} metalness={0} />
+        <meshStandardMaterial map={map} roughness={0.9} metalness={0} color={[1.2, 1.2, 1.2]} />
       </mesh>
       <mesh scale={1.14}>
         <sphereGeometry args={[2, 48, 48]} />
@@ -121,10 +121,13 @@ export default function Scene() {
         camera={{ position: [0, 0.6, 8], fov: 55 }}
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => {
+          gl.toneMappingExposure = 1.4
+        }}
       >
         <ambientLight intensity={0.9} />
-        <directionalLight position={[-6, 3, 4]} intensity={3.2} color="#fff4e0" />
-        <directionalLight position={[3, 1, 7]} intensity={0.9} color="#ffffff" />
+        <directionalLight position={[-6, 3, 4]} intensity={3.2} color="#ffffff" />
+        <directionalLight position={[3, 1, 7]} intensity={1.1} color="#ffffff" />
         <directionalLight position={[5, -2, -3]} intensity={0.3} color={ACCENT} />
         <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.4} />
         <SceneContent />
