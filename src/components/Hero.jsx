@@ -28,8 +28,7 @@ export default function Hero() {
         </Reveal>
         <Reveal delay={0.16}>
           <p className="lede">
-            14 years old, building flight computers, autonomous drones, and
-            thrust-vector simulations. Schematic to firmware to flight.
+            14 years old. I build flight computers, drones, and rocket sims.
           </p>
         </Reveal>
         <Reveal delay={0.24}>

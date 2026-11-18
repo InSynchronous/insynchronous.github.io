@@ -5,7 +5,7 @@ const specs = [
   { term: 'Age', detail: '14 — high-school student' },
   { term: 'Focus', detail: 'Embedded systems, robotics, aerospace GNC' },
   {
-    term: 'Range',
+    term: 'Work',
     detail: 'Circuit design, PCB layout, firmware, control algorithms',
   },
   { term: 'Currently', detail: 'UltraHawk flight computer + ground station' },
@@ -27,22 +27,18 @@ export default function About() {
           <Reveal delay={0.08}>
             <div className="prose">
               <p>
-                I&apos;m Ahsan Ahmed, a 14-year-old student in the SF Bay Area
-                building embedded systems and autonomous robotics — mostly
-                where software meets hardware: aerospace, GNC code, and real
-                flight hardware.
+                I&apos;m Ahsan Ahmed, 14, in the SF Bay Area. I build embedded
+                systems and autonomous robots: flight computers, drones,
+                rocket sims. Mostly the part where software touches hardware.
               </p>
               <p>
-                My work spans circuit design and PCB layout through firmware
-                and control algorithms. What interests me most is the boundary
-                layer: how real-time software, sensors, and actuators come
-                together into machines that are stable and predictable in the
-                physical world.
+                Circuit design, PCB layout, firmware, control loops. I like
+                the boundary: sensors in, actuators out, and the math in
+                between that keeps it from crashing.
               </p>
               <p>
-                Everything I build is open source. The log on this site is
-                where I write down what worked, what broke, and the numbers
-                behind both.
+                Everything&apos;s open source. I write up what worked and
+                what broke in the blog.
               </p>
             </div>
           </Reveal>

@@ -18,7 +18,6 @@ export default function BlogIndex() {
             <h1 className="page-title">Blog</h1>
             <p className="page-sub">
               {posts.length} {posts.length === 1 ? 'entry' : 'entries'} — newest first.
-              Written on the bench, published as-is.
             </p>
           </Reveal>
 

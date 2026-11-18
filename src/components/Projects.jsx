@@ -8,7 +8,7 @@ const projects = [
     title: 'OrbitalX spacecraft sim',
     subtitle: 'Orbital analysis & real-time rendering',
     description:
-      'Spacecraft orbital analysis and simulation tech demo in C++ on the bgfx rendering abstraction — simulated Sony sensors and lenses, geostationary viewpoints, and a Dragon capsule where no Dragon has gone before.',
+      'Spacecraft orbital sim in C++ on bgfx. Simulated Sony sensors and lenses, geostationary viewpoints, ISS and Tiangong orbits.',
     tech: ['C++', 'bgfx', 'OpenGL', 'GLFW', 'Orbital mechanics'],
     url: 'https://github.com/InSynchronous/OrbitalX',
     image: `${base}projects/orbitalx.png`,
@@ -18,7 +18,7 @@ const projects = [
     title: 'UltraHawk flight computer',
     subtitle: 'Autonomous flight & stabilization',
     description:
-      'Autonomous drone frame with a custom 2-layer STM32-H7 flight computer running firmware written from scratch — IMU bring-up, sensor fusion, stabilization loop.',
+      'Custom 2-layer STM32-H7 flight computer for an autonomous drone frame. IMU bring-up over SPI, sensor fusion, stabilization loop. All firmware mine.',
     tech: ['C++', 'STM32-H7', 'Sensor fusion', 'PCB'],
     url: 'https://github.com/InSynchronous/UltraHawk',
     image: `${base}projects/ultrahawk.png`,
@@ -28,7 +28,7 @@ const projects = [
     title: 'UltraHawk ground station',
     subtitle: 'Telemetry & flight planning',
     description:
-      'Ground-station software for the UltraHawk airframe: flight planning, stabilization tuning, and real-time telemetry — built before the airframe flew so tuning existed from day one.',
+      'Ground-station software for the UltraHawk airframe: flight planning, stabilization tuning, live telemetry.',
     tech: ['C++', 'Qt', 'Telemetry', 'Cross-platform'],
     url: 'https://github.com/InSynchronous/UltraHawk-Basestation',
     image: `${base}projects/basestation.png`,
@@ -38,7 +38,7 @@ const projects = [
     title: 'VectorX TVC simulation',
     subtitle: 'Guidance, navigation & control',
     description:
-      '6DOF rocket simulation with two-axis thrust-vector control and rate-limited gimbals, written from scratch to study the control problem before building hardware.',
+      '6DOF rocket sim with two-axis thrust-vector control and rate-limited gimbals. Built to understand the control problem before hardware.',
     tech: ['Python', '6DOF dynamics', 'matplotlib', 'TVC'],
     url: 'https://github.com/InSynchronous/VectorX',
     image: `${base}projects/vectorx.png`,
@@ -48,7 +48,7 @@ const projects = [
     title: 'Raytracer',
     subtitle: '3D graphics & rendering',
     description:
-      'Software raytracer with global illumination and .OBJ import support — an exercise in physically-based light transport and performance-minded C++.',
+      'CPU raytracer with global illumination and .OBJ imports. Plain C++, no GPU.',
     tech: ['C++', 'Global illumination', '.OBJ', 'CMake'],
     url: 'https://github.com/InSynchronous/raytracer',
     image: `${base}projects/raytracer.png`,
