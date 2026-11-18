@@ -7,15 +7,16 @@
 }
 
 :root {
-  --bg: #141210;
-  --bg-raised: #1d1a15;
-  --ink: #ece5d8;
-  --muted: #a39c8d;
-  --faint: #6f695c;
-  --line: rgba(236, 229, 216, 0.13);
-  --line-soft: rgba(236, 229, 216, 0.07);
-  --accent: #e2a63d;
-  --accent-dim: rgba(226, 166, 61, 0.12);
+  --bg: #0a0a0a;
+  --bg-raised: #141414;
+  --ink: #fafafa;
+  --muted: #bdbdbd;
+  --faint: #909090;
+  --line: rgba(255, 255, 255, 0.16);
+  --line-soft: rgba(255, 255, 255, 0.08);
+  --hover: rgba(255, 255, 255, 0.05);
+  --accent: #ffffff;
+  --accent-dim: rgba(255, 255, 255, 0.12);
   --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
@@ -34,12 +35,12 @@ body {
 }
 
 ::selection {
-  background: var(--accent);
-  color: #141210;
+  background: #fff;
+  color: #000;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid #fff;
   outline-offset: 3px;
   border-radius: 2px;
 }
@@ -51,15 +52,15 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #35301f;
+  background: #2e2e2e;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #4a4333;
+  background: #454545;
 }
 
 html {
-  scrollbar-color: #35301f transparent;
+  scrollbar-color: #2e2e2e transparent;
   scrollbar-width: thin;
 }
 

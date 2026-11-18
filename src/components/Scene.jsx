@@ -4,7 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Stars, useTexture } from '@react-three/drei'
 
 const TEX_URL = `${import.meta.env.BASE_URL}textures/earth.jpg`
-const ACCENT = '#e2a63d'
+const ACCENT = '#ffffff'
 
 function useReducedMotion() {
   return (
@@ -55,7 +55,7 @@ function DotSatellite({
   phase = 0,
   inclination = 0.42,
   tiltZ = 0.18,
-  color = '#ece5d8',
+  color = '#fafafa',
   dotSize = 0.05,
 }) {
   const dot = useRef(null)
@@ -99,7 +99,7 @@ function SceneContent() {
         <Suspense fallback={null}>
           <Earth />
         </Suspense>
-        <DotSatellite radius={3.1} speed={0.5} color="#ece5d8" dotSize={0.05} />
+        <DotSatellite radius={3.1} speed={0.5} color="#fafafa" dotSize={0.05} />
         <DotSatellite
           radius={3.7}
           speed={-0.32}
