@@ -60,10 +60,6 @@ export default function Hero() {
               <dd>15</dd>
             </div>
             <div>
-              <dt>MakerHacks II</dt>
-              <dd>2nd place</dd>
-            </div>
-            <div>
               <dt>Currently</dt>
               <dd>
                 <a href={GITHUB_URL} target="_blank" rel="noreferrer">

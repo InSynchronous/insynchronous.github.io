@@ -50,7 +50,7 @@ export default function ContactModal({ open, onClose }) {
         </p>
         <h3 className="modal-title">Get in touch</h3>
         <p className="modal-subtitle">
-          Fastest through GitHub or LinkedIn — I read everything.
+          The fastest way to reach me is via LinkedIn. I check my messages frequently.
         </p>
         <div className="modal-socials">
           {socials.map(({ label, handle, url, icon }) => (

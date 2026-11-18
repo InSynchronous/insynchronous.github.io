@@ -1,10 +1,10 @@
 import { Suspense, useEffect, useRef } from 'react'
 import { SRGBColorSpace, BackSide } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Stars, Trail, useTexture } from '@react-three/drei'
+import { useTexture } from '@react-three/drei'
 
 const TEX_URL = `${import.meta.env.BASE_URL}textures/earth.jpg`
-const ACCENT = '#3d8bff'
+const ACCENT = '#2b4bff'
 
 function useReducedMotion() {
   return (
@@ -73,12 +73,10 @@ function DotSatellite({
         <torusGeometry args={[radius, 0.006, 8, 160]} />
         <meshBasicMaterial color={ACCENT} transparent opacity={0.35} />
       </mesh>
-      <Trail width={1.6} length={4.5} color={color} attenuation={(w) => w * w}>
-        <mesh ref={dot}>
-          <sphereGeometry args={[dotSize, 12, 12]} />
-          <meshBasicMaterial color={color} />
-        </mesh>
-      </Trail>
+      <mesh ref={dot}>
+        <sphereGeometry args={[dotSize, 12, 12]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
     </group>
   )
 }
@@ -101,7 +99,7 @@ function SceneContent() {
         <Suspense fallback={null}>
           <Earth />
         </Suspense>
-        <DotSatellite radius={3.1} speed={0.5} color="#cfe1ff" dotSize={0.05} />
+        <DotSatellite radius={3.1} speed={0.5} color="#232629" dotSize={0.05} />
         <DotSatellite
           radius={3.7}
           speed={-0.32}
@@ -124,10 +122,9 @@ export default function Scene() {
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
-        <ambientLight intensity={0.5} />
+        <ambientLight intensity={0.55} />
         <directionalLight position={[-6, 3, 4]} intensity={2.4} color="#fff4e0" />
         <directionalLight position={[5, -2, -3]} intensity={0.3} color={ACCENT} />
-        <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.4} />
         <SceneContent />
       </Canvas>
     </div>

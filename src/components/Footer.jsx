@@ -25,7 +25,7 @@ export default function Footer() {
               05 — Contact
             </p>
             <p className="footer-line">
-              Fastest through GitHub or LinkedIn. I read everything.
+              The fastest way to reach me is via LinkedIn. I check my messages frequently.
             </p>
           </div>
           <ul className="footer-links">
@@ -48,7 +48,6 @@ export default function Footer() {
         </div>
         <div className="footer-base">
           <span>© {new Date().getFullYear()} Ahsan Ahmed</span>
-          <span>Built by hand with React + Three.js. No cookies, no tracking.</span>
         </div>
       </div>
     </footer>

@@ -92,7 +92,7 @@
 }
 
 .navbar.scrolled {
-  background: rgba(10, 11, 13, 0.88);
+  background: rgba(242, 239, 233, 0.88);
   backdrop-filter: blur(10px);
   border-bottom-color: var(--line-soft);
 }
@@ -166,7 +166,7 @@
 .nav-cta {
   font-family: var(--mono);
   font-size: 0.8rem;
-  color: #0a0b0d;
+  color: var(--bg);
   background: var(--ink);
   border: 1px solid var(--ink);
   border-radius: 3px;
@@ -178,7 +178,7 @@
 .nav-cta:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #0a0b0d;
+  color: #fff;
 }
 
 .nav-menu-btn {
@@ -196,7 +196,7 @@
 .nav-panel {
   display: none;
   border-top: 1px solid var(--line-soft);
-  background: rgba(10, 11, 13, 0.97);
+  background: rgba(242, 239, 233, 0.97);
   padding: 0.75rem 1.5rem 1.25rem;
 }
 
@@ -435,8 +435,16 @@
    Terminal (toolkit)
 ———————————————————————————————— */
 .terminal {
-  background: var(--bg-raised);
-  border: 1px solid var(--line);
+  /* Dark instrument panel on the paper page */
+  --ink: #eceee9;
+  --muted: #a3a8ab;
+  --faint: #7c8180;
+  --line: rgba(236, 238, 233, 0.14);
+  --line-soft: rgba(236, 238, 233, 0.07);
+  color-scheme: dark;
+  background: var(--bg-dark);
+  border: 1px solid #0b0d0e;
+  box-shadow: 0 16px 40px rgba(23, 25, 27, 0.18);
   border-radius: 6px;
   overflow: hidden;
   font-family: var(--mono);
@@ -567,7 +575,7 @@
 }
 
 .project-row:hover {
-  background: rgba(236, 238, 233, 0.025);
+  background: var(--hover);
 }
 
 .project-index {
@@ -700,7 +708,7 @@
 }
 
 .blog-row:hover {
-  background: rgba(236, 238, 233, 0.025);
+  background: var(--hover);
 }
 
 .blog-date {
@@ -829,7 +837,7 @@
 .post-body code {
   font-family: var(--mono);
   font-size: 0.85em;
-  background: rgba(236, 238, 233, 0.07);
+  background: rgba(23, 25, 27, 0.06);
   border: 1px solid var(--line-soft);
   border-radius: 3px;
   padding: 0.1em 0.35em;
@@ -848,11 +856,19 @@
 }
 
 .md-code {
+  /* Dark code panel on the paper page */
+  --ink: #eceee9;
+  --muted: #a3a8ab;
+  --faint: #7c8180;
+  --line: rgba(236, 238, 233, 0.14);
+  --line-soft: rgba(236, 238, 233, 0.07);
+  color-scheme: dark;
   margin: 1.5rem 0;
-  border: 1px solid var(--line);
+  border: 1px solid #0b0d0e;
+  box-shadow: 0 12px 32px rgba(23, 25, 27, 0.16);
   border-radius: 6px;
   overflow: hidden;
-  background: var(--bg-raised);
+  background: var(--bg-dark);
 }
 
 .md-code figcaption {
@@ -940,7 +956,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
-  background: rgba(236, 238, 233, 0.02);
+  background: rgba(23, 25, 27, 0.035);
 }
 
 .md-table td {
@@ -1052,7 +1068,7 @@
   position: fixed;
   inset: 0;
   z-index: 200;
-  background: rgba(5, 6, 7, 0.72);
+  background: rgba(23, 25, 27, 0.55);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1064,7 +1080,7 @@
   position: relative;
   width: 100%;
   max-width: 26rem;
-  background: var(--bg-raised);
+  background: var(--bg);
   border: 1px solid var(--line);
   border-radius: 8px;
   padding: 2.25rem 2rem 2rem;
