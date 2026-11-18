@@ -7,15 +7,15 @@
 }
 
 :root {
-  --bg: #0a0b0d;
-  --bg-raised: #101214;
-  --ink: #eceee9;
-  --muted: #a3a8ab;
-  --faint: #6d7276;
-  --line: rgba(236, 238, 233, 0.1);
-  --line-soft: rgba(236, 238, 233, 0.06);
-  --accent: #3d8bff;
-  --accent-dim: rgba(61, 139, 255, 0.14);
+  --bg: #141210;
+  --bg-raised: #1d1a15;
+  --ink: #ece5d8;
+  --muted: #a39c8d;
+  --faint: #6f695c;
+  --line: rgba(236, 229, 216, 0.13);
+  --line-soft: rgba(236, 229, 216, 0.07);
+  --accent: #e2a63d;
+  --accent-dim: rgba(226, 166, 61, 0.12);
   --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
@@ -35,7 +35,7 @@ body {
 
 ::selection {
   background: var(--accent);
-  color: #fff;
+  color: #141210;
 }
 
 :focus-visible {
@@ -51,15 +51,15 @@ body {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a2d31;
+  background: #35301f;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3a3e42;
+  background: #4a4333;
 }
 
 html {
-  scrollbar-color: #2a2d31 transparent;
+  scrollbar-color: #35301f transparent;
   scrollbar-width: thin;
 }
 
