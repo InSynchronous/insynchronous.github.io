@@ -1,5 +1,5 @@
 import Reveal from './Reveal'
-import Bifurcation from './Bifurcation'
+import Mandelbrot from './Mandelbrot'
 
 const specs = [
   { term: 'Location', detail: 'SF Bay Area, California' },
@@ -41,7 +41,7 @@ export default function About() {
                 Everything&apos;s open source. I write up what worked and
                 what broke in the blog.
               </p>
-              <Bifurcation />
+              <Mandelbrot />
             </div>
           </Reveal>
 

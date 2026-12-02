@@ -404,20 +404,21 @@
 }
 
 /* ————————————————————————————————
-   About bifurcation diagram
+   About mandelbrot slice
 ———————————————————————————————— */
-.bif {
+.mandel {
   margin-top: 2.5rem;
   max-width: 100%;
 }
 
-.bif-canvas {
+.mandel-canvas {
   display: block;
   width: 100%;
   height: 11rem;
+  border-radius: 3px;
 }
 
-.bif figcaption {
+.mandel figcaption {
   margin-top: 0.4rem;
   font-family: var(--mono);
   font-size: 0.66rem;
