@@ -15,8 +15,8 @@
   --line: rgba(255, 255, 255, 0.16);
   --line-soft: rgba(255, 255, 255, 0.08);
   --hover: rgba(255, 255, 255, 0.05);
-  --accent: #ccff00;
-  --accent-dim: rgba(204, 255, 0, 0.1);
+  --accent: #4da3ff;
+  --accent-dim: rgba(77, 163, 255, 0.12);
   --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
@@ -35,12 +35,12 @@ body {
 }
 
 ::selection {
-  background: #ccff00;
+  background: #4da3ff;
   color: #000;
 }
 
 :focus-visible {
-  outline: 2px solid #ccff00;
+  outline: 2px solid #4da3ff;
   outline-offset: 3px;
   border-radius: 2px;
 }
