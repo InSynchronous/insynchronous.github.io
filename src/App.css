@@ -404,20 +404,20 @@
 }
 
 /* ————————————————————————————————
-   About bifurcation diagram
+   About rule 30 automaton
 ———————————————————————————————— */
-.bif {
+.rule30 {
   margin-top: 2.5rem;
   max-width: 100%;
 }
 
-.bif-canvas {
+.rule30-canvas {
   display: block;
   width: 100%;
   height: 11rem;
 }
 
-.bif figcaption {
+.rule30 figcaption {
   margin-top: 0.4rem;
   font-family: var(--mono);
   font-size: 0.66rem;

@@ -1,5 +1,5 @@
 import Reveal from './Reveal'
-import Bifurcation from './Bifurcation'
+import Rule30 from './Rule30'
 
 const specs = [
   { term: 'Location', detail: 'SF Bay Area, California' },
@@ -41,7 +41,7 @@ export default function About() {
                 Everything&apos;s open source. I write up what worked and
                 what broke in the blog.
               </p>
-              <Bifurcation />
+              <Rule30 />
             </div>
           </Reveal>
 
