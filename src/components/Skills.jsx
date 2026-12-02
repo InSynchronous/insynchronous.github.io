@@ -1,23 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import Reveal from './Reveal'
+import { toolkit } from '../data/projects'
 
 const command = 'ls ~/toolkit'
 
-const skills = [
-  { name: 'c/c++', tag: 'systems programming & build toolchains' },
-  { name: 'python', tag: 'scripting, data & automation' },
-  { name: 'kicad', tag: 'schematic to manufactured PCB' },
-  { name: 'onshape', tag: 'parametric CAD assemblies' },
-  { name: 'esp32', tag: 'firmware, sensors & motor control' },
-  { name: 'verilog', tag: 'RTL & digital logic' },
-  { name: 'opengl', tag: 'real-time 3D, shaders & camera simulation' },
-  { name: 'bgfx', tag: 'cross-backend rendering — OrbitalX over OpenGL/Vulkan/Metal' },
-  { name: 'bambu', tag: 'slicing, printing & tuning' },
-  { name: 'picoctf', tag: 'CTFs & reverse engineering' },
-]
-
 function Terminal() {
   const ref = useRef(null)
+  const navigate = useNavigate()
   const [visible, setVisible] = useState(false)
   const [typed, setTyped] = useState(0)
 
@@ -75,16 +65,19 @@ function Terminal() {
           {!done && visible && <span className="terminal-caret" />}
         </p>
         <div className={`terminal-output${done ? ' is-ready' : ''}`}>
-          {skills.map(({ name, tag }, i) => (
-            <div
+          {toolkit.map(({ name, tag }, i) => (
+            <button
+              type="button"
               className="terminal-row"
               key={name}
               style={{ '--delay': `${0.1 + i * 0.05}s` }}
+              onClick={() => navigate(`/projects?stack=${encodeURIComponent(name)}`)}
+              title={`Show projects built with ${name}`}
             >
               <span className="terminal-perms">-rwxr-xr-x</span>
               <span className="terminal-tool">{name}</span>
               <span className="terminal-tag">{tag}</span>
-            </div>
+            </button>
           ))}
         </div>
         <p className="terminal-line" aria-hidden="true">
@@ -105,7 +98,7 @@ export default function Skills() {
             <span className="section-index">02</span>
             <h2 className="section-title">Toolkit</h2>
             <span className="section-rule" aria-hidden="true" />
-            <span className="section-note">what I reach for</span>
+            <span className="section-note">what I reach for — click to filter projects</span>
           </div>
         </Reveal>
         <Reveal delay={0.08}>

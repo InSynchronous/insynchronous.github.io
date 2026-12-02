@@ -1207,8 +1207,161 @@
 }
 
 /* ————————————————————————————————
+   Project gallery
+———————————————————————————————— */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2.5rem;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s, background 0.15s;
+}
+
+.chip:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+
+.chip.active {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+}
+
+.g-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.g-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.g-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line-soft);
+  filter: saturate(0.5) contrast(1.03);
+  transition: filter 0.2s ease;
+}
+
+.g-card:hover .g-thumb {
+  filter: none;
+}
+
+.g-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1.25rem 1.25rem 1.35rem;
+  flex: 1;
+}
+
+.g-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+
+.g-subtitle {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.g-desc {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--muted);
+  margin-top: 0.35rem;
+}
+
+.g-tech {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--faint);
+  margin-top: 0.5rem;
+}
+
+.g-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-top: auto;
+  padding-top: 1rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--faint);
+  border-top: 1px solid var(--line-soft);
+  margin-top: 1rem;
+}
+
+.g-card:hover .g-foot {
+  color: var(--accent);
+}
+
+.empty {
+  border: 1px dashed var(--line);
+  border-radius: 6px;
+  padding: 3rem 2rem;
+  text-align: center;
+}
+
+.empty p {
+  font-size: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Terminal rows are buttons now — reset button chrome, keep the grid. */
+/* Terminal rows are buttons now — reset button chrome, keep the grid. */
+button.terminal-row {
+  width: 100%;
+  background: none;
+  border: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding-left: 0.5rem;
+  padding-right: 0.5rem;
+}
+
+/* ————————————————————————————————
    Responsive
 ———————————————————————————————— */
+@media (max-width: 900px) {
+  .gallery-grid {
+    grid-template-columns: 1fr;
+  }
+}
 @media (max-width: 900px) {
   .about-grid {
     grid-template-columns: 1fr;

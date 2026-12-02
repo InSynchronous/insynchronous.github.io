@@ -1,0 +1,85 @@
+// Shared project + toolkit data. The home section, the gallery page, and
+// the toolkit terminal all read from here so filtering stays consistent.
+//
+// Each project's `stack` lists toolkit slugs (see `toolkit` below). Clicking
+// a toolkit row sends you to /projects?stack=<slug>, filtered to matches.
+// Slugs with no projects (verilog, bambu, picoctf) show an honest empty
+// state on the gallery page instead of pretending.
+
+const base = import.meta.env.BASE_URL
+
+export const toolkit = [
+  { name: 'c/c++', tag: 'systems programming & build toolchains' },
+  { name: 'python', tag: 'scripting, data & automation' },
+  { name: 'kicad', tag: 'schematic to manufactured PCB' },
+  { name: 'onshape', tag: 'parametric CAD assemblies' },
+  { name: 'esp32', tag: 'firmware, sensors & motor control' },
+  { name: 'verilog', tag: 'RTL & digital logic' },
+  { name: 'opengl', tag: 'real-time 3D, shaders & camera simulation' },
+  { name: 'bgfx', tag: 'cross-backend rendering — OrbitalX over OpenGL/Vulkan/Metal' },
+  { name: 'bambu', tag: 'slicing, printing & tuning' },
+  { name: 'picoctf', tag: 'CTFs & reverse engineering' },
+]
+
+export const projects = [
+  {
+    slug: 'orbitalx',
+    title: 'OrbitalX spacecraft sim',
+    subtitle: 'Orbital analysis & real-time rendering',
+    description:
+      'Spacecraft orbital sim in C++ on bgfx. Simulated Sony sensors and lenses, geostationary viewpoints, ISS and Tiangong orbits.',
+    tech: ['C++', 'bgfx', 'OpenGL', 'GLFW', 'Orbital mechanics'],
+    stack: ['c/c++', 'opengl', 'bgfx'],
+    url: 'https://github.com/InSynchronous/OrbitalX',
+    image: `${base}projects/orbitalx.png`,
+    alt: 'OrbitalX simulating a Dragon capsule over Africa from geostationary orbit',
+  },
+  {
+    slug: 'ultrahawk',
+    title: 'UltraHawk flight computer',
+    subtitle: 'Autonomous flight & stabilization',
+    description:
+      'Custom 2-layer STM32-H7 flight computer for an autonomous drone frame. IMU bring-up over SPI, sensor fusion, stabilization loop. All firmware mine.',
+    tech: ['C++', 'STM32-H7', 'Sensor fusion', 'PCB'],
+    stack: ['c/c++', 'kicad', 'esp32', 'onshape'],
+    url: 'https://github.com/InSynchronous/UltraHawk',
+    image: `${base}projects/ultrahawk.png`,
+    alt: 'UltraHawk rev1 flight controller PCB render',
+  },
+  {
+    slug: 'basestation',
+    title: 'UltraHawk ground station',
+    subtitle: 'Telemetry & flight planning',
+    description:
+      'Ground-station software for the UltraHawk airframe: flight planning, stabilization tuning, live telemetry.',
+    tech: ['C++', 'Qt', 'Telemetry', 'Cross-platform'],
+    stack: ['c/c++'],
+    url: 'https://github.com/InSynchronous/UltraHawk-Basestation',
+    image: `${base}projects/basestation.png`,
+    alt: 'Screenshot of the UltraHawk ground station dashboard',
+  },
+  {
+    slug: 'vectorx',
+    title: 'VectorX TVC simulation',
+    subtitle: 'Guidance, navigation & control',
+    description:
+      '6DOF rocket sim with two-axis thrust-vector control and rate-limited gimbals. Built to understand the control problem before hardware.',
+    tech: ['Python', '6DOF dynamics', 'matplotlib', 'TVC'],
+    stack: ['python'],
+    url: 'https://github.com/InSynchronous/VectorX',
+    image: `${base}projects/vectorx.png`,
+    alt: 'Matplotlib output from the VectorX flight simulation',
+  },
+  {
+    slug: 'raytracer',
+    title: 'Raytracer',
+    subtitle: '3D graphics & rendering',
+    description:
+      'CPU raytracer with global illumination and .OBJ imports. Plain C++, no GPU.',
+    tech: ['C++', 'Global illumination', '.OBJ', 'CMake'],
+    stack: ['c/c++'],
+    url: 'https://github.com/InSynchronous/raytracer',
+    image: `${base}projects/raytracer.png`,
+    alt: 'Stanford horse model rendered by the raytracer',
+  },
+]
