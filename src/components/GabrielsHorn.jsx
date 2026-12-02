@@ -180,7 +180,7 @@ export default function GabrielsHorn() {
   return (
     <figure className="horn" aria-hidden="true">
       <canvas ref={ref} className="horn-canvas" />
-      <figcaption>gabriel&apos;s horn · y = 1/x · infinite area, finite volume</figcaption>
+      <figcaption>my favorite analytic geometry</figcaption>
     </figure>
   )
 }
