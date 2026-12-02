@@ -194,7 +194,7 @@ function SceneContent() {
   })
 
   return (
-    <group position={[0, -1.7, -2.6]} ref={rig}>
+    <group position={[3.4, -0.2, -2.2]} ref={rig}>
       <Planet />
       <DotSatellite radius={3.6} speed={0.45} color="#fafafa" dotSize={0.05} />
       <DotSatellite
