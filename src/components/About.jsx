@@ -1,6 +1,5 @@
 import Reveal from './Reveal'
-
-const BOARDS_URL = 'https://github.com/InSynchronous/UltraHawk'
+import Lorenz from './Lorenz'
 
 const specs = [
   { term: 'Location', detail: 'SF Bay Area, California' },
@@ -42,19 +41,7 @@ export default function About() {
                 Everything&apos;s open source. I write up what worked and
                 what broke in the blog.
               </p>
-              <figure className="about-photo">
-                <a href={BOARDS_URL} target="_blank" rel="noreferrer">
-                  <img
-                    src={`${import.meta.env.BASE_URL}about/ultrahawk-cad.png`}
-                    alt="CAD render of the UltraHawk quadcopter frame"
-                    loading="lazy"
-                  />
-                </a>
-                <figcaption>
-                  <span>UltraHawk frame — CAD</span>
-                  <span aria-hidden="true">↗</span>
-                </figcaption>
-              </figure>
+              <Lorenz />
             </div>
           </Reveal>
 

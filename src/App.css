@@ -404,39 +404,23 @@
 }
 
 /* ————————————————————————————————
-   About hardware photo
+   About Lorenz attractor
 ———————————————————————————————— */
-.about-photo {
+.lorenz {
   margin-top: 2.5rem;
-  max-width: 20rem;
+  max-width: 22rem;
 }
 
-.about-photo a {
-  display: block;
-  text-decoration: none;
-}
-
-.about-photo img {
+.lorenz-canvas {
   display: block;
   width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  filter: saturate(0.55) contrast(1.02);
-  transition: filter 0.2s ease, border-color 0.2s ease;
+  height: 14rem;
 }
 
-.about-photo a:hover img {
-  filter: none;
-  border-color: var(--accent);
-}
-
-.about-photo figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  margin-top: 0.55rem;
+.lorenz figcaption {
+  margin-top: 0.4rem;
   font-family: var(--mono);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
