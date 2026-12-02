@@ -13,7 +13,7 @@ Run these commands.
 `npm install`
 `npm run dev -- --port 5000` (or plain `npm run dev`)
 
-The dev server serves the site at `http://localhost:5000/portfolio/`.
+The dev server serves the site at `http://localhost:5000/`.
 
 ## Blog (works on GitHub Pages)
 Posts are plain Markdown files in `src/content/posts/`. No CMS, no server —
