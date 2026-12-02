@@ -1,11 +1,15 @@
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, BufferAttribute, BufferGeometry } from 'three'
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+} from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 
 const ACCENT = '#4da3ff'
 
-// Deterministic PRNG — stable particle layout on every render.
+// Deterministic PRNG — stable layout on every render.
 function mulberry32(seed) {
   let a = seed
   return () => {
@@ -25,124 +29,246 @@ function useReducedMotion() {
   )
 }
 
-// Torus knot: p=2,q=3 gives the classic cinquefoil — the same family of
-// math your knot graphs live in, but as full 3D geometry.
-const KNOT = { p: 2, q: 3, radius: 2.1, tube: 0.75, segs: 220, rings: 28 }
+const BOARD_W = 3.4
+const BOARD_H = 2.3
+const BOARD_T = 0.14
+const TOP = BOARD_T / 2 + 0.005
+const PIN_X = 0.68
 
-function KnotCore() {
-  return (
-    <>
-      {/* solid outer knot in wireframe */}
-      <mesh>
-        <torusKnotGeometry
-          args={[
-            KNOT.radius,
-            KNOT.tube,
-            KNOT.segs,
-            KNOT.rings,
-            KNOT.p,
-            KNOT.q,
-          ]}
-        />
-        <meshBasicMaterial color="#e8e8e8" wireframe transparent opacity={0.38} />
-      </mesh>
-      {/* inner accent knot, scaled down and counter-rotating */}
-      <mesh scale={0.62}>
-        <torusKnotGeometry
-          args={[KNOT.radius, KNOT.tube, KNOT.segs, KNOT.rings, KNOT.p, KNOT.q]}
-        />
-        <meshBasicMaterial color={ACCENT} wireframe transparent opacity={0.55} />
-      </mesh>
-    </>
-  )
-}
-
-// Vias: glow dots pinned along the outer knot's center curve.
-function Vias() {
-  const geo = useMemo(() => {
-    const { p, q, radius } = KNOT
-    const N = 150
-    const arr = new Float32Array(N * 3)
-    const rand = mulberry32(7)
-    for (let i = 0; i < N; i++) {
-      const t = (i / N) * Math.PI * 2
-      // (p,q) torus knot parametrization
-      const r = radius * (2 + Math.cos(q * t)) * 0.5
-      arr[i * 3] = r * Math.cos(p * t)
-      arr[i * 3 + 1] = r * Math.sin(p * t)
-      arr[i * 3 + 2] = ((Math.sin(q * t) * radius) / 1.6) * (0.9 + rand() * 0.2)
+// One trace: pin -> straight run -> 45° bend -> via. Classic fan-out.
+function makeTraces() {
+  const rand = mulberry32(42)
+  const traces = []
+  for (let side = -1; side <= 1; side += 2) {
+    for (let i = 0; i < 7; i++) {
+      const y = -0.45 + i * 0.15
+      const d1 = 0.3 + rand() * 0.55
+      const e = 0.2 + rand() * 0.35
+      const dir = rand() > 0.5 ? 1 : -1
+      const x0 = side * PIN_X
+      const x1 = side * (PIN_X + d1)
+      const x2 = side * (PIN_X + d1 + e)
+      traces.push({
+        points: [
+          { x: x0, y },
+          { x: x1, y },
+          { x: x2, y: y + dir * e },
+        ],
+      })
     }
-    const g = new BufferGeometry()
-    g.setAttribute('position', new BufferAttribute(arr, 3))
-    return g
-  }, [])
-
-  return (
-    <points geometry={geo}>
-      <pointsMaterial
-        size={0.07}
-        color="#ffffff"
-        transparent
-        opacity={0.85}
-        sizeAttenuation
-        blending={AdditiveBlending}
-        depthWrite={false}
-      />
-    </points>
-  )
+  }
+  return traces
 }
 
-function Rig() {
-  const outer = useRef(null)
-  const inner = useRef(null)
-  const rings = useRef(null)
+function pathPoints(points) {
+  const segs = []
+  let total = 0
+  for (let i = 0; i < points.length - 1; i++) {
+    const dx = points[i + 1].x - points[i].x
+    const dy = points[i + 1].y - points[i].y
+    const len = Math.hypot(dx, dy)
+    segs.push({ ax: points[i].x, ay: points[i].y, dx, dy, len, start: total })
+    total += len
+  }
+  return { segs, total }
+}
+
+// Signal pulse riding a trace: pure mesh transforms in useFrame.
+function Pulse({ trace, speed, offset, size = 0.045 }) {
+  const ref = useRef(null)
+  const path = useMemo(() => pathPoints(trace.points), [trace])
   const reduce = useReducedMotion()
 
-  useFrame(({ clock, pointer }) => {
-    const t = clock.getElapsedTime()
-    if (reduce) return
-    if (outer.current) {
-      outer.current.rotation.y = t * 0.16
-      outer.current.rotation.x = 0.4 + Math.sin(t * 0.23) * 0.1 + pointer.y * 0.15
-      outer.current.rotation.z = pointer.x * 0.12
+  useFrame(({ clock }) => {
+    if (!ref.current) return
+    if (reduce) {
+      ref.current.visible = false
+      return
     }
-    if (inner.current) {
-      inner.current.rotation.y = -t * 0.24
-      inner.current.rotation.x = -0.3 + Math.cos(t * 0.2) * 0.1
-    }
-    if (rings.current) rings.current.rotation.y = t * 0.05
+    const s = (clock.getElapsedTime() * speed + offset * path.total) % path.total
+    const seg = path.segs.find((sg) => s >= sg.start && s <= sg.start + sg.len)
+    if (!seg) return
+    const k = (s - seg.start) / seg.len
+    ref.current.position.set(seg.ax + seg.dx * k, seg.ay + seg.dy * k, TOP + 0.01)
   })
 
   return (
-    <group position={[3.1, 0.4, -2.2]}>
-      <group ref={outer}>
-        <KnotCore />
-        <Vias />
-      </group>
-      <group ref={inner} scale={0.62}>
-        <mesh>
-          <torusKnotGeometry
-            args={[KNOT.radius, KNOT.tube * 0.55, KNOT.segs, KNOT.rings, KNOT.p, KNOT.q]}
-          />
-          <meshBasicMaterial color={ACCENT} wireframe transparent opacity={0.35} />
+    <mesh ref={ref}>
+      <sphereGeometry args={[size, 10, 10]} />
+      <meshBasicMaterial color={ACCENT} blending={AdditiveBlending} transparent depthWrite={false} />
+    </mesh>
+  )
+}
+
+function PCB() {
+  const led = useRef(null)
+  const reduce = useReducedMotion()
+  const traces = useMemo(() => makeTraces(), [])
+
+  // All trace segments as one LineSegments — single draw call.
+  const traceGeo = useMemo(() => {
+    const arr = []
+    for (const t of traces) {
+      for (let i = 0; i < t.points.length - 1; i++) {
+        arr.push(t.points[i].x, t.points[i].y, TOP, t.points[i + 1].x, t.points[i + 1].y, TOP)
+      }
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array(arr), 3))
+    return g
+  }, [traces])
+
+  // Vias at trace ends + edge-connector pads along the bottom.
+  const dotsGeo = useMemo(() => {
+    const arr = []
+    for (const t of traces) {
+      const end = t.points[t.points.length - 1]
+      arr.push(end.x, end.y, TOP)
+    }
+    for (let i = 0; i < 12; i++) {
+      arr.push(-1.5 + i * (3 / 11), -BOARD_H / 2 + 0.12, TOP)
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array(arr), 3))
+    return g
+  }, [traces])
+
+  // Silkscreen: board outline + inner border.
+  const silksGeo = useMemo(() => {
+    const w = BOARD_W / 2
+    const h = BOARD_H / 2
+    const o = 0.07
+    const arr = [
+      -w, -h, TOP, w, -h, TOP,
+      w, -h, TOP, w, h, TOP,
+      w, h, TOP, -w, h, TOP,
+      -w, h, TOP, -w, -h, TOP,
+      -w + o, -h + o, TOP, w - o, -h + o, TOP,
+      w - o, -h + o, TOP, w - o, h - o, TOP,
+      w - o, h - o, TOP, -w + o, h - o, TOP,
+      -w + o, h - o, TOP, -w + o, -h + o, TOP,
+    ]
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(new Float32Array(arr), 3))
+    return g
+  }, [])
+
+  useFrame(({ clock }) => {
+    if (!led.current) return
+    if (reduce) return
+    const t = clock.getElapsedTime() % 1.6
+    led.current.material.opacity = t < 0.12 ? 1 : t < 0.24 ? 0.3 : 0.15
+  })
+
+  const pinYs = [-0.45, -0.3, -0.15, 0, 0.15, 0.3, 0.45]
+
+  return (
+    <group>
+      {/* substrate */}
+      <mesh>
+        <boxGeometry args={[BOARD_W, BOARD_H, BOARD_T]} />
+        <meshBasicMaterial color="#101010" transparent opacity={0.96} />
+      </mesh>
+      <lineSegments geometry={traceGeo}>
+        <lineBasicMaterial color="#e8e8e8" transparent opacity={0.5} />
+      </lineSegments>
+      <lineSegments geometry={silksGeo}>
+        <lineBasicMaterial color={ACCENT} transparent opacity={0.4} />
+      </lineSegments>
+      <points geometry={dotsGeo}>
+        <pointsMaterial
+          size={0.05}
+          color="#ffffff"
+          transparent
+          opacity={0.9}
+          sizeAttenuation
+          blending={AdditiveBlending}
+          depthWrite={false}
+        />
+      </points>
+
+      {/* MCU + top bump */}
+      <mesh position={[0, 0, BOARD_T / 2 + 0.05]}>
+        <boxGeometry args={[1.15, 1.15, 0.1]} />
+        <meshBasicMaterial color="#1c1c1c" />
+      </mesh>
+      <mesh position={[-0.25, 0.25, BOARD_T / 2 + 0.11]}>
+        <boxGeometry args={[0.3, 0.3, 0.03]} />
+        <meshBasicMaterial color="#262626" />
+      </mesh>
+
+      {/* pins, both sides */}
+      {[-1, 1].map((side) =>
+        pinYs.map((y) => (
+          <mesh key={`${side}-${y}`} position={[side * 0.61, y, BOARD_T / 2 + 0.02]}>
+            <boxGeometry args={[0.1, 0.05, 0.03]} />
+            <meshBasicMaterial color="#3a3a3a" />
+          </mesh>
+        )),
+      )}
+
+      {/* passive components */}
+      <mesh position={[1.05, 0.6, BOARD_T / 2 + 0.03]}>
+        <boxGeometry args={[0.28, 0.14, 0.06]} />
+        <meshBasicMaterial color="#242424" />
+      </mesh>
+      <mesh position={[1.05, -0.6, BOARD_T / 2 + 0.03]}>
+        <boxGeometry args={[0.14, 0.28, 0.06]} />
+        <meshBasicMaterial color="#242424" />
+      </mesh>
+      <mesh position={[-1.05, -0.55, BOARD_T / 2 + 0.03]}>
+        <boxGeometry args={[0.22, 0.22, 0.05]} />
+        <meshBasicMaterial color="#242424" />
+      </mesh>
+
+      {/* mounting holes */}
+      {[
+        [-BOARD_W / 2 + 0.18, -BOARD_H / 2 + 0.18],
+        [BOARD_W / 2 - 0.18, -BOARD_H / 2 + 0.18],
+        [BOARD_W / 2 - 0.18, BOARD_H / 2 - 0.18],
+        [-BOARD_W / 2 + 0.18, BOARD_H / 2 - 0.18],
+      ].map(([x, y]) => (
+        <mesh key={`${x}-${y}`} position={[x, y, BOARD_T / 2 + 0.005]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[0.07, 0.012, 8, 24]} />
+          <meshBasicMaterial color={ACCENT} transparent opacity={0.7} />
         </mesh>
-      </group>
-      <group ref={rings}>
-        <mesh rotation={[Math.PI / 2.3, 0.2, 0]}>
-          <torusGeometry args={[3.6, 0.007, 8, 180]} />
-          <meshBasicMaterial color={ACCENT} transparent opacity={0.4} />
-        </mesh>
-        <mesh rotation={[Math.PI / 1.9, -0.3, 0.5]}>
-          <torusGeometry args={[4.4, 0.005, 8, 180]} />
-          <meshBasicMaterial color="#ffffff" transparent opacity={0.25} />
-        </mesh>
-      </group>
-      <gridHelper args={[30, 30, '#232323', '#141414']} position={[0, -3.4, 0]} />
+      ))}
+
+      {/* status LED, heartbeat blink */}
+      <mesh ref={led} position={[BOARD_W / 2 - 0.35, BOARD_H / 2 - 0.35, BOARD_T / 2 + 0.03]}>
+        <sphereGeometry args={[0.045, 10, 10]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.15} />
+      </mesh>
+
+      {/* signal pulses on the traces */}
+      {traces.map((trace, i) => (
+        <Pulse key={i} trace={trace} speed={1.1 + (i % 3) * 0.25} offset={(i * 0.37) % 1} />
+      ))}
     </group>
   )
 }
 
-// Keeps the additive-blended via dots from fighting the grid depth-sort.
+function Rig() {
+  const rig = useRef(null)
+  const reduce = useReducedMotion()
+
+  useFrame(({ clock, pointer }) => {
+    if (reduce || !rig.current) return
+    const t = clock.getElapsedTime()
+    rig.current.rotation.x = -1.02 + pointer.y * 0.08
+    rig.current.rotation.y = Math.sin(t * 0.25) * 0.28 + pointer.x * 0.18
+    rig.current.rotation.z = Math.sin(t * 0.17) * 0.05
+    rig.current.position.y = 0.15 + Math.sin(t * 0.55) * 0.1
+  })
+
+  return (
+    <group position={[2.9, 0.2, -1.8]} ref={rig}>
+      <PCB />
+      <gridHelper args={[30, 30, '#232323', '#141414']} position={[0, -3.2, -1]} />
+    </group>
+  )
+}
+
 export default function Scene() {
   return (
     <div className="scene" aria-hidden="true">
