@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react'
-import { AdditiveBlending, BackSide, Vector3 } from 'three'
+import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Vector3 } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Stars } from '@react-three/drei'
 
@@ -74,13 +74,129 @@ const ATMO_FRAG = /* glsl */ `
   }
 `
 
+// ——— City lights: only visible on the night side ———
+const CITY_VERT = /* glsl */ `
+  attribute float aSize;
+  uniform vec3 uSunDir;
+  varying float vNight;
+  void main() {
+    vec3 n = normalize(mat3(modelMatrix) * normalize(position));
+    vNight = smoothstep(0.08, -0.32, dot(n, normalize(uSunDir)));
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_PointSize = aSize * uPixelRatio * (140.0 / -mv.z);
+    gl_Position = projectionMatrix * mv;
+  }
+`
+
+const CITY_FRAG = /* glsl */ `
+  uniform vec3 uAccent;
+  varying float vNight;
+  void main() {
+    if (vNight <= 0.01) discard;
+    vec2 d = gl_PointCoord - 0.5;
+    float a = smoothstep(0.5, 0.08, length(d));
+    vec3 col = mix(vec3(1.0), uAccent, 0.45);
+    gl_FragColor = vec4(col, a * vNight * 0.85);
+  }
+`
+
+// ——— Soft radial haze for background depth ———
+const HAZE_VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const HAZE_FRAG = /* glsl */ `
+  uniform vec3 uColor;
+  uniform float uOpacity;
+  varying vec2 vUv;
+  void main() {
+    float d = distance(vUv, vec2(0.5));
+    float a = smoothstep(0.5, 0.0, d);
+    gl_FragColor = vec4(uColor, a * a * uOpacity);
+  }
+`
+
+function mulberry32(seed) {
+  let a = seed
+  return () => {
+    a |= 0
+    a = (a + 0x6d2b79f5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+// Cluster city lights around random surface centers, sit them just above
+// the sphere so the planet's own depth hides the far side.
+function CityLights({ radius, sunDir, accent }) {
+  const geo = useMemo(() => {
+    const rand = mulberry32(2024)
+    const N = 1100
+    const centers = []
+    for (let i = 0; i < 26; i++) {
+      const u = rand() * 2 - 1
+      const th = rand() * Math.PI * 2
+      const r = Math.sqrt(1 - u * u)
+      centers.push([Math.cos(th) * r, u, Math.sin(th) * r])
+    }
+    const pos = new Float32Array(N * 3)
+    const size = new Float32Array(N)
+    for (let i = 0; i < N; i++) {
+      const c = centers[Math.floor(rand() * centers.length)]
+      const v = [
+        c[0] + (rand() - 0.5) * 0.32,
+        c[1] + (rand() - 0.5) * 0.32,
+        c[2] + (rand() - 0.5) * 0.32,
+      ]
+      const len = Math.hypot(v[0], v[1], v[2]) || 1
+      const R = radius * 1.004
+      pos[i * 3] = (v[0] / len) * R
+      pos[i * 3 + 1] = (v[1] / len) * R
+      pos[i * 3 + 2] = (v[2] / len) * R
+      size[i] = 0.4 + rand() * 0.9
+    }
+    const g = new BufferGeometry()
+    g.setAttribute('position', new BufferAttribute(pos, 3))
+    g.setAttribute('aSize', new BufferAttribute(size, 1))
+    return g
+  }, [radius])
+
+  const uniforms = useMemo(
+    () => ({
+      uSunDir: { value: sunDir },
+      uAccent: { value: accent },
+      uPixelRatio: { value: typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 1.5) : 1 },
+    }),
+    [sunDir, accent],
+  )
+
+  return (
+    <points geometry={geo}>
+      <shaderMaterial
+        vertexShader={CITY_VERT}
+        fragmentShader={CITY_FRAG}
+        uniforms={uniforms}
+        transparent
+        blending={AdditiveBlending}
+        depthWrite={false}
+      />
+    </points>
+  )
+}
+
 function Planet({
-  radius = 2.5,
+  radius = 2.8,
   spin = 0.045,
   gridScale = 1,
-  glowA = 0.55,
-  glowB = 0.22,
+  glowA = 0.68,
+  glowB = 0.28,
   followPointer = true,
+  lights = true,
 }) {
   const planet = useRef(null)
   const reduce = useReducedMotion()
@@ -114,14 +230,17 @@ function Planet({
 
   return (
     <group>
-      <mesh ref={planet}>
-        <sphereGeometry args={[radius, 96, 96]} />
-        <shaderMaterial
-          vertexShader={PLANET_VERT}
-          fragmentShader={PLANET_FRAG}
-          uniforms={uniforms}
-        />
-      </mesh>
+      <group ref={planet}>
+        <mesh>
+          <sphereGeometry args={[radius, 96, 96]} />
+          <shaderMaterial
+            vertexShader={PLANET_VERT}
+            fragmentShader={PLANET_FRAG}
+            uniforms={uniforms}
+          />
+        </mesh>
+        {lights && <CityLights radius={radius} sunDir={sunDir} accent={accent} />}
+      </group>
       <mesh scale={1.13}>
         <sphereGeometry args={[radius, 64, 64]} />
         <shaderMaterial
@@ -147,6 +266,44 @@ function Planet({
         />
       </mesh>
     </group>
+  )
+}
+
+// Faint colored haze blobs behind the hero for depth.
+function Haze() {
+  const uniformsA = useMemo(
+    () => ({ uColor: { value: new Vector3(0.24, 0.45, 0.85) }, uOpacity: { value: 0.1 } }),
+    [],
+  )
+  const uniformsB = useMemo(
+    () => ({ uColor: { value: new Vector3(0.35, 0.55, 0.95) }, uOpacity: { value: 0.06 } }),
+    [],
+  )
+  return (
+    <>
+      <mesh position={[-6, 2.5, -9]}>
+        <planeGeometry args={[16, 16]} />
+        <shaderMaterial
+          vertexShader={HAZE_VERT}
+          fragmentShader={HAZE_FRAG}
+          uniforms={uniformsA}
+          transparent
+          depthWrite={false}
+          blending={AdditiveBlending}
+        />
+      </mesh>
+      <mesh position={[6.5, -3.5, -8]}>
+        <planeGeometry args={[14, 14]} />
+        <shaderMaterial
+          vertexShader={HAZE_VERT}
+          fragmentShader={HAZE_FRAG}
+          uniforms={uniformsB}
+          transparent
+          depthWrite={false}
+          blending={AdditiveBlending}
+        />
+      </mesh>
+    </>
   )
 }
 
@@ -196,9 +353,9 @@ function SceneContent() {
   return (
     <group position={[3.4, -0.2, -2.2]} ref={rig}>
       <Planet />
-      <DotSatellite radius={3.6} speed={0.45} color="#fafafa" dotSize={0.05} />
+      <DotSatellite radius={3.9} speed={0.45} color="#fafafa" dotSize={0.05} />
       <DotSatellite
-        radius={4.4}
+        radius={4.8}
         speed={-0.28}
         phase={2.4}
         inclination={-0.32}
@@ -219,6 +376,7 @@ export default function Scene() {
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
         <Stars radius={70} depth={40} count={2400} factor={3.2} saturation={0} fade speed={0.4} />
+        <Haze />
         <SceneContent />
         {/* small dim moon as a counterweight in the upper right */}
         <group position={[7.6, 2.7, -5]}>
@@ -229,6 +387,7 @@ export default function Scene() {
             glowA={0.3}
             glowB={0.1}
             followPointer={false}
+            lights={false}
           />
         </group>
       </Canvas>
