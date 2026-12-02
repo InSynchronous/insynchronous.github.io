@@ -240,9 +240,9 @@
 .scene {
   position: absolute;
   inset: 0;
-  opacity: 0.85;
-  mask-image: linear-gradient(to top, black 55%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to top, black 55%, transparent 100%);
+  opacity: 0.95;
+  mask-image: linear-gradient(to top, black 84%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to top, black 84%, transparent 100%);
 }
 
 .scene canvas {
