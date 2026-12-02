@@ -4,7 +4,7 @@ import { Canvas, useFrame } from '@react-three/fiber'
 import { Stars, useTexture } from '@react-three/drei'
 
 const TEX_URL = `${import.meta.env.BASE_URL}textures/earth.jpg`
-const ACCENT = '#ffffff'
+const ACCENT = '#ccff00'
 
 function useReducedMotion() {
   return (
