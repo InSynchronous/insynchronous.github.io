@@ -1,9 +1,8 @@
-import { Suspense, useEffect, useRef } from 'react'
-import { SRGBColorSpace, BackSide } from 'three'
+import { useRef } from 'react'
+import { BackSide } from 'three'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Stars, useTexture } from '@react-three/drei'
+import { Stars } from '@react-three/drei'
 
-const TEX_URL = `${import.meta.env.BASE_URL}textures/earth.jpg`
 const ACCENT = '#4da3ff'
 
 function useReducedMotion() {
@@ -14,17 +13,10 @@ function useReducedMotion() {
   )
 }
 
-// Textured earth. Lives in its own Suspense boundary so a slow texture
-// can never blank the rest of the scene — it just pops in when ready.
-function Earth() {
-  const map = useTexture(TEX_URL)
-  useEffect(() => {
-    // Three.js requires setting colorSpace imperatively after load;
-    // there is no declarative equivalent in this R3F version.
-    // eslint-disable-next-line react-hooks/immutability
-    map.colorSpace = SRGBColorSpace
-    map.needsUpdate = true
-  }, [map])
+// Wireframe globe: latitude/longitude lines instead of a photo texture.
+// Unlit, so it renders at full brightness on any display and stays
+// razor sharp — no pixels, no muddy oceans.
+function WireGlobe() {
   const ref = useRef(null)
   const reduce = useReducedMotion()
 
@@ -36,12 +28,23 @@ function Earth() {
   return (
     <group>
       <mesh ref={ref}>
-        <sphereGeometry args={[2, 48, 48]} />
-        <meshStandardMaterial map={map} roughness={0.9} metalness={0} color={[1.2, 1.2, 1.2]} />
+        <sphereGeometry args={[2, 36, 36]} />
+        <meshBasicMaterial color="#d7d7d7" wireframe transparent opacity={0.22} />
       </mesh>
-      <mesh scale={1.14}>
+      {/* equator */}
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <torusGeometry args={[2, 0.008, 8, 160]} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.55} />
+      </mesh>
+      {/* fixed vertical ring, armillary-style */}
+      <mesh>
+        <torusGeometry args={[2, 0.006, 8, 160]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.3} />
+      </mesh>
+      {/* faint atmosphere shell */}
+      <mesh scale={1.12}>
         <sphereGeometry args={[2, 48, 48]} />
-        <meshBasicMaterial color={ACCENT} transparent opacity={0.07} side={BackSide} depthWrite={false} />
+        <meshBasicMaterial color={ACCENT} transparent opacity={0.05} side={BackSide} depthWrite={false} />
       </mesh>
     </group>
   )
@@ -85,8 +88,6 @@ function SceneContent() {
   const tilt = useRef(null)
   const reduce = useReducedMotion()
 
-  useTexture.preload(TEX_URL)
-
   useFrame(({ pointer }) => {
     if (reduce || !tilt.current) return
     tilt.current.rotation.x += (0.18 + pointer.y * 0.1 - tilt.current.rotation.x) * 0.03
@@ -96,9 +97,7 @@ function SceneContent() {
   return (
     <group position={[2.9, 0.3, -1.6]}>
       <group ref={tilt} rotation={[0.18, 0, 0]}>
-        <Suspense fallback={null}>
-          <Earth />
-        </Suspense>
+        <WireGlobe />
         <DotSatellite radius={3.1} speed={0.5} color="#fafafa" dotSize={0.05} />
         <DotSatellite
           radius={3.7}
@@ -125,10 +124,6 @@ export default function Scene() {
           gl.toneMappingExposure = 1.4
         }}
       >
-        <ambientLight intensity={0.9} />
-        <directionalLight position={[-6, 3, 4]} intensity={3.2} color="#ffffff" />
-        <directionalLight position={[3, 1, 7]} intensity={1.1} color="#ffffff" />
-        <directionalLight position={[5, -2, -3]} intensity={0.3} color={ACCENT} />
         <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.4} />
         <SceneContent />
       </Canvas>
