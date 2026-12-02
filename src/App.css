@@ -290,27 +290,34 @@
 }
 
 .hero-glitch::before {
-  animation: glitch-a 2.8s infinite;
+  animation: glitch-a 3.2s infinite;
 }
 
 .hero-glitch::after {
-  animation: glitch-b 2.8s infinite;
+  animation: glitch-b 3.2s infinite;
 }
 
 @keyframes glitch-a {
-  0%, 86%, 100% { opacity: 0; transform: none; }
-  87% { opacity: 0.9; transform: translate(-7px, 2px); clip-path: inset(8% 0 62% 0); }
-  89% { opacity: 0.9; transform: translate(6px, -2px); clip-path: inset(56% 0 12% 0); }
-  91% { opacity: 0.9; transform: translate(-4px, 1px); clip-path: inset(30% 0 46% 0); }
-  92% { opacity: 0; transform: none; }
+  0%, 82%, 100% { opacity: 0; transform: none; }
+  83% { opacity: 0.9; transform: translate(-7px, 2px); clip-path: inset(8% 0 62% 0); }
+  85% { opacity: 0.9; transform: translate(6px, -2px); clip-path: inset(56% 0 12% 0); }
+  87% { opacity: 0.9; transform: translate(-4px, 1px); clip-path: inset(30% 0 46% 0); }
+  89% { opacity: 0.9; transform: translate(7px, 1px); clip-path: inset(72% 0 5% 0); }
+  91% { opacity: 0.9; transform: translate(-6px, -2px); clip-path: inset(18% 0 58% 0); }
+  93% { opacity: 0.9; transform: translate(4px, 2px); clip-path: inset(44% 0 32% 0); }
+  95% { opacity: 0.9; transform: translate(-3px, -1px); clip-path: inset(64% 0 22% 0); }
+  97% { opacity: 0; transform: none; }
 }
 
 @keyframes glitch-b {
-  0%, 90%, 100% { opacity: 0; transform: none; }
-  91% { opacity: 0.8; transform: translate(6px, 1px); clip-path: inset(64% 0 8% 0); }
-  93% { opacity: 0.8; transform: translate(-6px, -1px); clip-path: inset(16% 0 70% 0); }
-  94% { opacity: 0.8; transform: translate(3px, 2px); clip-path: inset(42% 0 38% 0); }
-  95% { opacity: 0; transform: none; }
+  0%, 85%, 100% { opacity: 0; transform: none; }
+  86% { opacity: 0.8; transform: translate(6px, 1px); clip-path: inset(64% 0 8% 0); }
+  88% { opacity: 0.8; transform: translate(-6px, -1px); clip-path: inset(16% 0 70% 0); }
+  90% { opacity: 0.8; transform: translate(3px, 2px); clip-path: inset(42% 0 38% 0); }
+  92% { opacity: 0.8; transform: translate(-7px, 2px); clip-path: inset(78% 0 4% 0); }
+  94% { opacity: 0.8; transform: translate(5px, -2px); clip-path: inset(26% 0 50% 0); }
+  96% { opacity: 0.8; transform: translate(-2px, 1px); clip-path: inset(52% 0 28% 0); }
+  98% { opacity: 0; transform: none; }
 }
 
 .lede {
