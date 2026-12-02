@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 
-// Lorenz attractor — the butterfly. Integrated once, then drawn on a 2D
-// canvas with a slow 3D spin. Small, decorative, no WebGL context cost.
+// Lorenz attractor — the butterfly. Laid on its side to read as a wide
+// strip, colored as a heatmap from cold blue to hot red along the curve.
 function integrate() {
   const points = []
   let x = 0.1
@@ -11,8 +11,8 @@ function integrate() {
   const sigma = 10
   const rho = 28
   const beta = 8 / 3
-  const STEPS = 22000
-  const SKIP = 1500
+  const STEPS = 9000
+  const SKIP = 1200
 
   let minX = Infinity
   let maxX = -Infinity
@@ -48,15 +48,22 @@ function integrate() {
       spanX: maxX - minX,
       spanY: maxY - minY,
       spanZ: maxZ - minZ,
+      minZ,
+      maxZ,
     },
   }
 }
 
-function hexToRgba(hex, alpha) {
-  const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim())
-  if (!m) return `rgba(255,255,255,${alpha})`
-  const n = parseInt(m[1], 16)
-  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+// Cold blue -> hot red, matched to the site accent at the cold end.
+const COLD = [77, 163, 255]
+const HOT = [255, 76, 64]
+const BUCKETS = 14
+
+function bucketColor(t, alpha) {
+  const r = Math.round(COLD[0] + (HOT[0] - COLD[0]) * t)
+  const g = Math.round(COLD[1] + (HOT[1] - COLD[1]) * t)
+  const b = Math.round(COLD[2] + (HOT[2] - COLD[2]) * t)
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`
 }
 
 export default function Lorenz() {
@@ -67,29 +74,20 @@ export default function Lorenz() {
     const canvas = canvasRef.current
     if (!canvas) return
     const ctx = canvas.getContext('2d')
-    const styles = getComputedStyle(document.documentElement)
-    const ink = styles.getPropertyValue('--ink') || '#fafafa'
-    const accent = styles.getPropertyValue('--accent') || '#4da3ff'
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
     const N = points.length / 3
-    // viewing basis: x -> screen x, z -> screen y (up), y -> depth
-    const worldX = (i) => points[i * 3] - bounds.cx
-    const worldY = (i) => points[i * 3 + 2] - bounds.cz
-    const worldZ = (i) => points[i * 3 + 1] - bounds.cy
+    // viewing basis: z -> screen x, x -> screen y, y -> depth
+    const aVal = (i) => points[i * 3 + 2] - bounds.cz
+    const bVal = (i) => points[i * 3] - bounds.cx
+    const dVal = (i) => points[i * 3 + 1] - bounds.cy
+    const heat = (i) =>
+      (points[i * 3 + 2] - bounds.minZ) / (bounds.maxZ - bounds.minZ || 1)
 
-    function project(i, cosT, sinT, cosP, sinP, scale, w, h) {
-      const x = worldX(i)
-      const y = worldY(i)
-      const z = worldZ(i)
-      // spin around the screen-vertical axis
-      const xr = x * cosT + z * sinT
-      const zr = -x * sinT + z * cosT
-      // fixed pitch
-      const yr = y * cosP - zr * sinP
-      const zr2 = y * sinP + zr * cosP
-      const s = 1 / (1 + zr2 * 0.007)
-      return [w / 2 + xr * scale * s, h / 2 - yr * scale * s]
+    function projector(w, h) {
+      const sx = w / (bounds.spanZ * 1.12)
+      const sy = Math.min(sx * 0.62, h / (bounds.spanX * 1.12))
+      return { sx, sy }
     }
 
     function draw(t) {
@@ -103,36 +101,69 @@ export default function Lorenz() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, w, h)
 
-      const scale = Math.min(
-        w / (bounds.spanX * 1.25),
-        h / (bounds.spanY * 1.18),
-      )
+      const { sx, sy } = projector(w, h)
       const theta = t * 0.22
       const cosT = Math.cos(theta)
       const sinT = Math.sin(theta)
-      const pitch = 0.25
+      const pitch = 0.3
       const cosP = Math.cos(pitch)
       const sinP = Math.sin(pitch)
 
-      ctx.beginPath()
+      const coords = new Float32Array(N * 2)
       for (let i = 0; i < N; i++) {
-        const [px, py] = project(i, cosT, sinT, cosP, sinP, scale, w, h)
-        if (i === 0) ctx.moveTo(px, py)
-        else ctx.lineTo(px, py)
+        const a = aVal(i)
+        const b = bVal(i)
+        const d = dVal(i)
+        // spin around screen-vertical axis (mix a, d)
+        const ar = a * cosT + d * sinT
+        const dr = -a * sinT + d * cosT
+        // pitch (mix b, dr)
+        const br = b * cosP - dr * sinP
+        const d2 = b * sinP + dr * cosP
+        const s = 1 / (1 + d2 * 0.006)
+        coords[i * 2] = w / 2 + ar * sx * s
+        coords[i * 2 + 1] = h / 2 - br * sy * s
       }
-      ctx.strokeStyle = hexToRgba(ink, 0.55)
+
       ctx.lineWidth = 0.9
       ctx.lineJoin = 'round'
-      ctx.stroke()
 
-      // tracing dot
-      const head = Math.floor((t * 850) % N)
-      const [hx, hy] = project(head, cosT, sinT, cosP, sinP, scale, w, h)
+      // batch segments by heat bucket: one path per color
+      const bucketOf = new Uint8Array(N)
+      for (let i = 0; i < N; i++) {
+        bucketOf[i] = Math.min(BUCKETS - 1, Math.floor(heat(i) * BUCKETS))
+      }
+      for (let k = 0; k < BUCKETS; k++) {
+        ctx.beginPath()
+        let drawing = false
+        for (let i = 0; i < N - 1; i++) {
+          if (bucketOf[i] !== k && bucketOf[i + 1] !== k) {
+            drawing = false
+            continue
+          }
+          const x0 = coords[i * 2]
+          const y0 = coords[i * 2 + 1]
+          const x1 = coords[(i + 1) * 2]
+          const y1 = coords[(i + 1) * 2 + 1]
+          if (!drawing) {
+            ctx.moveTo(x0, y0)
+            drawing = true
+          }
+          ctx.lineTo(x1, y1)
+        }
+        ctx.strokeStyle = bucketColor(k / (BUCKETS - 1), 0.9)
+        ctx.stroke()
+      }
+
+      // tracing dot in white, for contrast against the heat colors
+      const head = Math.floor((t * 700) % N)
+      const hx = coords[head * 2]
+      const hy = coords[head * 2 + 1]
       ctx.beginPath()
-      ctx.fillStyle = hexToRgba(accent, 0.95)
-      ctx.shadowColor = hexToRgba(accent, 0.9)
-      ctx.shadowBlur = 8
-      ctx.arc(hx, hy, 2.2, 0, Math.PI * 2)
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+      ctx.shadowColor = 'rgba(255, 255, 255, 0.8)'
+      ctx.shadowBlur = 7
+      ctx.arc(hx, hy, 2.1, 0, Math.PI * 2)
       ctx.fill()
       ctx.shadowBlur = 0
     }
@@ -153,7 +184,7 @@ export default function Lorenz() {
   return (
     <figure className="lorenz" aria-hidden="true">
       <canvas ref={canvasRef} className="lorenz-canvas" />
-      <figcaption>lorenz attractor — σ 10 · ρ 28 · β 8/3</figcaption>
+      <figcaption>lorenz attractor — σ 10 · ρ 28 · β 8/3 · heat: z</figcaption>
     </figure>
   )
 }
