@@ -404,58 +404,42 @@
 }
 
 /* ————————————————————————————————
-   About telemetry readout
+   About hardware photo
 ———————————————————————————————— */
-.telemetry {
-  margin-top: 2.25rem;
-  max-width: 15rem;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
-  padding: 0.7rem 0;
+.about-photo {
+  margin-top: 2.5rem;
+  max-width: 20rem;
+}
+
+.about-photo a {
+  display: block;
+  text-decoration: none;
+}
+
+.about-photo img {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  filter: saturate(0.55) contrast(1.02);
+  transition: filter 0.2s ease, border-color 0.2s ease;
+}
+
+.about-photo a:hover img {
+  filter: none;
+  border-color: var(--accent);
+}
+
+.about-photo figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-top: 0.55rem;
   font-family: var(--mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-}
-
-.telemetry-row {
-  display: grid;
-  grid-template-columns: 3.2rem 1fr;
-  gap: 0.75rem;
-  padding: 0.18rem 0;
-}
-
-.telemetry-key {
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--faint);
-}
-
-.telemetry-val {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.telemetry-link .telemetry-val {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.telemetry-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--accent);
-  animation: telemetry-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes telemetry-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.25; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .telemetry-dot {
-    animation: none;
-  }
 }
 
 /* ————————————————————————————————
