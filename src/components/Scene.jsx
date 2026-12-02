@@ -13,49 +13,149 @@ function useReducedMotion() {
   )
 }
 
-// ——— Planet surface: terminator + graticule + fresnel, all in GLSL ———
-const PLANET_VERT = /* glsl */ `
+// Shared vertex shader: world-space normal + position for lighting.
+const SURFACE_VERT = /* glsl */ `
   varying vec3 vNormal;
   varying vec3 vWorldPos;
+  varying vec3 vObjPos;
   void main() {
     vNormal = normalize(mat3(modelMatrix) * normal);
+    vObjPos = position;
     vec4 wp = modelMatrix * vec4(position, 1.0);
     vWorldPos = wp.xyz;
     gl_Position = projectionMatrix * viewMatrix * wp;
   }
 `
 
+// ——— Earth surface: continents, ice caps, ocean glint, terminator ———
 const PLANET_FRAG = /* glsl */ `
   uniform vec3 uSunDir;
-  uniform vec3 uAccent;
-  uniform float uGrid;
+  uniform float uTime;
   varying vec3 vNormal;
   varying vec3 vWorldPos;
+  varying vec3 vObjPos;
+
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  float noise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i + vec3(0.0, 0.0, 0.0)), hash(i + vec3(1.0, 0.0, 0.0)), f.x),
+          mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x),
+          mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 5; i++) {
+      v += a * noise(p);
+      p *= 2.02;
+      a *= 0.5;
+    }
+    return v;
+  }
+
   void main() {
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
-    float day = dot(N, normalize(uSunDir));
-    float lit = smoothstep(-0.18, 0.28, day);
-    // ocean surface, steel tint on the sun side
-    vec3 dayCol = mix(vec3(0.05, 0.07, 0.10), vec3(0.10, 0.15, 0.20), smoothstep(0.0, 0.75, day));
-    vec3 nightCol = vec3(0.012, 0.015, 0.020);
-    vec3 col = mix(nightCol, dayCol, lit);
-    // hologram graticule, glowing at night, fading in daylight
-    vec2 sph = vec2(atan(N.z, N.x), asin(clamp(N.y, -1.0, 1.0)));
-    float lat = 1.0 - smoothstep(0.0, 0.035, abs(sin(sph.y * 9.0 * uGrid)));
-    float lon = 1.0 - smoothstep(0.0, 0.035, abs(sin(sph.x * 6.0 * uGrid)));
-    float grid = max(lat, lon);
-    col += uAccent * grid * (0.18 + 0.82 * (1.0 - lit)) * 0.6;
-    // fresnel rim light
-    float rim = pow(1.0 - max(dot(V, N), 0.0), 2.2);
-    col += uAccent * rim * 0.9;
-    // sun glint
-    col += vec3(0.8, 0.9, 1.0) * pow(max(day, 0.0), 6.0) * 0.12;
+    vec3 S = normalize(uSunDir);
+    float day = dot(N, S);
+    float lit = smoothstep(-0.12, 0.22, day);
+
+    // continents: domain-warped fbm for organic coastlines
+    vec3 q = normalize(vObjPos) * 2.1;
+    float warp = fbm(q * 1.6 + vec3(3.1, 1.7, 5.3));
+    float n = fbm(q + warp * 0.4);
+    float land = smoothstep(0.515, 0.545, n);
+    float coast = smoothstep(0.495, 0.515, n) * (1.0 - land);
+
+    vec3 ocean = mix(vec3(0.010, 0.020, 0.042), vec3(0.032, 0.062, 0.115), lit);
+    vec3 landCol = mix(vec3(0.095, 0.105, 0.098), vec3(0.310, 0.330, 0.305), lit);
+    vec3 col = mix(ocean, landCol, land);
+    col = mix(col, vec3(0.05, 0.08, 0.13), coast * 0.55);
+
+    // polar caps, broken up by noise
+    float ice = smoothstep(0.74, 0.88, abs(normalize(vObjPos).y) + (n - 0.5) * 0.35);
+    col = mix(col, vec3(0.80, 0.84, 0.88) * (0.30 + 0.70 * lit), ice * 0.9);
+
+    // ocean sun glint
+    vec3 R = reflect(-V, N);
+    float spec = pow(max(dot(R, S), 0.0), 70.0) * 0.55 * (1.0 - land) * lit;
+    col += vec3(0.72, 0.86, 1.0) * spec;
+
+    // day/night shading
+    col *= 0.22 + 0.78 * lit;
+
+    // thin atmospheric rim
+    float rim = pow(1.0 - max(dot(V, N), 0.0), 3.0);
+    col += vec3(0.55, 0.72, 1.0) * rim * 0.45;
+
     gl_FragColor = vec4(col, 1.0);
   }
 `
 
-// ——— Atmosphere halo: classic backside fresnel glow ———
+// ——— Clouds: drifting fbm layer on a slightly larger sphere ———
+const CLOUD_FRAG = /* glsl */ `
+  uniform vec3 uSunDir;
+  uniform float uTime;
+  varying vec3 vNormal;
+  varying vec3 vWorldPos;
+  varying vec3 vObjPos;
+
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+
+  float noise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i + vec3(0.0, 0.0, 0.0)), hash(i + vec3(1.0, 0.0, 0.0)), f.x),
+          mix(hash(i + vec3(0.0, 1.0, 0.0)), hash(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0.0, 0.0, 1.0)), hash(i + vec3(1.0, 0.0, 1.0)), f.x),
+          mix(hash(i + vec3(0.0, 1.0, 1.0)), hash(i + vec3(1.0, 1.0, 1.0)), f.x), f.y),
+      f.z
+    );
+  }
+
+  float fbm(vec3 p) {
+    float v = 0.0;
+    float a = 0.5;
+    for (int i = 0; i < 4; i++) {
+      v += a * noise(p);
+      p *= 2.05;
+      a *= 0.5;
+    }
+    return v;
+  }
+
+  void main() {
+    vec3 N = normalize(vNormal);
+    vec3 S = normalize(uSunDir);
+    vec3 q = normalize(vObjPos) * 3.4;
+    float n = fbm(q + vec3(uTime * 0.006, 0.0, uTime * 0.004));
+    float c = smoothstep(0.54, 0.72, n);
+    float day = dot(N, S);
+    float lit = smoothstep(-0.15, 0.3, day);
+    vec3 col = vec3(0.92, 0.94, 0.96) * (0.10 + 0.90 * lit);
+    gl_FragColor = vec4(col, c * 0.75);
+  }
+`
+
+// ——— Atmosphere: thin rim, no orb glow ———
 const ATMO_VERT = /* glsl */ `
   varying vec3 vNormal;
   void main() {
@@ -65,16 +165,16 @@ const ATMO_VERT = /* glsl */ `
 `
 
 const ATMO_FRAG = /* glsl */ `
-  uniform vec3 uAccent;
+  uniform vec3 uColor;
   uniform float uGlow;
   varying vec3 vNormal;
   void main() {
-    float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.6);
-    gl_FragColor = vec4(uAccent, 1.0) * intensity * uGlow;
+    float intensity = pow(0.66 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 2.8);
+    gl_FragColor = vec4(uColor, 1.0) * intensity * uGlow;
   }
 `
 
-// ——— City lights: only visible on the night side ———
+// ——— Night-side city lights ———
 const CITY_VERT = /* glsl */ `
   attribute float aSize;
   uniform vec3 uSunDir;
@@ -95,8 +195,8 @@ const CITY_FRAG = /* glsl */ `
     if (vNight <= 0.01) discard;
     vec2 d = gl_PointCoord - 0.5;
     float a = smoothstep(0.5, 0.08, length(d));
-    vec3 col = mix(vec3(1.0), uAccent, 0.45);
-    gl_FragColor = vec4(col, a * vNight * 0.85);
+    vec3 col = mix(vec3(1.0), uAccent, 0.4);
+    gl_FragColor = vec4(col, a * vNight * 0.8);
   }
 `
 
@@ -111,8 +211,6 @@ function mulberry32(seed) {
   }
 }
 
-// Cluster city lights around random surface centers, sit them just above
-// the sphere so the planet's own depth hides the far side.
 function CityLights({ radius, sunDir, accent }) {
   const geo = useMemo(() => {
     const rand = mulberry32(2024)
@@ -172,34 +270,41 @@ function CityLights({ radius, sunDir, accent }) {
 function Planet({
   radius = 2.8,
   spin = 0.045,
-  gridScale = 1,
-  glowA = 0.3,
-  glowB = 0.09,
   followPointer = true,
+  speed = 1,
   lights = true,
+  clouds = true,
 }) {
   const planet = useRef(null)
+  const matP = useRef(null)
+  const matC = useRef(null)
   const reduce = useReducedMotion()
 
   const sunDir = useMemo(() => new Vector3(-2.5, 1.0, 1.6).normalize(), [])
   const accent = useMemo(() => new Vector3(0.3, 0.64, 1.0), [])
-  // cool white atmosphere — glow without the "blue orb" look
-  const atmoColor = useMemo(() => new Vector3(0.86, 0.9, 0.97), [])
-  const uniforms = useMemo(
-    () => ({ uSunDir: { value: sunDir }, uAccent: { value: accent }, uGrid: { value: gridScale } }),
-    [sunDir, accent, gridScale],
+  const atmoColor = useMemo(() => new Vector3(0.72, 0.82, 0.98), [])
+
+  const surfaceUniforms = useMemo(
+    () => ({ uSunDir: { value: sunDir }, uTime: { value: 0 } }),
+    [sunDir],
+  )
+  const cloudUniforms = useMemo(
+    () => ({ uSunDir: { value: sunDir }, uTime: { value: 0 } }),
+    [sunDir],
   )
   const atmoUniforms = useMemo(
-    () => ({ uAccent: { value: atmoColor }, uGlow: { value: glowA } }),
-    [atmoColor, glowA],
+    () => ({ uColor: { value: atmoColor }, uGlow: { value: 0.32 } }),
+    [atmoColor],
   )
   const haloUniforms = useMemo(
-    () => ({ uAccent: { value: atmoColor }, uGlow: { value: glowB } }),
-    [atmoColor, glowB],
+    () => ({ uColor: { value: atmoColor }, uGlow: { value: 0.1 } }),
+    [atmoColor],
   )
 
   useFrame(({ clock, pointer }) => {
     const t = clock.getElapsedTime()
+    if (matP.current) matP.current.uniforms.uTime.value = t * speed
+    if (matC.current) matC.current.uniforms.uTime.value = t * speed
     if (reduce || !planet.current) return
     planet.current.rotation.y = t * spin
     if (followPointer) {
@@ -214,16 +319,30 @@ function Planet({
     <group>
       <group ref={planet}>
         <mesh>
-          <sphereGeometry args={[radius, 96, 96]} />
+          <sphereGeometry args={[radius, 128, 128]} />
           <shaderMaterial
-            vertexShader={PLANET_VERT}
+            ref={matP}
+            vertexShader={SURFACE_VERT}
             fragmentShader={PLANET_FRAG}
-            uniforms={uniforms}
+            uniforms={surfaceUniforms}
           />
         </mesh>
+        {clouds && (
+          <mesh scale={1.015}>
+            <sphereGeometry args={[radius, 96, 96]} />
+            <shaderMaterial
+              ref={matC}
+              vertexShader={SURFACE_VERT}
+              fragmentShader={CLOUD_FRAG}
+              uniforms={cloudUniforms}
+              transparent
+              depthWrite={false}
+            />
+          </mesh>
+        )}
         {lights && <CityLights radius={radius} sunDir={sunDir} accent={accent} />}
       </group>
-      <mesh scale={1.13}>
+      <mesh scale={1.08}>
         <sphereGeometry args={[radius, 64, 64]} />
         <shaderMaterial
           vertexShader={ATMO_VERT}
@@ -235,7 +354,7 @@ function Planet({
           depthWrite={false}
         />
       </mesh>
-      <mesh scale={1.34}>
+      <mesh scale={1.22}>
         <sphereGeometry args={[radius, 48, 48]} />
         <shaderMaterial
           vertexShader={ATMO_VERT}
@@ -251,16 +370,7 @@ function Planet({
   )
 }
 
-// Glowing satellite dots on tilted rings — the "dots, not models" look.
-function DotSatellite({
-  radius,
-  speed,
-  phase = 0,
-  inclination = 0.4,
-  tiltZ = 0.2,
-  color = '#fafafa',
-  dotSize = 0.05,
-}) {
+function DotSatellite({ radius, speed, phase = 0, inclination = 0.4, tiltZ = 0.2, color = '#fafafa', dotSize = 0.05 }) {
   const dot = useRef(null)
   const reduce = useReducedMotion()
 
@@ -274,7 +384,7 @@ function DotSatellite({
     <group rotation={[inclination, 0, tiltZ]}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[radius, 0.006, 8, 180]} />
-        <meshBasicMaterial color={ACCENT} transparent opacity={0.4} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.26} />
       </mesh>
       <mesh ref={dot}>
         <sphereGeometry args={[dotSize, 12, 12]} />
@@ -319,19 +429,11 @@ export default function Scene() {
         dpr={[1, 1.25]}
         gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
       >
-        <Stars radius={70} depth={40} count={2400} factor={3.2} saturation={0} fade speed={0.4} />
+        <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.3} />
         <SceneContent />
-        {/* small dim moon as a counterweight in the upper right */}
+        {/* small moon, upper right */}
         <group position={[7.6, 2.7, -5]}>
-          <Planet
-            radius={0.5}
-            spin={0.02}
-            gridScale={0.45}
-            glowA={0.3}
-            glowB={0.1}
-            followPointer={false}
-            lights={false}
-          />
+          <Planet radius={0.55} spin={0.02} followPointer={false} speed={0.4} lights={false} clouds={false} />
         </group>
       </Canvas>
     </div>
