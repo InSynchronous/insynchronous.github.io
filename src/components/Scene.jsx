@@ -28,6 +28,7 @@ const PLANET_VERT = /* glsl */ `
 const PLANET_FRAG = /* glsl */ `
   uniform vec3 uSunDir;
   uniform vec3 uAccent;
+  uniform float uGrid;
   varying vec3 vNormal;
   varying vec3 vWorldPos;
   void main() {
@@ -41,8 +42,8 @@ const PLANET_FRAG = /* glsl */ `
     vec3 col = mix(nightCol, dayCol, lit);
     // hologram graticule, glowing at night, fading in daylight
     vec2 sph = vec2(atan(N.z, N.x), asin(clamp(N.y, -1.0, 1.0)));
-    float lat = 1.0 - smoothstep(0.0, 0.035, abs(sin(sph.y * 9.0)));
-    float lon = 1.0 - smoothstep(0.0, 0.035, abs(sin(sph.x * 6.0)));
+    float lat = 1.0 - smoothstep(0.0, 0.035, abs(sin(sph.y * 9.0 * uGrid)));
+    float lon = 1.0 - smoothstep(0.0, 0.035, abs(sin(sph.x * 6.0 * uGrid)));
     float grid = max(lat, lon);
     col += uAccent * grid * (0.18 + 0.82 * (1.0 - lit)) * 0.6;
     // fresnel rim light
@@ -73,37 +74,48 @@ const ATMO_FRAG = /* glsl */ `
   }
 `
 
-function Planet() {
+function Planet({
+  radius = 2.5,
+  spin = 0.045,
+  gridScale = 1,
+  glowA = 0.55,
+  glowB = 0.22,
+  followPointer = true,
+}) {
   const planet = useRef(null)
   const reduce = useReducedMotion()
 
   const sunDir = useMemo(() => new Vector3(-2.5, 1.0, 1.6).normalize(), [])
   const accent = useMemo(() => new Vector3(0.3, 0.64, 1.0), [])
   const uniforms = useMemo(
-    () => ({ uSunDir: { value: sunDir }, uAccent: { value: accent } }),
-    [sunDir, accent],
+    () => ({ uSunDir: { value: sunDir }, uAccent: { value: accent }, uGrid: { value: gridScale } }),
+    [sunDir, accent, gridScale],
   )
   const atmoUniforms = useMemo(
-    () => ({ uAccent: { value: accent }, uGlow: { value: 0.55 } }),
-    [accent],
+    () => ({ uAccent: { value: accent }, uGlow: { value: glowA } }),
+    [accent, glowA],
   )
   const haloUniforms = useMemo(
-    () => ({ uAccent: { value: accent }, uGlow: { value: 0.22 } }),
-    [accent],
+    () => ({ uAccent: { value: accent }, uGlow: { value: glowB } }),
+    [accent, glowB],
   )
 
   useFrame(({ clock, pointer }) => {
     const t = clock.getElapsedTime()
     if (reduce || !planet.current) return
-    planet.current.rotation.y = t * 0.045
-    planet.current.rotation.x = 0.42 + pointer.y * 0.08
-    planet.current.rotation.z = pointer.x * 0.06
+    planet.current.rotation.y = t * spin
+    if (followPointer) {
+      planet.current.rotation.x = 0.42 + pointer.y * 0.08
+      planet.current.rotation.z = pointer.x * 0.06
+    } else {
+      planet.current.rotation.x = 0.35
+    }
   })
 
   return (
     <group>
       <mesh ref={planet}>
-        <sphereGeometry args={[2.5, 96, 96]} />
+        <sphereGeometry args={[radius, 96, 96]} />
         <shaderMaterial
           vertexShader={PLANET_VERT}
           fragmentShader={PLANET_FRAG}
@@ -111,7 +123,7 @@ function Planet() {
         />
       </mesh>
       <mesh scale={1.13}>
-        <sphereGeometry args={[2.5, 64, 64]} />
+        <sphereGeometry args={[radius, 64, 64]} />
         <shaderMaterial
           vertexShader={ATMO_VERT}
           fragmentShader={ATMO_FRAG}
@@ -123,7 +135,7 @@ function Planet() {
         />
       </mesh>
       <mesh scale={1.34}>
-        <sphereGeometry args={[2.5, 48, 48]} />
+        <sphereGeometry args={[radius, 48, 48]} />
         <shaderMaterial
           vertexShader={ATMO_VERT}
           fragmentShader={ATMO_FRAG}
@@ -182,11 +194,11 @@ function SceneContent() {
   })
 
   return (
-    <group position={[2.3, 0.2, -2.4]} ref={rig}>
+    <group position={[2.7, 0.15, -2.2]} ref={rig}>
       <Planet />
-      <DotSatellite radius={3.5} speed={0.45} color="#fafafa" dotSize={0.05} />
+      <DotSatellite radius={3.6} speed={0.45} color="#fafafa" dotSize={0.05} />
       <DotSatellite
-        radius={4.2}
+        radius={4.4}
         speed={-0.28}
         phase={2.4}
         inclination={-0.32}
@@ -208,6 +220,17 @@ export default function Scene() {
       >
         <Stars radius={70} depth={40} count={2400} factor={3.2} saturation={0} fade speed={0.4} />
         <SceneContent />
+        {/* small dim moon as a counterweight in the upper right */}
+        <group position={[6.9, 3.1, -5]}>
+          <Planet
+            radius={0.5}
+            spin={0.02}
+            gridScale={0.45}
+            glowA={0.3}
+            glowB={0.1}
+            followPointer={false}
+          />
+        </group>
       </Canvas>
     </div>
   )
