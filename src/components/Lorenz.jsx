@@ -85,8 +85,8 @@ export default function Lorenz() {
       (points[i * 3 + 2] - bounds.minZ) / (bounds.maxZ - bounds.minZ || 1)
 
     function projector(w, h) {
-      const sx = w / (bounds.spanZ * 1.12)
-      const sy = Math.min(sx * 0.62, h / (bounds.spanX * 1.12))
+      const sx = w / (bounds.spanZ * 1.18)
+      const sy = Math.min(sx * 0.75, h / (bounds.spanX * 1.18))
       return { sx, sy }
     }
 
