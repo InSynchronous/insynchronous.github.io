@@ -194,7 +194,7 @@ function SceneContent() {
   })
 
   return (
-    <group position={[2.7, 0.15, -2.2]} ref={rig}>
+    <group position={[3.4, -0.2, -2.2]} ref={rig}>
       <Planet />
       <DotSatellite radius={3.6} speed={0.45} color="#fafafa" dotSize={0.05} />
       <DotSatellite
@@ -221,7 +221,7 @@ export default function Scene() {
         <Stars radius={70} depth={40} count={2400} factor={3.2} saturation={0} fade speed={0.4} />
         <SceneContent />
         {/* small dim moon as a counterweight in the upper right */}
-        <group position={[6.9, 3.1, -5]}>
+        <group position={[7.6, 2.7, -5]}>
           <Planet
             radius={0.5}
             spin={0.02}
