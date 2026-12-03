@@ -32,6 +32,8 @@ body {
   min-height: 100vh;
   background: var(--bg);
   font-feature-settings: "tnum" 1, "ss01" 1;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 ::selection {

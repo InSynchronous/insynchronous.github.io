@@ -1,6 +1,6 @@
 import { Suspense, useMemo, useRef } from 'react'
 import { AdditiveBlending, BackSide, Vector3 } from 'three'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars, useTexture } from '@react-three/drei'
 
 const ACCENT = '#4da3ff'
@@ -182,6 +182,10 @@ function DotSatellite({ radius, speed, phase = 0, inclination = 0.4, tiltZ = 0.2
 function SceneContent() {
   const rig = useRef(null)
   const reduce = useReducedMotion()
+  const { size } = useThree()
+  // On phones the camera's horizontal FOV shrinks, so the planet must
+  // move toward center and shrink or it lands off-screen entirely.
+  const narrow = size.width < 720
 
   useFrame(({ pointer }) => {
     if (reduce || !rig.current) return
@@ -190,21 +194,34 @@ function SceneContent() {
   })
 
   return (
-    <group position={[3.4, -0.2, -2.2]} ref={rig}>
-      <Suspense fallback={null}>
-        <Earth />
-      </Suspense>
-      <DotSatellite radius={3.9} speed={0.45} color="#fafafa" dotSize={0.05} />
-      <DotSatellite
-        radius={4.8}
-        speed={-0.28}
-        phase={2.4}
-        inclination={-0.32}
-        tiltZ={0.45}
-        color={ACCENT}
-        dotSize={0.045}
-      />
-    </group>
+    <>
+      <group
+        position={narrow ? [0.9, 0.4, -3.8] : [3.4, -0.2, -2.2]}
+        scale={narrow ? 0.72 : 1}
+        ref={rig}
+      >
+        <Suspense fallback={null}>
+          <Earth />
+        </Suspense>
+        <DotSatellite radius={3.9} speed={0.45} color="#fafafa" dotSize={0.05} />
+        <DotSatellite
+          radius={4.8}
+          speed={-0.28}
+          phase={2.4}
+          inclination={-0.32}
+          tiltZ={0.45}
+          color={ACCENT}
+          dotSize={0.045}
+        />
+      </group>
+      {!narrow && (
+        <group position={[7.1, 2.3, -4.4]}>
+          <Suspense fallback={null}>
+            <TexturedBody url={MOON_URL} radius={0.85} spin={0.012} followPointer={false} ambient={0.15} />
+          </Suspense>
+        </group>
+      )}
+    </>
   )
 }
 
@@ -220,12 +237,6 @@ export default function Scene() {
       >
         <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.3} />
         <SceneContent />
-        {/* real cratered moon, upper right, closer and bolder than before */}
-        <group position={[7.1, 2.3, -4.4]}>
-          <Suspense fallback={null}>
-            <TexturedBody url={MOON_URL} radius={0.85} spin={0.012} followPointer={false} ambient={0.15} />
-          </Suspense>
-        </group>
       </Canvas>
     </div>
   )
