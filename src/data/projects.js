@@ -23,6 +23,18 @@ export const toolkit = [
 
 export const projects = [
   {
+    slug: 'cpu',
+    title: 'Supercomputer — 8-bit CPU',
+    subtitle: 'Verilog softcore on Artix-7',
+    description:
+      '8-bit accumulator CPU in Verilog for the Cmod A7. 16-bit instructions, 16 registers, 128-word ROM, and 256-byte RAM doubling as the stack. Synthesized and running on real hardware.',
+    tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
+    stack: ['verilog'],
+    url: 'https://github.com/InSynchronous/cpu',
+    image: `${base}projects/cpu.png`,
+    alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
+  },
+  {
     slug: 'orbitalx',
     title: 'OrbitalX spacecraft sim',
     subtitle: 'Orbital analysis & real-time rendering',
