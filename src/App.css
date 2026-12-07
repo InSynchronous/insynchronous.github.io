@@ -1389,6 +1389,7 @@ button.terminal-row {
 ———————————————————————————————— */
 .secret-word {
   cursor: default;
+  pointer-events: auto;
   -webkit-user-select: none;
   user-select: none;
 }
