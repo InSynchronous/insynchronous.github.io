@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import Reveal from './Reveal'
 import { GITHUB_URL } from './ContactModal'
 import { CONTACT_EVENT, scrollToId } from './Navbar'
@@ -10,23 +10,24 @@ function fireContact() {
   window.dispatchEvent(new CustomEvent(CONTACT_EVENT))
 }
 
-// Secret: click "Ahsan", then "Ahmed", then "14" to unlock /quizletbutfree.
-const SECRET = ['ahsan', 'ahmed', '14']
-
 export default function Hero() {
-  const step = useRef(0)
+  const navigate = useNavigate()
+  const history = useRef([])
 
+  // Two hidden sequences share the word "Ahsan":
+  //   Ahsan -> 14 -> Ahmed  : tic-tac-toe
+  //   Ahsan -> Ahmed -> 14  : quizletbutfree (real path, leaves the app)
   function secret(word) {
-    if (word === SECRET[step.current]) {
-      step.current += 1
-      if (step.current === SECRET.length) {
-        step.current = 0
-        // real path, not a hash route — leaves the SPA for the project page
-        window.location.assign('/quizletbutfree/')
-      }
-    } else if (word === SECRET[0]) {
-      // restarting is fine; any other stray click is ignored
-      step.current = 1
+    const h = [...history.current, word].slice(-3)
+    history.current = h
+    if (h.length < 3) return
+    const [a, b, c] = h
+    if (a === 'ahsan' && b === '14' && c === 'ahmed') {
+      history.current = []
+      navigate('/tictactoe')
+    } else if (a === 'ahsan' && b === 'ahmed' && c === '14') {
+      history.current = []
+      window.location.assign('/quizletbutfree/')
     }
   }
 
