@@ -34,8 +34,8 @@ export default function ProjectsGallery() {
             </p>
             <h1 className="page-title">Project gallery</h1>
             <p className="page-sub">
-              Everything, filterable by what it was built with. Click a tool
-              in the toolkit to land here pre-filtered.
+              Every project, sorted by what it&apos;s built with. The toolkit
+              links here already filtered.
             </p>
           </Reveal>
 

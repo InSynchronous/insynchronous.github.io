@@ -13,11 +13,13 @@ export default function BlogIndex() {
           <Reveal>
             <p className="kicker">
               <span className="kicker-rule" />
-              Notes, numbers, and failures
+              Build notes
             </p>
             <h1 className="page-title">Blog</h1>
             <p className="page-sub">
-              {posts.length} {posts.length === 1 ? 'entry' : 'entries'} — newest first.
+              {posts.length > 0
+                ? `${posts.length} ${posts.length === 1 ? 'entry' : 'entries'}, newest first.`
+                : 'Nothing published yet.'}
             </p>
           </Reveal>
 
@@ -51,7 +53,7 @@ export default function BlogIndex() {
           </div>
 
           {posts.length === 0 && (
-            <p className="page-sub">No entries yet — check back soon.</p>
+            <p className="page-sub">Check back later.</p>
           )}
         </div>
       </main>

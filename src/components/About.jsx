@@ -28,18 +28,18 @@ export default function About() {
           <Reveal delay={0.08}>
             <div className="prose">
               <p>
-                I&apos;m Ahsan Ahmed, 14, in the SF Bay Area. I build embedded
-                systems and autonomous robots: flight computers, drones,
-                rocket sims. Mostly the part where software touches hardware.
+                I&apos;m Ahsan Ahmed. I&apos;m 14, live in the SF Bay Area, and
+                build embedded systems and autonomous robots: flight computers,
+                drones, rocket sims.
               </p>
               <p>
-                Circuit design, PCB layout, firmware, control loops. I like
-                the boundary: sensors in, actuators out, and the math in
-                between that keeps it from crashing.
+                I do the whole stack for those: circuit design, PCB layout,
+                firmware, control loops. Sensors in, actuators out, and the
+                control code that keeps the machine from falling over.
               </p>
               <p>
-                Everything&apos;s open source. I write up what worked and
-                what broke in the blog.
+                Everything is open source. When something works or breaks, I
+                write it down in the blog.
               </p>
               <GabrielsHorn />
             </div>

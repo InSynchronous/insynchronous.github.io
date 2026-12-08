@@ -98,7 +98,7 @@ export default function Skills() {
             <span className="section-index">02</span>
             <h2 className="section-title">Toolkit</h2>
             <span className="section-rule" aria-hidden="true" />
-            <span className="section-note">what I reach for — click to filter projects</span>
+            <span className="section-note">click a tool to filter projects</span>
           </div>
         </Reveal>
         <Reveal delay={0.08}>

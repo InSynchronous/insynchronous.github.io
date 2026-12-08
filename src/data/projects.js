@@ -27,7 +27,7 @@ export const projects = [
     title: 'Supercomputer — 8-bit CPU',
     subtitle: 'Verilog softcore on Artix-7',
     description:
-      '8-bit accumulator CPU in Verilog for the Cmod A7. 16-bit instructions, 16 registers, 128-word ROM, and 256-byte RAM doubling as the stack. Synthesized and running on real hardware.',
+      '8-bit accumulator CPU in Verilog for the Cmod A7. Sixteen instructions, sixteen registers, 128-word ROM, 256 bytes of RAM as the stack. Synthesized and running on the board.',
     tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
     stack: ['verilog'],
     url: 'https://github.com/InSynchronous/cpu',
@@ -39,19 +39,19 @@ export const projects = [
     title: 'OrbitalX spacecraft sim',
     subtitle: 'Orbital analysis & real-time rendering',
     description:
-      'Spacecraft orbital sim in C++ on bgfx. Simulated Sony sensors and lenses, geostationary viewpoints, ISS and Tiangong orbits.',
+      'C++ orbital analysis and simulation. Predicts satellite paths, executes maneuvers, and renders views from simulated cameras.',
     tech: ['C++', 'bgfx', 'OpenGL', 'GLFW', 'Orbital mechanics'],
     stack: ['c/c++', 'opengl', 'bgfx'],
     url: 'https://github.com/InSynchronous/OrbitalX',
-    image: `${base}projects/orbitalx.png`,
-    alt: 'OrbitalX simulating a Dragon capsule over Africa from geostationary orbit',
+    image: `${base}projects/orbitalx.gif`,
+    alt: 'OrbitalX animating satellite orbits from geostationary altitude',
   },
   {
     slug: 'ultrahawk',
     title: 'UltraHawk flight computer',
     subtitle: 'Autonomous flight & stabilization',
     description:
-      'Custom 2-layer STM32-H7 flight computer for an autonomous drone frame. IMU bring-up over SPI, sensor fusion, stabilization loop. All firmware mine.',
+      '2-layer STM32-H7 flight computer for an autonomous drone. SPI IMU bring-up, sensor fusion, stabilization loop. I wrote all the firmware.',
     tech: ['C++', 'STM32-H7', 'Sensor fusion', 'PCB'],
     stack: ['c/c++', 'kicad', 'esp32', 'onshape'],
     url: 'https://github.com/InSynchronous/UltraHawk',
@@ -75,7 +75,7 @@ export const projects = [
     title: 'VectorX TVC simulation',
     subtitle: 'Guidance, navigation & control',
     description:
-      '6DOF rocket sim with two-axis thrust-vector control and rate-limited gimbals. Built to understand the control problem before hardware.',
+      '6DOF rocket sim with two-axis thrust-vector control and rate-limited gimbals. Built to find control bugs before hardware did.',
     tech: ['Python', '6DOF dynamics', 'matplotlib', 'TVC'],
     stack: ['python'],
     url: 'https://github.com/InSynchronous/VectorX',
@@ -87,7 +87,7 @@ export const projects = [
     title: 'Raytracer',
     subtitle: '3D graphics & rendering',
     description:
-      'CPU raytracer with global illumination and .OBJ imports. Plain C++, no GPU.',
+      'CPU raytracer with global illumination and .OBJ import. Plain C++, no GPU.',
     tech: ['C++', 'Global illumination', '.OBJ', 'CMake'],
     stack: ['c/c++'],
     url: 'https://github.com/InSynchronous/raytracer',

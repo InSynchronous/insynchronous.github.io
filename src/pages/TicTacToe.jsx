@@ -180,7 +180,7 @@ export default function TicTacToe() {
     })
     peer.on('error', (err) => {
       if (err.type === 'peer-unavailable') {
-        setStatus('No game with that code. Double-check it with your friend.')
+        setStatus('No room with that code.')
       } else if (err.type === 'network' || err.type === 'server-error') {
         setStatus('Could not reach the free signaling service. Check your connection and retry.')
       } else {
@@ -242,8 +242,8 @@ export default function TicTacToe() {
             </p>
             <h1 className="page-title">Tic-tac-toe</h1>
             <p className="page-sub">
-              Peer-to-peer over WebRTC. One of you hosts a room and shares the
-              code; both browsers talk directly, moves never touch a server.
+              Peer-to-peer tic-tac-toe. One player hosts a room, the other
+              types the six-character code. Moves go straight between browsers.
             </p>
           </Reveal>
 
@@ -252,7 +252,7 @@ export default function TicTacToe() {
               <div className="ttt-lobby">
                 <div className="ttt-panel">
                   <h2 className="ttt-heading">Host a game</h2>
-                  <p className="ttt-note">Creates a room and gives you a 6-character code.</p>
+                  <p className="ttt-note">You get a six-character room code.</p>
                   <button type="button" className="ttt-btn" onClick={createRoom}>
                     Create room
                   </button>
