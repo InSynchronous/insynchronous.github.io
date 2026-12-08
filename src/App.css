@@ -1388,10 +1388,20 @@ button.terminal-row {
    Secret word triggers + tic-tac-toe
 ———————————————————————————————— */
 .secret-word {
+  display: inline-block;
   cursor: default;
   pointer-events: auto;
+  padding: 0.1em 0.14em;
+  margin: -0.1em -0.14em;
   -webkit-user-select: none;
   user-select: none;
+}
+
+.secret-word:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.14em;
 }
 
 .ttt-lobby {

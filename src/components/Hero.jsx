@@ -24,8 +24,9 @@ export default function Hero() {
         step.current = 0
         navigate('/tictactoe')
       }
-    } else {
-      step.current = word === SECRET[0] ? 1 : 0
+    } else if (word === SECRET[0]) {
+      // restarting is fine; any other stray click is ignored
+      step.current = 1
     }
   }
 
