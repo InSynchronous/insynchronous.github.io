@@ -80,7 +80,14 @@ export default function Hero() {
           <dl className="hero-meta">
             <div>
               <dt>PCBs manufactured</dt>
-              <dd>15</dd>
+              <dd>
+                <span
+                  className="secret-word"
+                  onClick={() => window.location.assign('/neural/')}
+                >
+                  15
+                </span>
+              </dd>
             </div>
             <div>
               <dt>Currently</dt>

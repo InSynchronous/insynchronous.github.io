@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MNIST / Neural Network</title>
+<meta name="description" content="An animated black-and-white walkthrough of a real MNIST CNN: a kernel sliding over the image, feature maps, flattening, and activations flowing through the dense network.">
+<meta name="theme-color" content="#080808">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23fff'/%3E%3Crect x='14' y='6' width='6' height='6' fill='%23777'/%3E%3Crect x='22' y='6' width='6' height='6' fill='%23fff'/%3E%3Crect x='6' y='14' width='6' height='6' fill='%23777'/%3E%3Crect x='14' y='14' width='6' height='6' fill='%23fff'/%3E%3Crect x='22' y='14' width='6' height='6' fill='%23777'/%3E%3Crect x='6' y='22' width='6' height='6' fill='%23fff'/%3E%3Crect x='14' y='22' width='6' height='6' fill='%23777'/%3E%3Crect x='22' y='22' width='6' height='6' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>MNIST / NEURAL NETWORK</h1>
+      <p>CONVOLUTION → FLATTEN → DENSE → PREDICTION</p>
+    </div>
+  </div>
+  <div class="controls">
+    <button id="demoBtn" class="btn" type="button" aria-pressed="true">
+      <span class="dot"></span><span id="demoLabel">LIVE DEMO</span>
+    </button>
+    <button id="randomBtn" class="btn" type="button">SHUFFLE</button>
+    <button id="clearBtn" class="btn solid" type="button">CLEAR</button>
+  </div>
+</header>
+
+<main class="app">
+  <aside class="side">
+    <section class="pad-section">
+      <div class="sec-head"><span>INPUT</span><span>28 × 28</span></div>
+      <div class="pad-shell">
+        <canvas id="pad" width="560" height="560" aria-label="Draw a digit"></canvas>
+        <div class="pad-hint" id="padHint">DRAW A DIGIT</div>
+      </div>
+      <div class="samples-head"><span>TEST DIGITS</span><span id="sampleLabel">—</span></div>
+      <div id="sampleStrip" class="samples"></div>
+    </section>
+
+    <section class="readout">
+      <div class="sec-head"><span>PREDICTION</span><span id="verdict">—</span></div>
+      <div class="pred-row">
+        <span id="predDigit" class="pred-digit">—</span>
+        <div class="pred-meta">
+          <div class="conf"><strong id="confValue">—</strong><span>%</span></div>
+          <div id="runner" class="runner">—</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats">
+      <div><span>PARAMETERS</span><b id="statParams">—</b></div>
+      <div><span>TEST ACC</span><b id="statAcc">—</b></div>
+      <div><span>INFERENCE</span><b id="statLatency">—</b></div>
+    </section>
+  </aside>
+
+  <section class="stage">
+    <div class="stage-head">
+      <span id="phaseLabel">READY</span>
+      <span>IMAGE → KERNEL → FEATURE MAPS → FLATTEN → DENSE → OUTPUT</span>
+    </div>
+    <div class="stage-body"><canvas id="story"></canvas></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <span>784 → 16 → 16 → 10</span>
+  <span>12,960 DENSE WEIGHTS · 97.6% TEST ACCURACY</span>
+</footer>
+
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
