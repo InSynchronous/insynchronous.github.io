@@ -35,18 +35,45 @@ const BODY_FRAG = /* glsl */ `
   uniform sampler2D uMap;
   uniform vec3 uSunDir;
   uniform float uAmbient;
+  uniform float uStylize;
   varying vec2 vUv;
   varying vec3 vNormal;
   varying vec3 vWorldPos;
+
+  const vec3 ACCENT = vec3(0.302, 0.639, 1.0);
+
+  float lumAt(vec2 uv) {
+    return dot(texture2D(uMap, uv).rgb, vec3(0.299, 0.587, 0.114));
+  }
+
   void main() {
-    vec3 tex = texture2D(uMap, vUv).rgb;
     vec3 N = normalize(vNormal);
     vec3 V = normalize(cameraPosition - vWorldPos);
     float day = dot(N, normalize(uSunDir));
     float lit = smoothstep(-0.06, 0.32, day);
-    vec3 col = tex * (uAmbient + (1.0 - uAmbient) * lit);
+
+    vec3 col;
+    if (uStylize > 0.5) {
+      // topographic duotone: ocean -> accent land -> ice, with contour lines
+      float l = lumAt(vUv);
+      float oceanMix = smoothstep(0.04, 0.14, l);
+      float landMix = smoothstep(0.14, 0.28, l);
+      float iceMix = smoothstep(0.55, 0.80, l);
+      vec3 ocean = mix(vec3(0.008, 0.018, 0.038), vec3(0.020, 0.055, 0.105), oceanMix);
+      vec3 land = mix(ocean, ACCENT * 0.55, landMix);
+      col = mix(land, vec3(0.86, 0.91, 0.97), iceMix);
+      float f = fract(l * 13.0);
+      float line = smoothstep(0.09, 0.0, min(f, 1.0 - f));
+      col += ACCENT * line * 0.05 * landMix;
+    } else {
+      col = texture2D(uMap, vUv).rgb;
+    }
+
+    col *= uAmbient + (1.0 - uAmbient) * lit;
+
     float rim = pow(1.0 - max(dot(V, N), 0.0), 3.0);
     col += vec3(0.42, 0.62, 1.0) * rim * 0.30;
+
     gl_FragColor = vec4(col, 1.0);
   }
 `
@@ -75,6 +102,8 @@ function TexturedBody({
   spin,
   followPointer = true,
   ambient = 0.12,
+  stylize = true,
+  startAngle = 0,
 }) {
   const body = useRef(null)
   const reduce = useReducedMotion()
@@ -85,14 +114,15 @@ function TexturedBody({
       uMap: { value: map },
       uSunDir: { value: sunDir },
       uAmbient: { value: ambient },
+      uStylize: { value: stylize ? 1 : 0 },
     }),
-    [map, sunDir, ambient],
+    [map, sunDir, ambient, stylize],
   )
 
   useFrame(({ clock, pointer }) => {
     if (reduce || !body.current) return
     const t = clock.getElapsedTime()
-    body.current.rotation.y = t * spin
+    body.current.rotation.y = t * spin + startAngle
     if (followPointer) {
       body.current.rotation.x = 0.42 + pointer.y * 0.08
       body.current.rotation.z = pointer.x * 0.06
@@ -126,7 +156,7 @@ function Earth({ radius = 2.8 }) {
 
   return (
     <group>
-      <TexturedBody url={EARTH_URL} radius={radius} spin={0.04} />
+      <TexturedBody url={EARTH_URL} radius={radius} spin={0.04} startAngle={3.9} />
       <mesh scale={1.03}>
         <sphereGeometry args={[radius, 64, 64]} />
         <shaderMaterial
@@ -217,7 +247,7 @@ function SceneContent() {
       {!narrow && (
         <group position={[7.1, 2.3, -4.4]}>
           <Suspense fallback={null}>
-            <TexturedBody url={MOON_URL} radius={0.85} spin={0.012} followPointer={false} ambient={0.15} />
+            <TexturedBody url={MOON_URL} radius={0.85} spin={0.012} followPointer={false} ambient={0.15} stylize={false} />
           </Suspense>
         </group>
       )}
