@@ -90,10 +90,12 @@ function buildDots(image, radius, variant, seed) {
       const lon = (x / W) * Math.PI * 2 - Math.PI
       const lat = (0.5 - y / H) * Math.PI
       const rr = radius * 1.004
+      // east must appear to the right when viewed from +z: x = sin(lon),
+      // z = cos(lon) — the earlier cos/sin swap mirrored the map.
       positions.push(
-        rr * Math.cos(lat) * Math.cos(lon),
-        rr * Math.sin(lat),
         rr * Math.cos(lat) * Math.sin(lon),
+        rr * Math.sin(lat),
+        rr * Math.cos(lat) * Math.cos(lon),
       )
     }
   }
@@ -175,7 +177,6 @@ function Earth({ radius = 2.8 }) {
         seed={11}
         dotSize={0.028}
         followPointer
-        startAngle={3.9}
       />
       <mesh scale={1.03}>
         <sphereGeometry args={[radius, 64, 64]} />
