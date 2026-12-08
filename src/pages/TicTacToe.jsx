@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
+import Peer from 'peerjs'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
 
-const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }
 const LINES = [
   [0, 1, 2],
   [3, 4, 5],
@@ -15,6 +15,37 @@ const LINES = [
   [2, 4, 6],
 ]
 
+const ID_PREFIX = 'ahsan-ttt-'
+const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+
+const PEER_OPTS = {
+  debug: 0,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+    ],
+  },
+}
+
+function makeCode() {
+  let code = ''
+  const bytes = new Uint8Array(6)
+  crypto.getRandomValues(bytes)
+  for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length]
+  return code
+}
+
 function winnerOf(board) {
   for (const [a, b, c] of LINES) {
     if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a]
@@ -22,50 +53,26 @@ function winnerOf(board) {
   return null
 }
 
-function encodeSignal(desc) {
-  return btoa(JSON.stringify({ type: desc.type, sdp: desc.sdp }))
-}
-
-function decodeSignal(text) {
-  const parsed = JSON.parse(atob(text.trim()))
-  return { type: parsed.type, sdp: parsed.sdp }
-}
-
-function waitForIce(pc) {
-  if (pc.iceGatheringState === 'complete') return Promise.resolve()
-  return new Promise((resolve) => {
-    const done = () => {
-      pc.removeEventListener('icegatheringstatechange', check)
-      resolve()
-    }
-    const check = () => {
-      if (pc.iceGatheringState === 'complete') done()
-    }
-    pc.addEventListener('icegatheringstatechange', check)
-    setTimeout(done, 4000)
-  })
-}
-
 export default function TicTacToe() {
-  const [role, setRole] = useState(null) // 'host' | 'guest'
-  const [phase, setPhase] = useState('idle') // idle | offerReady | answerReady | playing
-  const [localCode, setLocalCode] = useState('')
-  const [remoteCode, setRemoteCode] = useState('')
+  const [phase, setPhase] = useState('idle') // idle | hosting | joining | playing
+  const [code, setCode] = useState('')
+  const [joinCode, setJoinCode] = useState('')
   const [status, setStatus] = useState('')
   const [copied, setCopied] = useState(false)
   const [board, setBoard] = useState(Array(9).fill(''))
   const [myTurn, setMyTurn] = useState(false)
   const [result, setResult] = useState(null) // 'win' | 'lose' | 'draw'
+  const [role, setRole] = useState(null) // 'host' | 'guest'
 
-  const pcRef = useRef(null)
-  const dcRef = useRef(null)
+  const peerRef = useRef(null)
+  const connRef = useRef(null)
   const isHost = role === 'host'
   const myMark = isHost ? 'X' : 'O'
 
   useEffect(() => {
     return () => {
-      dcRef.current?.close()
-      pcRef.current?.close()
+      connRef.current?.close()
+      peerRef.current?.destroy()
     }
   }, [])
 
@@ -75,109 +82,129 @@ export default function TicTacToe() {
     setMyTurn(hostStarts)
   }
 
-  function wireChannel(dc, host) {
-    dcRef.current = dc
-    dc.onopen = () => {
-      setPhase('playing')
-      setStatus('')
-      resetBoard(host)
-    }
-    dc.onmessage = (event) => {
-      let msg
+  function handleData(raw) {
+    let msg = raw
+    if (typeof raw === 'string') {
       try {
-        msg = JSON.parse(event.data)
+        msg = JSON.parse(raw)
       } catch {
         return
       }
-      if (msg.type === 'move') {
-        setBoard((prev) => {
-          if (prev[msg.i]) return prev
-          const next = [...prev]
-          next[msg.i] = msg.mark
-          const w = winnerOf(next)
-          if (w) setResult(w === (host ? 'X' : 'O') ? 'win' : 'lose')
-          else if (next.every(Boolean)) setResult('draw')
-          else setMyTurn(true)
-          return next
-        })
-      }
-      if (msg.type === 'reset' && !host) {
-        resetBoard(true)
-      }
-      if (msg.type === 'resetRequest' && host) {
-        resetBoard(true)
-        dc.send(JSON.stringify({ type: 'reset' }))
-      }
+    }
+    if (!msg || typeof msg !== 'object') return
+
+    if (msg.type === 'move') {
+      setBoard((prev) => {
+        if (prev[msg.i]) return prev
+        const next = [...prev]
+        next[msg.i] = msg.mark
+        const w = winnerOf(next)
+        if (w) setResult(w === myMark ? 'win' : 'lose')
+        else if (next.every(Boolean)) setResult('draw')
+        else setMyTurn(true)
+        return next
+      })
+    }
+    if (msg.type === 'reset' && !isHost) {
+      resetBoard(true)
+    }
+    if (msg.type === 'resetRequest' && isHost) {
+      resetBoard(true)
+      connRef.current?.send({ type: 'reset' })
     }
   }
 
-  async function hostGame() {
-    setRole('host')
-    setStatus('Creating offer…')
-    try {
-      const pc = new RTCPeerConnection(ICE)
-      pcRef.current = pc
-      const dc = pc.createDataChannel('game', { ordered: true })
-      wireChannel(dc, true)
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed') setStatus('Connection failed — try again.')
+  function wireConnection(conn, host) {
+    connRef.current = conn
+    conn.on('open', () => {
+      setRole(host ? 'host' : 'guest')
+      setPhase('playing')
+      setStatus('')
+      resetBoard(host)
+    })
+    conn.on('data', handleData)
+    conn.on('close', () => {
+      setStatus('Opponent disconnected.')
+      setPhase('idle')
+      setRole(null)
+    })
+    conn.on('error', () => setStatus('Connection error. Try again.'))
+  }
+
+  function createRoom() {
+    peerRef.current?.destroy()
+    const newCode = makeCode()
+    const peer = new Peer(ID_PREFIX + newCode, PEER_OPTS)
+    peerRef.current = peer
+    setCode(newCode)
+    setJoinCode('')
+    setStatus('Waiting for your friend to join…')
+    setPhase('hosting')
+
+    peer.on('open', () => {
+      setStatus('Room open — share the code.')
+    })
+    peer.on('connection', (conn) => {
+      wireConnection(conn, true)
+    })
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        // code collision — grab another one
+        createRoom()
+        return
       }
-      const offer = await pc.createOffer()
-      await pc.setLocalDescription(offer)
-      await waitForIce(pc)
-      setLocalCode(encodeSignal(pc.localDescription))
-      setPhase('offerReady')
-      setStatus('Send this offer to your friend, then paste their answer below.')
-    } catch {
-      setStatus('Could not create the offer. Your browser may block WebRTC.')
-    }
+      if (err.type === 'network' || err.type === 'server-error') {
+        setStatus('Could not reach the free signaling service. Check your connection and retry.')
+        setPhase('idle')
+        return
+      }
+      setStatus(`Connection error: ${err.type}`)
+    })
   }
 
-  async function acceptAnswer() {
-    try {
-      await pcRef.current.setRemoteDescription(decodeSignal(remoteCode))
-      setStatus('Connecting…')
-    } catch {
-      setStatus('That answer code is malformed.')
-    }
-  }
-
-  async function joinGame() {
-    let desc
-    try {
-      desc = decodeSignal(remoteCode)
-    } catch {
-      setStatus('That offer code is malformed.')
+  function joinRoom() {
+    const wanted = joinCode.trim().toLowerCase()
+    if (wanted.length !== 6) {
+      setStatus('Codes are 6 characters.')
       return
     }
-    setRole('guest')
-    setStatus('Creating answer…')
-    try {
-      const pc = new RTCPeerConnection(ICE)
-      pcRef.current = pc
-      pc.ondatachannel = (event) => wireChannel(event.channel, false)
-      pc.onconnectionstatechange = () => {
-        if (pc.connectionState === 'failed') setStatus('Connection failed — try again.')
+    peerRef.current?.destroy()
+    const peer = new Peer(PEER_OPTS)
+    peerRef.current = peer
+    setPhase('joining')
+    setStatus('Connecting…')
+
+    peer.on('open', () => {
+      const conn = peer.connect(ID_PREFIX + wanted, { reliable: true })
+      wireConnection(conn, false)
+    })
+    peer.on('error', (err) => {
+      if (err.type === 'peer-unavailable') {
+        setStatus('No game with that code. Double-check it with your friend.')
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        setStatus('Could not reach the free signaling service. Check your connection and retry.')
+      } else {
+        setStatus(`Connection error: ${err.type}`)
       }
-      await pc.setRemoteDescription(desc)
-      const answer = await pc.createAnswer()
-      await pc.setLocalDescription(answer)
-      await waitForIce(pc)
-      setLocalCode(encodeSignal(pc.localDescription))
-      setPhase('answerReady')
-      setStatus('Send this answer back to the host. The board unlocks once they connect.')
-    } catch {
-      setStatus('Could not create the answer. Check the offer code and try again.')
-    }
+      setPhase('idle')
+    })
+  }
+
+  function cancelRoom() {
+    peerRef.current?.destroy()
+    peerRef.current = null
+    setPhase('idle')
+    setCode('')
+    setStatus('')
   }
 
   async function copyCode() {
     try {
-      await navigator.clipboard.writeText(localCode)
+      await navigator.clipboard.writeText(code)
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setStatus('Copy failed — select the text and copy manually.')
+      setStatus('Copy failed — select the code and copy manually.')
     }
   }
 
@@ -190,15 +217,15 @@ export default function TicTacToe() {
     if (w) setResult('win')
     else if (next.every(Boolean)) setResult('draw')
     else setMyTurn(false)
-    dcRef.current?.send(JSON.stringify({ type: 'move', i, mark: myMark }))
+    connRef.current?.send({ type: 'move', i, mark: myMark })
   }
 
   function rematch() {
     if (isHost) {
       resetBoard(true)
-      dcRef.current?.send(JSON.stringify({ type: 'reset' }))
+      connRef.current?.send({ type: 'reset' })
     } else {
-      dcRef.current?.send(JSON.stringify({ type: 'resetRequest' }))
+      connRef.current?.send({ type: 'resetRequest' })
       setStatus('Rematch requested…')
     }
   }
@@ -215,8 +242,8 @@ export default function TicTacToe() {
             </p>
             <h1 className="page-title">Tic-tac-toe</h1>
             <p className="page-sub">
-              Peer-to-peer over WebRTC. No server, no accounts — the two
-              browsers talk directly. Trade the codes below to connect.
+              Peer-to-peer over WebRTC. One of you hosts a room and shares the
+              code; both browsers talk directly, moves never touch a server.
             </p>
           </Reveal>
 
@@ -225,25 +252,28 @@ export default function TicTacToe() {
               <div className="ttt-lobby">
                 <div className="ttt-panel">
                   <h2 className="ttt-heading">Host a game</h2>
-                  <p className="ttt-note">Creates an offer code you send to your friend.</p>
-                  <button type="button" className="ttt-btn" onClick={hostGame}>
-                    Create game
+                  <p className="ttt-note">Creates a room and gives you a 6-character code.</p>
+                  <button type="button" className="ttt-btn" onClick={createRoom}>
+                    Create room
                   </button>
                 </div>
                 <div className="ttt-panel">
-                  <h2 className="ttt-heading">Join with a code</h2>
-                  <textarea
-                    className="ttt-code"
-                    placeholder="Paste the offer code here…"
-                    value={remoteCode}
-                    onChange={(e) => setRemoteCode(e.target.value)}
-                    rows={4}
+                  <h2 className="ttt-heading">Join a game</h2>
+                  <input
+                    className="ttt-input"
+                    placeholder="room code"
+                    value={joinCode}
+                    onChange={(e) => setJoinCode(e.target.value)}
+                    maxLength={6}
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
                   />
                   <button
                     type="button"
                     className="ttt-btn ttt-btn-alt"
-                    onClick={joinGame}
-                    disabled={!remoteCode.trim()}
+                    onClick={joinRoom}
+                    disabled={joinCode.trim().length !== 6}
                   >
                     Join
                   </button>
@@ -252,40 +282,32 @@ export default function TicTacToe() {
             </Reveal>
           )}
 
-          {(phase === 'offerReady' || phase === 'answerReady') && (
+          {phase === 'hosting' && (
             <Reveal delay={0.08}>
-              <div className="ttt-stack">
-                <label className="ttt-label" htmlFor="ttt-local">
-                  Your code
-                </label>
-                <textarea id="ttt-local" className="ttt-code" readOnly value={localCode} rows={5} />
-                <button type="button" className="ttt-btn ttt-btn-small" onClick={copyCode}>
-                  {copied ? 'Copied' : 'Copy code'}
-                </button>
+              <div className="ttt-panel ttt-waiting">
+                <h2 className="ttt-heading">Room code</h2>
+                <div className="ttt-room">{code}</div>
+                <div className="ttt-actions">
+                  <button type="button" className="ttt-btn ttt-btn-small" onClick={copyCode}>
+                    {copied ? 'Copied' : 'Copy code'}
+                  </button>
+                  <button type="button" className="ttt-btn ttt-btn-small ttt-btn-alt" onClick={cancelRoom}>
+                    Cancel
+                  </button>
+                </div>
+                <p className="ttt-note">Waiting for your friend to join…</p>
+              </div>
+            </Reveal>
+          )}
 
-                {phase === 'offerReady' && (
-                  <>
-                    <label className="ttt-label" htmlFor="ttt-remote">
-                      Their answer code
-                    </label>
-                    <textarea
-                      id="ttt-remote"
-                      className="ttt-code"
-                      placeholder="Paste the answer code here…"
-                      value={remoteCode}
-                      onChange={(e) => setRemoteCode(e.target.value)}
-                      rows={5}
-                    />
-                    <button
-                      type="button"
-                      className="ttt-btn ttt-btn-alt"
-                      onClick={acceptAnswer}
-                      disabled={!remoteCode.trim()}
-                    >
-                      Connect
-                    </button>
-                  </>
-                )}
+          {phase === 'joining' && (
+            <Reveal delay={0.08}>
+              <div className="ttt-panel ttt-waiting">
+                <h2 className="ttt-heading">Connecting…</h2>
+                <p className="ttt-note">Reaching the other browser through the signaling service.</p>
+                <button type="button" className="ttt-btn ttt-btn-small ttt-btn-alt" onClick={cancelRoom}>
+                  Cancel
+                </button>
               </div>
             </Reveal>
           )}

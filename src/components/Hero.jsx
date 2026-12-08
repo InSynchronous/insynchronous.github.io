@@ -1,5 +1,5 @@
 import { lazy, Suspense, useRef } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
 import { GITHUB_URL } from './ContactModal'
 import { CONTACT_EVENT, scrollToId } from './Navbar'
@@ -10,11 +10,10 @@ function fireContact() {
   window.dispatchEvent(new CustomEvent(CONTACT_EVENT))
 }
 
-// Secret: click "Ahsan", then "14", then "Ahmed" to unlock /tictactoe.
-const SECRET = ['ahsan', '14', 'ahmed']
+// Secret: click "Ahsan", then "Ahmed", then "14" to unlock /quizletbutfree.
+const SECRET = ['ahsan', 'ahmed', '14']
 
 export default function Hero() {
-  const navigate = useNavigate()
   const step = useRef(0)
 
   function secret(word) {
@@ -22,7 +21,8 @@ export default function Hero() {
       step.current += 1
       if (step.current === SECRET.length) {
         step.current = 0
-        navigate('/tictactoe')
+        // real path, not a hash route — leaves the SPA for the project page
+        window.location.assign('/quizletbutfree/')
       }
     } else if (word === SECRET[0]) {
       // restarting is fine; any other stray click is ignored
