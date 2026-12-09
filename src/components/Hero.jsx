@@ -16,17 +16,17 @@ export default function Hero() {
   const history = useRef([])
 
   // Two hidden sequences share the word "Ahsan":
-  //   Ahsan -> 14 -> Ahmed  : tic-tac-toe
-  //   Ahsan -> Ahmed -> 14  : quizletbutfree (real path, leaves the app)
+  //   Ahsan -> Ahmed -> 14  : games hub
+  //   Ahsan -> 14 -> Ahmed  : quizletbutfree (real path, leaves the app)
   function secret(word) {
     const h = [...history.current, word].slice(-3)
     history.current = h
     if (h.length < 3) return
     const [a, b, c] = h
-    if (a === 'ahsan' && b === '14' && c === 'ahmed') {
+    if (a === 'ahsan' && b === 'ahmed' && c === '14') {
       history.current = []
-      navigate('/tictactoe')
-    } else if (a === 'ahsan' && b === 'ahmed' && c === '14') {
+      navigate('/games')
+    } else if (a === 'ahsan' && b === '14' && c === 'ahmed') {
       history.current = []
       window.location.assign('/quizletbutfree/')
     }

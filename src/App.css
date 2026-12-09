@@ -1527,6 +1527,85 @@ button.terminal-row {
 }
 
 /* ————————————————————————————————
+   Connect 4
+———————————————————————————————— */
+.c4-board {
+  display: grid;
+  grid-template-columns: repeat(7, 3.1rem);
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.c4-cell {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: transparent;
+  cursor: pointer;
+  padding: 0;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.c4-cell:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.c4-cell:disabled {
+  cursor: default;
+}
+
+.c4-cell.c4-a {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.c4-cell.c4-b {
+  background: transparent;
+  border: 2px solid var(--ink);
+}
+
+.c4-cell.c4-win {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.games-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.games-card {
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.games-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.games-card .more-link {
+  margin-top: 0.5rem;
+  color: var(--ink);
+}
+
+@media (max-width: 720px) {
+  .c4-board {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    width: 100%;
+    max-width: 22rem;
+  }
+
+  .games-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ————————————————————————————————
    Responsive
 ———————————————————————————————— */
 @media (max-width: 900px) {

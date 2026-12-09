@@ -1,0 +1,53 @@
+import { Link } from 'react-router-dom'
+import Navbar from '../components/Navbar'
+import Footer from '../components/Footer'
+import Reveal from '../components/Reveal'
+
+const games = [
+  {
+    to: '/tictactoe',
+    title: 'Tic-tac-toe',
+    note: '3×3. First to three in a row. Runs over WebRTC with a room code.',
+  },
+  {
+    to: '/connect4',
+    title: 'Connect 4',
+    note: '7×6. Drop pieces, first to four in any direction. Same room-code setup.',
+  },
+]
+
+export default function Games() {
+  return (
+    <>
+      <Navbar />
+      <main className="page">
+        <div className="wrap">
+          <Reveal>
+            <p className="kicker">
+              <span className="kicker-rule" />
+              secret · games
+            </p>
+            <h1 className="page-title">Games</h1>
+            <p className="page-sub">
+              Two player, peer-to-peer, no accounts. Pick one and share the room
+              code.
+            </p>
+          </Reveal>
+
+          <div className="games-grid">
+            {games.map((g, i) => (
+              <Reveal key={g.to} delay={0.05 * i}>
+                <Link to={g.to} className="ttt-panel games-card">
+                  <h2 className="ttt-heading">{g.title}</h2>
+                  <p className="ttt-note">{g.note}</p>
+                  <span className="more-link">Play →</span>
+                </Link>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}
