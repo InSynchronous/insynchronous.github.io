@@ -12,7 +12,7 @@ export default function GabrielsHorn() {
     const ctx = canvas.getContext('2d')
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const css = getComputedStyle(document.documentElement)
-    const accent = css.getPropertyValue('--accent').trim() || '#4da3ff'
+    const accent = css.getPropertyValue('--accent').trim() || '#ffffff'
 
     let w = 0
     let h = 0

@@ -3,7 +3,7 @@ import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Vector3 } 
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars, useTexture } from '@react-three/drei'
 
-const ACCENT = '#4da3ff'
+const ACCENT = '#ffffff'
 const base = import.meta.env.BASE_URL
 const EARTH_MAP = `${base}textures/earth-map.jpg`
 const MOON_MAP = `${base}textures/moon.jpg`
@@ -80,11 +80,7 @@ function buildDots(image, radius, variant, seed) {
         const blueDominant = b > r + 10 && b > g + 6
         if (blueDominant || lum < 0.1) continue
         if (rand() < 0.35) continue
-        if (rand() < 0.12) {
-          colors.push(0.3, 0.64, 1.0)
-        } else {
-          colors.push(0.9, 0.94, 1.0)
-        }
+        colors.push(0.92, 0.95, 1.0)
       }
 
       const lon = (x / W) * Math.PI * 2 - Math.PI
@@ -157,13 +153,13 @@ function DottedBody({
 }
 
 function Earth({ radius = 2.8 }) {
-  const atmoColor = useMemo(() => new Vector3(0.6, 0.78, 1.0), [])
+  const atmoColor = useMemo(() => new Vector3(0.85, 0.87, 0.92), [])
   const inner = useMemo(
-    () => ({ uColor: { value: atmoColor }, uGlow: { value: 0.3 } }),
+    () => ({ uColor: { value: atmoColor }, uGlow: { value: 0.22 } }),
     [atmoColor],
   )
   const outer = useMemo(
-    () => ({ uColor: { value: atmoColor }, uGlow: { value: 0.08 } }),
+    () => ({ uColor: { value: atmoColor }, uGlow: { value: 0.05 } }),
     [atmoColor],
   )
 
@@ -260,7 +256,7 @@ function SceneContent() {
           inclination={-0.32}
           tiltZ={0.45}
           color={ACCENT}
-          dotSize={0.045}
+          dotSize={0.04}
         />
       </group>
       {!narrow && (

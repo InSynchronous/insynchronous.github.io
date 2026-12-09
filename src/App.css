@@ -1412,7 +1412,7 @@ button.terminal-row {
 .ttt-btn:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: #000;
 }
 
 .ttt-btn:disabled {
@@ -1484,7 +1484,8 @@ button.terminal-row {
 }
 
 .ttt-cell.ttt-o {
-  color: var(--accent);
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ink);
 }
 
 .ttt-actions {
