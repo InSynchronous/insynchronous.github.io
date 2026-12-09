@@ -1,4 +1,5 @@
 import Reveal from './Reveal'
+import ErrorBoundary from './ErrorBoundary'
 import GabrielsHorn from './GabrielsHorn'
 
 const specs = [
@@ -41,7 +42,9 @@ export default function About() {
                 Everything is open source. When something works or breaks, I
                 write it down in the blog.
               </p>
-              <GabrielsHorn />
+              <ErrorBoundary>
+                <GabrielsHorn />
+              </ErrorBoundary>
             </div>
           </Reveal>
 

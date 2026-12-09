@@ -3,6 +3,15 @@ import { useEffect, useRef } from 'react'
 // Gabriel's Horn — the surface of revolution of y = 1/x. Infinite surface
 // area, finite volume. Drawn as a shaded 3D trumpet with contour rings,
 // an accent rim at the mouth, and a pulse drifting toward the tip.
+function withAlpha(hex, alpha) {
+  const m = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(hex).trim())
+  if (!m) return `rgba(255, 255, 255, ${alpha})`
+  let h = m[1]
+  if (h.length === 3) h = h.split('').map((c) => c + c).join('')
+  const n = parseInt(h, 16)
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`
+}
+
 export default function GabrielsHorn() {
   const ref = useRef(null)
 
@@ -146,7 +155,9 @@ export default function GabrielsHorn() {
       const glowX = w - padR * 0.55
       const glow = ctx.createRadialGradient(glowX, cy, 0, glowX, cy, 26)
       glow.addColorStop(0, accent)
-      glow.addColorStop(0.25, `${accent}55`)
+      // glow must be composed via rgba: CSS minifiers rewrite #ffffff to
+      // #fff, and naive hex concatenation then produces an invalid color.
+      glow.addColorStop(0.25, withAlpha(accent, 0.33))
       glow.addColorStop(1, 'rgba(0,0,0,0)')
       ctx.globalAlpha = 0.5
       ctx.fillStyle = glow

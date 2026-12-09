@@ -1,6 +1,7 @@
 import { lazy, Suspense, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Reveal from './Reveal'
+import ErrorBoundary from './ErrorBoundary'
 import { GITHUB_URL } from './ContactModal'
 import { CONTACT_EVENT, scrollToId } from './Navbar'
 
@@ -33,9 +34,11 @@ export default function Hero() {
 
   return (
     <section id="hero" className="hero">
-      <Suspense>
-        <Scene />
-      </Suspense>
+      <ErrorBoundary>
+        <Suspense>
+          <Scene />
+        </Suspense>
+      </ErrorBoundary>
       <div className="wrap hero-inner">
         <Reveal>
           <p className="kicker">
