@@ -17,13 +17,13 @@ I find this statement intellectually dishonest, because it's stupid to pretend A
 
 It's only a matter of time before AI models get good enough that the interface problem isn't an issue, and employers will just start using "autonomous agents", or "bots".
 
-![Neural network on a chip](/blog/ai-replacement/neural.jpg)
-
-Image: [Neural network on a chip](https://commons.wikimedia.org/wiki/File:Artificial_Neural_Network_with_Chip.png), Wikimedia Commons.
-
 I find the term "bot" interesting, because in recent months we've been seeing AI companies really try to get as adjusted to this idea of AI coworkers. Think GrokBot, OpenAI Dots, Muse, etc.
 
 I think it's becoming quite clear that they are developing AI capable of "replacing people", and they want us to be adjusted to it?
+
+![Ameca humanoid robot](/blog/ai-replacement/ameca.jpg)
+
+Image: [Ameca Generation 1](https://commons.wikimedia.org/wiki/File:Ameca_Generation_1.jpg), Engineered Arts, CC BY-SA 4.0.
 
 Rather than telling your coworker to go prompt Claude to fix something, you just tell an AI agent to do it itself.
 
@@ -51,6 +51,10 @@ Image: [Kármán vortex street](https://commons.wikimedia.org/wiki/File:Vortex-s
 
 We're seeing an unprecedented surge in discovered vulnerabilities in major projects. From critical programming languages like PHP to OpenSSH to the Linux kernel, AI is discovering bugs and exploits in almost every large project. Many companies internally use AI tools to discover exploit vectors in their software before bad actors do.
 
+![Data center server room](/blog/ai-replacement/datacenter.jpg)
+
+Image: [Data center](https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg), BalticServers, CC BY-SA 3.0.
+
 The magnitude of these discoveries is insane. **70% of the web runs on PHP.** And AI agents discovered that there was a way to get shell on any PHP server (until it got patched).
 
 ![PHP logo](/blog/ai-replacement/php.svg)
@@ -75,6 +79,10 @@ What I described above may be counterintuitive to the first section, but I think
 
 Midlevel managers, especially nontechnical ones, have the job of orchestrating engineers to accomplish tasks that their boss told them to make. A midlevel manager doesn't decide the tasks. Their manager does, and their job is just to keep their engineers at work.
 
+![Industrial organization chart, 1921](/blog/ai-replacement/orgchart.jpg)
+
+Image: [Industrial organization chart, 1921](https://commons.wikimedia.org/wiki/File:Industrial_Organization_Chart,_1921.jpg), public domain.
+
 If that sounds like coding using an agentic harness to you, then you see how the corporate structure in most companies is likely going to fall apart.
 
 Is engineering likely going to become less technical work and more prompting? Yes, 100%. If engineers are going to be replaced by AI bots, midlevel managers would be replaced first.
@@ -88,6 +96,10 @@ The idea of an AI bot coworker being capable of doing most tasks a human can on 
 ### erm actually ai isn't good enough
 
 I hear this comment a lot. It's both true and false at the same time, because it's vague. Yes, it's true AI isn't there yet, 100%, and LLM scaling is still unsolved, so we don't know if it continues to improve itself, but the idea that "I write better code than AI", or "AI only writes slop and makes shitty art **only**", is a terrible mentality to have, and you will end up left behind.
+
+![Transformer architecture diagram](/blog/ai-replacement/transformer.png)
+
+Image: [The Transformer model architecture](https://commons.wikimedia.org/wiki/File:The-Transformer-model-architecture_(2017,_color).png), Wikimedia Commons, CC BY-SA 3.0.
 
 ## ok so where's the future?
 
@@ -139,5 +151,9 @@ Jobs will be less about memorization of "industry ball knowledge," but they won'
 ## the future
 
 Take the English vs math savant example. They may be great at their field, yet terrible at each other's. With AI, memorizing everything — like the syntax of a specific language or the entirety of some programming language — is no longer important. The only thing that can distinguish you in a world of AI users is your own intellect.
+
+![Deep Blue versus Kasparov, 1996](/blog/ai-replacement/deepblue.jpg)
+
+Image: [Deep Blue versus Kasparov, 1996, Game 1](https://commons.wikimedia.org/wiki/File:Deep_Blue_versus_Kasparov,_1996,_Game_1.gif), CC0.
 
 You may recall that I said at the start that the architect notion is wrong. Well... I should rephrase. The idea of micromanaging AI because your architectural knowledge reigns supreme isn't going to work in the near future. But leveraging AI tools to solve problems and create *value*? That's not something that can be replaced.
