@@ -5,7 +5,13 @@
 
 function renderInline(text, prefix) {
   const out = []
-  const re = /(!\[[^\]]*\]\([^)]+\)|\[[^\]]+\]\([^)]+\)|`[^`]+`|\*\*[^*]+\*|\*[^*]+\*)/g
+  // URLs may contain one level of balanced parentheses (Wikimedia file
+  // pages like "..._(2017,_color).png"), so a plain [^)]+ would truncate.
+  const url = '\\((?:[^()]|\\([^()]*\\))+'
+  const re = new RegExp(
+    `(!\\[[^\\]]*\\]${url}\\)|\\[[^\\]]+\\]${url}\\)|\`[^\`]+\`|\\*\\*[^*]+\\*\\*|\\*[^*]+\\*)`,
+    'g',
+  )
   let last = 0
   let m
   let i = 0
@@ -14,11 +20,11 @@ function renderInline(text, prefix) {
     const tok = m[0]
     const key = `${prefix}-${i++}`
     if (tok.startsWith('![')) {
-      const mt = /!\[([^\]]*)\]\(([^)]+)\)/.exec(tok)
+      const mt = /!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+)\)/.exec(tok)
       if (mt) out.push(<img key={key} src={mt[2]} alt={mt[1]} loading="lazy" />)
       else out.push(tok)
     } else if (tok.startsWith('[')) {
-      const mt = /\[([^\]]+)\]\(([^)]+)\)/.exec(tok)
+      const mt = /\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)/.exec(tok)
       if (mt) {
         const href = mt[2]
         const external = /^(https?:|mailto:)/.test(href)
@@ -194,6 +200,7 @@ export default function Markdown({ text }) {
       i < lines.length &&
       lines[i].trim() !== '' &&
       !lines[i].startsWith('```') &&
+      !lines[i].startsWith('![') &&
       !/^(#{1,4})\s+/.test(lines[i]) &&
       !/^>\s?/.test(lines[i]) &&
       !/^\s*([-*]|\d+\.)\s+/.test(lines[i])

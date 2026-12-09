@@ -21,9 +21,9 @@ I find the term "bot" interesting, because in recent months we've been seeing AI
 
 I think it's becoming quite clear that they are developing AI capable of "replacing people", and they want us to be adjusted to it?
 
-![Ameca humanoid robot](/blog/ai-replacement/ameca.jpg)
+![Matrix multiplication diagram](/blog/ai-replacement/matrix.png)
 
-Image: [Ameca Generation 1](https://commons.wikimedia.org/wiki/File:Ameca_Generation_1.jpg), Engineered Arts, CC BY-SA 4.0.
+Image: [Multiplying matrices diagram](https://commons.wikimedia.org/wiki/File:Multiplying_Matrices_Basic_Tutorial_Diagram_With_Colors.png), Wikimedia Commons, CC BY-SA 4.0.
 
 Rather than telling your coworker to go prompt Claude to fix something, you just tell an AI agent to do it itself.
 
@@ -35,9 +35,9 @@ It seems more and more, with the power of AI, that tasks that previously require
 
 We are also seeing AI complete tasks that humans also weren't able to complete. The Riemann Hypothesis predicts that all* zeros of the Zeta function ζ(s) lie on s = 1/2:
 
-![Domain coloring of the Riemann zeta function](/blog/ai-replacement/zeta.png)
+![Riemann zeta function surface](/blog/ai-replacement/zeta3d.png)
 
-Image: [Domain coloring of the Riemann zeta function](https://commons.wikimedia.org/wiki/File:Domain_coloring_of_the_Riemann_zeta_function.png), Wikimedia Commons.
+Image: [Riemann zeta function](https://commons.wikimedia.org/wiki/File:ZetaFunction.png), public domain.
 
 *nontrivial zeros, the ones that are not obvious, like s < 0*
 
