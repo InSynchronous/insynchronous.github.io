@@ -21,9 +21,9 @@ I find the term "bot" interesting, because in recent months we've been seeing AI
 
 I think it's becoming quite clear that they are developing AI capable of "replacing people", and they want us to be adjusted to it?
 
-![Matrix multiplication diagram](/blog/ai-replacement/matrix.png)
+![Transformer architecture diagram](/blog/ai-replacement/transformer.png)
 
-Image: [Multiplying matrices diagram](https://commons.wikimedia.org/wiki/File:Multiplying_Matrices_Basic_Tutorial_Diagram_With_Colors.png), Wikimedia Commons, CC BY-SA 4.0.
+Image: [The Transformer model architecture](https://commons.wikimedia.org/wiki/File:The-Transformer-model-architecture_(2017,_color).png), Wikimedia Commons, CC BY-SA 3.0.
 
 Rather than telling your coworker to go prompt Claude to fix something, you just tell an AI agent to do it itself.
 
@@ -96,10 +96,6 @@ The idea of an AI bot coworker being capable of doing most tasks a human can on 
 ### erm actually ai isn't good enough
 
 I hear this comment a lot. It's both true and false at the same time, because it's vague. Yes, it's true AI isn't there yet, 100%, and LLM scaling is still unsolved, so we don't know if it continues to improve itself, but the idea that "I write better code than AI", or "AI only writes slop and makes shitty art **only**", is a terrible mentality to have, and you will end up left behind.
-
-![Transformer architecture diagram](/blog/ai-replacement/transformer.png)
-
-Image: [The Transformer model architecture](https://commons.wikimedia.org/wiki/File:The-Transformer-model-architecture_(2017,_color).png), Wikimedia Commons, CC BY-SA 3.0.
 
 ## ok so where's the future?
 
