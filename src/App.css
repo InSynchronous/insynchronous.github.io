@@ -1606,6 +1606,24 @@ button.terminal-row {
 }
 
 /* ————————————————————————————————
+   Blog background
+———————————————————————————————— */
+.blog-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.page,
+.footer {
+  position: relative;
+  z-index: 1;
+}
+
+/* ————————————————————————————————
    Responsive
 ———————————————————————————————— */
 @media (max-width: 900px) {

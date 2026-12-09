@@ -1,12 +1,14 @@
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
+import BlogBackground from '../components/BlogBackground'
 import Reveal from '../components/Reveal'
 import { posts, formatDate } from '../blog/posts'
 
 export default function BlogIndex() {
   return (
     <>
+      <BlogBackground />
       <Navbar />
       <main className="page">
         <div className="wrap">
