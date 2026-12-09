@@ -19,7 +19,13 @@ export default function Reveal({ children, className = '', delay = 0 }) {
       { threshold: 0.15 }
     )
     observer.observe(el)
-    return () => observer.disconnect()
+    // Safety net: if the observer never fires (hidden tab, odd embed),
+    // don't leave content invisible forever.
+    const failsafe = setTimeout(() => setVisible(true), 1200)
+    return () => {
+      observer.disconnect()
+      clearTimeout(failsafe)
+    }
   }, [])
 
   return (

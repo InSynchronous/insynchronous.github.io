@@ -8,20 +8,38 @@ import TicTacToe from './pages/TicTacToe'
 import Connect4 from './pages/Connect4'
 import Games from './pages/Games'
 import ContactHost from './components/ContactHost'
+import ErrorBoundary from './components/ErrorBoundary'
+
+function Broken() {
+  return (
+    <div className="wrap" style={{ padding: '8rem 1.5rem' }}>
+      <p className="kicker">
+        <span className="kicker-rule" />
+        error
+      </p>
+      <h1 className="page-title">Something broke</h1>
+      <p className="page-sub">
+        Reload the page, or <a href="/">head home</a>.
+      </p>
+    </div>
+  )
+}
 
 function App() {
   return (
     <>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/blog" element={<BlogIndex />} />
-        <Route path="/blog/:slug" element={<BlogPost />} />
-        <Route path="/projects" element={<ProjectsGallery />} />
-        <Route path="/tictactoe" element={<TicTacToe />} />
-        <Route path="/connect4" element={<Connect4 />} />
-        <Route path="/games" element={<Games />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <ErrorBoundary fallback={<Broken />}>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/blog" element={<BlogIndex />} />
+          <Route path="/blog/:slug" element={<BlogPost />} />
+          <Route path="/projects" element={<ProjectsGallery />} />
+          <Route path="/tictactoe" element={<TicTacToe />} />
+          <Route path="/connect4" element={<Connect4 />} />
+          <Route path="/games" element={<Games />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </ErrorBoundary>
       <ContactHost />
     </>
   )

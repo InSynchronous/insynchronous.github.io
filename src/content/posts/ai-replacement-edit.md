@@ -3,7 +3,6 @@ title: ai replacement
 date: 2026-12-09
 summary: are we destined to replace intellectualism by machinery?
 tags: [ai]
-draft: true
 ---
 
 ## ai is powerful

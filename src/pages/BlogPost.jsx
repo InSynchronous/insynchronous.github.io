@@ -42,11 +42,9 @@ export default function BlogPost() {
               </p>
             )}
           </Reveal>
-          <Reveal delay={0.1}>
-            <article className="prose post-body">
-              <Markdown text={post.body} />
-            </article>
-          </Reveal>
+          <article className="prose post-body">
+            <Markdown text={post.body} />
+          </article>
 
           <nav className="post-nav">
             {prev ? (
