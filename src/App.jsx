@@ -7,6 +7,7 @@ import ProjectsGallery from './pages/ProjectsGallery'
 import TicTacToe from './pages/TicTacToe'
 import Connect4 from './pages/Connect4'
 import Games from './pages/Games'
+import Horn from './pages/Horn'
 import ContactHost from './components/ContactHost'
 import ErrorBoundary from './components/ErrorBoundary'
 
@@ -37,6 +38,7 @@ function App() {
           <Route path="/tictactoe" element={<TicTacToe />} />
           <Route path="/connect4" element={<Connect4 />} />
           <Route path="/games" element={<Games />} />
+          <Route path="/horn" element={<Horn />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </ErrorBoundary>

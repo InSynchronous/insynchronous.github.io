@@ -1,3 +1,4 @@
+import { useNavigate } from 'react-router-dom'
 import Reveal from './Reveal'
 import ErrorBoundary from './ErrorBoundary'
 import GabrielsHorn from './GabrielsHorn'
@@ -14,6 +15,12 @@ const specs = [
 ]
 
 export default function About() {
+  const navigate = useNavigate()
+
+  function openHorn() {
+    navigate('/horn')
+  }
+
   return (
     <section id="about" className="section">
       <div className="wrap">
@@ -42,9 +49,23 @@ export default function About() {
                 Everything is open source. When something works or breaks, I
                 write it down in the blog.
               </p>
-              <ErrorBoundary>
-                <GabrielsHorn />
-              </ErrorBoundary>
+              <div
+                className="horn-secret"
+                onClick={openHorn}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault()
+                    openHorn()
+                  }
+                }}
+                role="button"
+                tabIndex={0}
+                aria-label="Gabriel's horn"
+              >
+                <ErrorBoundary>
+                  <GabrielsHorn />
+                </ErrorBoundary>
+              </div>
             </div>
           </Reveal>
 

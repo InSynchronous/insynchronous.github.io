@@ -407,7 +407,7 @@
    About gabriel's horn
 ———————————————————————————————— */
 .horn {
-  margin-top: 2.5rem;
+  margin-top: 0;
   max-width: 100%;
 }
 
@@ -424,6 +424,119 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--faint);
+}
+
+.horn-secret {
+  cursor: pointer;
+  display: block;
+  margin-top: 2.5rem;
+  max-width: 100%;
+  border-radius: 4px;
+}
+
+.horn-secret:hover figcaption {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 3px;
+}
+
+.horn-secret:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* hidden horn page */
+.horn-play {
+  margin-top: 1rem;
+}
+
+.horn-figure {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+}
+
+.horn-slider {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 1.25rem 0 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--faint);
+  max-width: 32rem;
+}
+
+.horn-slider input {
+  width: 100%;
+  accent-color: #fff;
+}
+
+.horn-readout {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+  max-width: 40rem;
+}
+
+.horn-readout > div {
+  background: var(--bg);
+  padding: 0.9rem 1rem;
+}
+
+.horn-readout dt {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--faint);
+  margin-bottom: 0.35rem;
+}
+
+.horn-readout dd {
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.horn-note {
+  margin-top: 1.25rem;
+  max-width: 40rem;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--muted);
+}
+
+.horn-proof {
+  margin-top: 3.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+
+.horn-math {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.9;
+  color: var(--ink);
+  background: var(--bg-raised);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1rem 1.25rem;
+  overflow-x: auto;
+  margin: 1rem 0 1.5rem;
+}
+
+@media (max-width: 720px) {
+  .horn-readout {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 /* ————————————————————————————————
