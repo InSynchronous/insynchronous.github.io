@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 760" width="1200" height="760" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">WireGuard home lab with the personal laptop on the home LAN</title>
+  <desc id="diagram-desc">DuckDNS points at the home router's dynamic public IP. The router forwards UDP port 51820 to a Raspberry Pi running WireGuard. The Pi routes traffic to an old laptop server and a personal laptop on the home LAN. A phone on cellular reaches the same router through the WireGuard tunnel.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d8d8d8" />
+    </marker>
+    <style>
+      text { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-weight: 400; }
+      .panel { font-size: 11px; letter-spacing: 1.8px; fill: #8a8a8a; }
+      .label { font-size: 11px; letter-spacing: 1.2px; fill: #7f7f7f; }
+      .value { font-size: 14px; fill: #ededed; }
+      .small { font-size: 12px; fill: #8a8a8a; }
+      .legend { font-size: 11px; fill: #6f6f6f; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="760" fill="#0a0a0a" />
+
+  <text x="40" y="28" class="panel">WIREGUARD HOME LAB</text>
+  <text x="1160" y="28" text-anchor="end" class="label">LAPTOP AT HOME</text>
+
+  <!-- internet -->
+  <rect x="40" y="48" width="1120" height="140" rx="12" fill="#0d0d0d" stroke="#262626" stroke-dasharray="2 6" />
+  <text x="64" y="76" class="panel">INTERNET</text>
+
+  <rect x="80" y="92" width="300" height="72" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="100" y="114" class="label">DUCKDNS</text>
+  <text x="100" y="136" class="value">yourname.duckdns.org</text>
+  <text x="100" y="154" class="small">A → your public IP</text>
+
+  <path d="M 140 164 L 140 300" stroke="#4a4a4a" stroke-width="1" stroke-dasharray="1 5" />
+
+  <!-- home LAN -->
+  <rect x="40" y="230" width="600" height="450" rx="12" fill="#0b0b0b" stroke="#262626" stroke-dasharray="6 6" />
+  <text x="616" y="258" text-anchor="end" class="panel">HOME LAN · 192.168.1.0/24</text>
+
+  <rect x="80" y="300" width="240" height="110" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="100" y="324" class="label">ROUTER</text>
+  <text x="100" y="348" class="value">192.168.1.1</text>
+  <text x="100" y="368" class="small">WAN dynamic</text>
+  <text x="100" y="386" class="small">UDP 51820 → Pi</text>
+
+  <rect x="440" y="290" width="170" height="130" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="458" y="314" class="label">RASPBERRY PI</text>
+  <text x="458" y="338" class="value">WireGuard</text>
+  <text x="458" y="358" class="small">192.168.1.10</text>
+  <text x="458" y="376" class="small">VPN server</text>
+
+  <path d="M 320 355 L 432 355" stroke="#d8d8d8" stroke-width="1.2" stroke-dasharray="6 5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text x="376" y="342" text-anchor="middle" class="label">PORT FORWARD</text>
+
+  <!-- LAN -->
+  <path d="M 525 420 L 525 520 L 190 520 L 190 580" fill="none" stroke="#8a8a8a" stroke-width="1.2" />
+  <path d="M 475 520 L 475 580" fill="none" stroke="#8a8a8a" stroke-width="1.2" />
+
+  <rect x="80" y="580" width="220" height="90" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="100" y="604" class="label">OLD LAPTOP</text>
+  <text x="100" y="628" class="value">server</text>
+  <text x="100" y="648" class="small">192.168.1.20</text>
+
+  <rect x="350" y="580" width="250" height="90" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="370" y="604" class="label">PERSONAL LAPTOP</text>
+  <text x="370" y="628" class="value">compute</text>
+  <text x="370" y="648" class="small">192.168.1.21</text>
+
+  <!-- remote -->
+  <rect x="760" y="230" width="400" height="450" rx="12" fill="#0b0b0b" stroke="#262626" stroke-dasharray="6 6" />
+  <text x="1136" y="258" text-anchor="end" class="panel">REMOTE</text>
+
+  <rect x="800" y="400" width="320" height="90" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="820" y="424" class="label">PHONE</text>
+  <text x="820" y="448" class="value">cellular</text>
+  <text x="820" y="468" class="small">WireGuard client</text>
+
+  <path d="M 960 400 L 960 175 L 280 175 L 280 300" fill="none" stroke="#d8d8d8" stroke-width="1.2" stroke-dasharray="6 5" marker-start="url(#arrow)" marker-end="url(#arrow)" />
+  <text x="620" y="164" text-anchor="middle" class="label">WIREGUARD TUNNEL</text>
+
+  <!-- legend -->
+  <path d="M 40 724 L 70 724" stroke="#8a8a8a" stroke-width="1.2" />
+  <text x="78" y="728" class="legend">LAN</text>
+  <path d="M 130 724 L 160 724" stroke="#d8d8d8" stroke-width="1.2" stroke-dasharray="6 5" />
+  <text x="168" y="728" class="legend">WireGuard</text>
+  <path d="M 280 724 L 310 724" stroke="#4a4a4a" stroke-width="1" stroke-dasharray="1 5" />
+  <text x="318" y="728" class="legend">DNS</text>
+</svg>
