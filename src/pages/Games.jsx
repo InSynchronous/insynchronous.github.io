@@ -14,6 +14,11 @@ const games = [
     title: 'Connect 4',
     note: '7×6. Drop pieces, first to four in any direction. Same room-code setup.',
   },
+  {
+    to: '/chess',
+    title: 'Chess',
+    note: '8×8. Full legal move checking, clocks from bullet to rapid. Bots, room code, or local pass-and-play.',
+  },
 ]
 
 export default function Games() {
@@ -30,7 +35,7 @@ export default function Games() {
             <h1 className="page-title">Games</h1>
             <p className="page-sub">
               Two player, peer-to-peer, no accounts. Pick one and share the room
-              code.
+              code. Chess also supports bots, local pass-and-play, and time controls.
             </p>
           </Reveal>
 

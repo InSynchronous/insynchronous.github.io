@@ -6,6 +6,7 @@ import BlogPost from './pages/BlogPost'
 import ProjectsGallery from './pages/ProjectsGallery'
 import TicTacToe from './pages/TicTacToe'
 import Connect4 from './pages/Connect4'
+import ChessGame from './pages/Chess'
 import Games from './pages/Games'
 import Horn from './pages/Horn'
 import ContactHost from './components/ContactHost'
@@ -37,6 +38,7 @@ function App() {
           <Route path="/projects" element={<ProjectsGallery />} />
           <Route path="/tictactoe" element={<TicTacToe />} />
           <Route path="/connect4" element={<Connect4 />} />
+          <Route path="/chess" element={<ChessGame />} />
           <Route path="/games" element={<Games />} />
           <Route path="/horn" element={<Horn />} />
           <Route path="*" element={<Navigate to="/" replace />} />
