@@ -179,18 +179,44 @@ export default function Markdown({ text }) {
       continue
     }
 
-    // Blockquote
+    // Blockquote / GitHub-style alert
     if (/^>\s?/.test(line)) {
       const buf = []
       while (i < lines.length && /^>\s?/.test(lines[i])) {
         buf.push(lines[i].replace(/^>\s?/, ''))
         i++
       }
-      blocks.push(
-        <blockquote key={key()} className="md-quote">
-          {renderInline(buf.join(' '), `q${n}`)}
-        </blockquote>,
+
+      const alert = /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*(.*)$/i.exec(
+        buf[0] || '',
       )
+      if (alert) {
+        const type = alert[1].toLowerCase()
+        const titles = {
+          note: 'Note',
+          tip: 'Tip',
+          important: 'Important',
+          warning: 'Warning',
+          caution: 'Caution',
+        }
+        const body = [alert[2], ...buf.slice(1)].join(' ').trim()
+        blocks.push(
+          <div className={`md-alert md-alert-${type}`} key={key()}>
+            <p className="md-alert-title">{titles[type]}</p>
+            {body && (
+              <div className="md-alert-body">
+                <p>{renderInline(body, `alert${n}`)}</p>
+              </div>
+            )}
+          </div>,
+        )
+      } else {
+        blocks.push(
+          <blockquote key={key()} className="md-quote">
+            {renderInline(buf.join(' '), `q${n}`)}
+          </blockquote>,
+        )
+      }
       continue
     }
 
