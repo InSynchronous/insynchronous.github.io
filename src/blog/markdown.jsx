@@ -115,6 +115,32 @@ export default function Markdown({ text }) {
       continue
     }
 
+    // Scratch project embed: @scratch[123456789]
+    const scratch = /^@scratch\[(\d+)\]$/.exec(line.trim())
+    if (scratch) {
+      blocks.push(
+        <figure className="md-embed" key={key()}>
+          <iframe
+            src={`https://scratch.mit.edu/projects/${scratch[1]}/embed`}
+            title={`Scratch project ${scratch[1]}`}
+            loading="lazy"
+            allowFullScreen
+          />
+          <figcaption>
+            <a
+              href={`https://scratch.mit.edu/projects/${scratch[1]}/`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              scratch.mit.edu/projects/{scratch[1]}
+            </a>
+          </figcaption>
+        </figure>,
+      )
+      i++
+      continue
+    }
+
     // Table
     if (
       line.includes('|') &&
@@ -201,6 +227,7 @@ export default function Markdown({ text }) {
       lines[i].trim() !== '' &&
       !lines[i].startsWith('```') &&
       !lines[i].startsWith('![') &&
+      !lines[i].startsWith('@scratch[') &&
       !/^(#{1,4})\s+/.test(lines[i]) &&
       !/^>\s?/.test(lines[i]) &&
       !/^\s*([-*]|\d+\.)\s+/.test(lines[i])

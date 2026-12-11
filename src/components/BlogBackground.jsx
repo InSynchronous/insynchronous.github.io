@@ -69,21 +69,20 @@ export default function BlogBackground() {
       }
 
       // erase the reading column inside the canvas itself: CSS masks on a
-      // fixed canvas proved unreliable, destination-out is not
-      const vignette = ctx.createRadialGradient(
-        w / 2,
-        h / 2,
-        0,
-        w / 2,
-        h / 2,
-        Math.max(w, h) * 0.62,
-      )
-      vignette.addColorStop(0, 'rgba(0, 0, 0, 0.97)')
-      vignette.addColorStop(0.55, 'rgba(0, 0, 0, 0.8)')
+      // fixed canvas proved unreliable, destination-out is not. The erase
+      // region is a wide ellipse so text stays clean and dots survive at
+      // the edges and top/bottom.
+      ctx.save()
+      ctx.translate(w / 2, h / 2)
+      ctx.scale(1, 0.62)
+      const vignette = ctx.createRadialGradient(0, 0, 0, 0, 0, w * 0.62)
+      vignette.addColorStop(0, 'rgba(0, 0, 0, 0.99)')
+      vignette.addColorStop(0.7, 'rgba(0, 0, 0, 0.93)')
       vignette.addColorStop(1, 'rgba(0, 0, 0, 0)')
       ctx.globalCompositeOperation = 'destination-out'
       ctx.fillStyle = vignette
-      ctx.fillRect(0, 0, w, h)
+      ctx.fillRect(-w, -h * 2, w * 2, h * 4)
+      ctx.restore()
       ctx.globalCompositeOperation = 'source-over'
     }
 
