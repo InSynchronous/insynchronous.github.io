@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1000" width="1200" height="1000" role="img" aria-labelledby="diagram-title diagram-desc">
+  <title id="diagram-title">Dispatch DM harness architecture</title>
+  <desc id="diagram-desc">Discord DMs are polled through a logged-in Chromium profile, stored in SQLite, checked by a deterministic preflight gate, then either logged as a skip, sent to the triage model, or passed to the reply generator. Important messages go to macOS notifications; casual ones become replies sent back through Discord. The dashboard reads the same SQLite store and can pause the harness or hand one episode to the AI. Offline evaluation, practice, link reading, and reel reading are separate tools that use the local OpenCode CLI.</desc>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#8a8a8a" />
+    </marker>
+    <marker id="arrow-ctrl" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#d8d8d8" />
+    </marker>
+    <marker id="arrow-model" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6f6f6f" />
+    </marker>
+    <style>
+      text { font-family: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace; font-weight: 400; }
+      .panel { font-size: 11px; letter-spacing: 2px; fill: #8a8a8a; }
+      .label { font-size: 10px; letter-spacing: 1.2px; fill: #7f7f7f; }
+      .value { font-size: 13px; fill: #ededed; }
+      .small { font-size: 10.5px; fill: #8a8a8a; }
+      .note { font-size: 10px; fill: #6f6f6f; }
+      .arrow-label { font-size: 10px; fill: #6f6f6f; }
+      .legend { font-size: 10px; fill: #6f6f6f; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1000" fill="#0a0a0a" />
+
+  <text x="40" y="28" class="panel">DISPATCH · DM HARNESS</text>
+  <text x="1160" y="28" text-anchor="end" class="label">HOW A MESSAGE BECOMES A NOTIFICATION, A REPLY, OR A SKIP</text>
+
+  <!-- external -->
+  <rect x="40" y="48" width="1120" height="140" rx="12" fill="#0b0b0b" stroke="#262626" stroke-dasharray="6 6" />
+  <text x="64" y="74" class="panel">EXTERNAL</text>
+
+  <rect x="70" y="90" width="220" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="90" y="112" class="label">DISCORD CLOUD</text>
+  <text x="90" y="136" class="value">DMs · group DMs</text>
+
+  <rect x="330" y="90" width="220" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="350" y="112" class="label">PLAYWRIGHT CHROMIUM</text>
+  <text x="350" y="136" class="value">logged-in profile</text>
+
+  <rect x="590" y="90" width="260" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="610" y="112" class="label">OPENCODE GO API</text>
+  <text x="610" y="136" class="value">deepseek-v4.1-flash · HTTPS</text>
+
+  <rect x="890" y="90" width="240" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="910" y="112" class="label">MACOS NOTIFIER</text>
+  <text x="910" y="136" class="value">important messages only</text>
+
+  <!-- live band -->
+  <rect x="40" y="210" width="1120" height="520" rx="12" fill="#0b0b0b" stroke="#262626" stroke-dasharray="6 6" />
+  <text x="64" y="236" class="panel">LIVE HARNESS · ONE PROCESS</text>
+
+  <rect x="70" y="280" width="180" height="100" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="90" y="304" class="label">DISCORD SOURCE</text>
+  <text x="90" y="328" class="value">poll · send</text>
+  <text x="90" y="350" class="note">token in memory only</text>
+
+  <rect x="70" y="430" width="180" height="90" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="90" y="454" class="label">SCHEDULER</text>
+  <text x="90" y="478" class="value">jittered poll</text>
+  <text x="90" y="500" class="note">quiet hours · hourly cap</text>
+
+  <rect x="300" y="280" width="200" height="150" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="320" y="304" class="label">SQLITE</text>
+  <text x="320" y="328" class="small">messages</text>
+  <text x="320" y="346" class="small">thread_messages</text>
+  <text x="320" y="364" class="small">decisions</text>
+  <text x="320" y="382" class="small">replies · skips</text>
+  <text x="320" y="400" class="small">thread_controls</text>
+  <text x="320" y="418" class="small">state</text>
+
+  <rect x="540" y="280" width="160" height="100" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="560" y="304" class="label">PREFLIGHT</text>
+  <text x="560" y="328" class="value">deterministic</text>
+  <text x="560" y="348" class="note">no model call</text>
+
+  <rect x="740" y="280" width="160" height="100" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="760" y="304" class="label">TRIAGE</text>
+  <text x="760" y="328" class="value">important</text>
+  <text x="760" y="348" class="small">casual / ignore</text>
+
+  <rect x="940" y="280" width="190" height="100" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="960" y="304" class="label">REPLY GENERATOR</text>
+  <text x="960" y="328" class="value">lane card + examples</text>
+  <text x="960" y="348" class="note">draft 1-3 messages</text>
+
+  <rect x="740" y="430" width="160" height="80" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="760" y="454" class="label">NOTIFIER</text>
+  <text x="760" y="478" class="value">macOS notification</text>
+
+  <rect x="300" y="470" width="200" height="120" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="320" y="494" class="label">DASHBOARD</text>
+  <text x="320" y="518" class="value">read-only + controls</text>
+  <text x="320" y="540" class="note">no auth · LAN</text>
+  <text x="320" y="560" class="small">pause · stop episode · AI takeover</text>
+
+  <!-- read path: discord -> chromium -> source -->
+  <path d="M 290 125 L 322 125" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <path d="M 440 160 L 440 240 L 160 240 L 160 272" fill="none" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <text x="300" y="232" class="arrow-label">1 read</text>
+
+  <!-- source -> sqlite -->
+  <path d="M 250 330 L 292 330" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+
+  <!-- scheduler -> source -->
+  <path d="M 160 430 L 160 388" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <text x="170" y="415" class="arrow-label">3 poll</text>
+
+  <!-- sqlite -> preflight -->
+  <path d="M 500 330 L 532 330" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+
+  <!-- preflight skip back to sqlite -->
+  <path d="M 620 380 L 620 420 L 508 420" fill="none" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <text x="548" y="410" class="arrow-label">5 skip / log</text>
+
+  <!-- preflight -> triage -->
+  <path d="M 700 330 L 732 330" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+
+  <!-- triage -> notifier -->
+  <path d="M 820 380 L 820 422" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <text x="830" y="405" class="arrow-label">7 important</text>
+
+  <!-- notifier -> macOS along right edge -->
+  <path d="M 900 470 L 1150 470 L 1150 125 L 1138 125" fill="none" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <text x="1010" y="460" class="arrow-label">8 notify</text>
+
+  <!-- triage -> reply -->
+  <path d="M 900 330 L 932 330" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+
+  <!-- reply -> API dotted -->
+  <path d="M 1035 280 L 1035 200 L 720 200 L 720 168" fill="none" stroke="#6f6f6f" stroke-width="1.2" stroke-dasharray="2 5" marker-end="url(#arrow-model)" />
+  <text x="842" y="192" class="arrow-label">10 draft</text>
+
+  <!-- reply -> source send loop -->
+  <path d="M 1035 380 L 1035 650 L 270 650 L 270 380 L 258 380" fill="none" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <text x="610" y="640" class="arrow-label">11 send via Discord</text>
+
+  <!-- dashboard reads sqlite -->
+  <path d="M 400 470 L 400 438" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+
+  <!-- dashboard controls -->
+  <path d="M 300 530 L 258 510" stroke="#d8d8d8" stroke-width="1.2" stroke-dasharray="6 5" marker-end="url(#arrow-ctrl)" />
+  <text x="264" y="544" class="arrow-label">pause</text>
+  <path d="M 500 500 L 520 500 L 520 400 L 532 400" fill="none" stroke="#d8d8d8" stroke-width="1.2" stroke-dasharray="6 5" marker-end="url(#arrow-ctrl)" />
+  <text x="528" y="455" class="arrow-label">episode + lane</text>
+
+  <!-- offline band -->
+  <rect x="40" y="760" width="1120" height="200" rx="12" fill="#0b0b0b" stroke="#262626" stroke-dasharray="6 6" />
+  <text x="64" y="786" class="panel">OFFLINE · SEPARATE TOOLS · NO LIVE SENDS</text>
+
+  <rect x="70" y="805" width="160" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="90" y="827" class="label">CORPUS</text>
+  <text x="90" y="851" class="value">2,568 msgs</text>
+  <text x="90" y="866" class="note">five lanes</text>
+
+  <rect x="260" y="805" width="170" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="280" y="827" class="label">BASELINE</text>
+  <text x="280" y="851" class="value">held-out rows</text>
+  <text x="280" y="866" class="note">grading site</text>
+
+  <rect x="460" y="805" width="150" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="480" y="827" class="label">PRACTICE</text>
+  <text x="480" y="851" class="value">six friends</text>
+  <text x="480" y="866" class="note">8788</text>
+
+  <rect x="640" y="805" width="160" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="660" y="827" class="label">REEL ENGINE</text>
+  <text x="660" y="851" class="value">five frames</text>
+  <text x="660" y="866" class="note">contact sheet</text>
+
+  <rect x="830" y="805" width="150" height="70" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="850" y="827" class="label">LINK READER</text>
+  <text x="850" y="851" class="value">oEmbed</text>
+  <text x="850" y="866" class="note">captions only</text>
+
+  <rect x="620" y="910" width="250" height="40" rx="6" fill="#101010" stroke="#2c2c2c" />
+  <text x="640" y="935" class="label">LOCAL OPENCODE CLI / SERVICE</text>
+
+  <!-- offline arrows -->
+  <path d="M 230 840 L 252 840" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <path d="M 535 875 L 650 905" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <path d="M 720 875 L 720 902" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+  <path d="M 890 875 L 820 905" stroke="#8a8a8a" stroke-width="1.2" marker-end="url(#arrow)" />
+
+  <!-- legend -->
+  <path d="M 40 982 L 70 982" stroke="#8a8a8a" stroke-width="1.2" />
+  <text x="78" y="986" class="legend">data</text>
+  <path d="M 140 982 L 170 982" stroke="#d8d8d8" stroke-width="1.2" stroke-dasharray="6 5" />
+  <text x="178" y="986" class="legend">control</text>
+  <path d="M 260 982 L 290 982" stroke="#6f6f6f" stroke-width="1.2" stroke-dasharray="2 5" />
+  <text x="298" y="986" class="legend">model call</text>
+  <text x="420" y="986" class="legend">live API and offline CLI are separate paths</text>
+</svg>
