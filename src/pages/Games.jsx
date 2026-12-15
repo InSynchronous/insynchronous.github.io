@@ -19,6 +19,11 @@ const games = [
     title: 'Chess',
     note: '8×8. Full legal move checking, clocks from bullet to rapid. Bots, room code, or local pass-and-play.',
   },
+  {
+    to: '/2048',
+    title: '2048',
+    note: '4×4. Slide and merge matching tiles, chase 2048, keep going after you hit it. Solo, score saved locally.',
+  },
 ]
 
 export default function Games() {
@@ -34,8 +39,9 @@ export default function Games() {
             </p>
             <h1 className="page-title">Games</h1>
             <p className="page-sub">
-              Two player, peer-to-peer, no accounts. Pick one and share the room
-              code. Chess also supports bots, local pass-and-play, and time controls.
+              No accounts. Most are two player and peer-to-peer: pick one and
+              share the room code. Chess adds bots, local pass-and-play, and time
+              controls. 2048 is solo.
             </p>
           </Reveal>
 
