@@ -24,6 +24,11 @@ const games = [
     title: '2048',
     note: '4×4. Slide and merge matching tiles, chase 2048, keep going after you hit it. Solo, score saved locally.',
   },
+  {
+    to: '/snake',
+    title: 'Snake',
+    note: '17×17. Eat, grow, and don’t bite yourself. Arrow keys, WASD, swipe, or the on-screen pad. Solo, best score saved locally.',
+  },
 ]
 
 export default function Games() {
@@ -41,7 +46,7 @@ export default function Games() {
             <p className="page-sub">
               No accounts. Most are two player and peer-to-peer: pick one and
               share the room code. Chess adds bots, local pass-and-play, and time
-              controls. 2048 is solo.
+              controls. 2048 and Snake are solo.
             </p>
           </Reveal>
 
