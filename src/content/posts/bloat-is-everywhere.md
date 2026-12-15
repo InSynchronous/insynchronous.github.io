@@ -2,7 +2,7 @@
 title: Make Native Apps Great Again
 date: 2026-12-09
 summary:
-tags: []
+tags: [native, electron, performance]
 ---
 
 ## Make a desktop app, make no mistakes

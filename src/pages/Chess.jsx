@@ -63,6 +63,12 @@ const BOT_LEVELS = [
   { id: 'hard', label: 'Hard' },
 ]
 
+const BOT_THINK_MS = {
+  easy: 650,
+  medium: 1100,
+  hard: 1900,
+}
+
 const OPENING_MOVES = new Set([
   'e4',
   'd4',
@@ -546,6 +552,7 @@ export default function ChessGame() {
 
     botThinkingRef.current = true
     setBotThinking(true)
+    const thinkFor = (BOT_THINK_MS[botLevel] || 900) + Math.floor(Math.random() * 350)
     const id = setTimeout(() => {
       try {
         const current = buildGame(movesRef.current)
@@ -559,7 +566,7 @@ export default function ChessGame() {
         botThinkingRef.current = false
         setBotThinking(false)
       }
-    }, 450)
+    }, thinkFor)
 
     return () => {
       clearTimeout(id)
@@ -903,7 +910,7 @@ export default function ChessGame() {
                   <h2 className="ttt-heading">Play a bot</h2>
                   <p className="ttt-note">
                     Pick a difficulty and a color. The bot uses the same legal
-                    move rules.
+                    moves and its own clock.
                   </p>
                   <div className="chess-bot-options">
                     <div className="chess-bot-group">

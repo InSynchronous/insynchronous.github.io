@@ -55,7 +55,7 @@ function buildDots(image, radius, variant, seed) {
   const canvas = document.createElement('canvas')
   canvas.width = W
   canvas.height = H
-  const ctx = canvas.getContext('2d')
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })
   ctx.drawImage(image, 0, 0, W, H)
   const { data } = ctx.getImageData(0, 0, W, H)
 
@@ -80,7 +80,6 @@ function buildDots(image, radius, variant, seed) {
         const blueDominant = b > r + 10 && b > g + 6
         if (blueDominant || lum < 0.1) continue
         if (rand() < 0.35) continue
-        colors.push(0.92, 0.95, 1.0)
       }
 
       const lon = (x / W) * Math.PI * 2 - Math.PI
@@ -98,7 +97,9 @@ function buildDots(image, radius, variant, seed) {
 
   const geo = new BufferGeometry()
   geo.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3))
-  geo.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3))
+  if (variant === 'moon') {
+    geo.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3))
+  }
   return geo
 }
 
@@ -141,7 +142,8 @@ function DottedBody({
       <points geometry={geo}>
         <pointsMaterial
           size={dotSize}
-          vertexColors
+          color={variant === 'moon' ? '#ffffff' : '#ebf2ff'}
+          vertexColors={variant === 'moon'}
           sizeAttenuation
           transparent
           opacity={0.95}
@@ -277,9 +279,12 @@ function SceneContent() {
   )
 }
 
+if (typeof window === 'undefined' || window.innerWidth >= 720) {
+  useTexture.preload(MOON_MAP)
+}
+
 export default function Scene() {
   useTexture.preload(EARTH_MAP)
-  useTexture.preload(MOON_MAP)
   return (
     <div className="scene" aria-hidden="true">
       <Canvas
