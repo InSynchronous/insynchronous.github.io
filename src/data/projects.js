@@ -59,6 +59,18 @@ export const projects = [
     alt: 'RendrX voxel terrain with block lighting and shadows',
   },
   {
+    slug: 'quizzy',
+    title: 'Quizlet but free (quizzy)',
+    subtitle: 'Static study sets & grammar practice',
+    description:
+      'Study app with no account and no backend. Chapter sets, flashcards, fill-in-the-blank, and grammar practice that grades typed sentences against rules, accepts paraphrases, and explains the specific miss. Progress stays in localStorage.',
+    tech: ['JavaScript', 'Static files', 'localStorage', 'WebRTC'],
+    stack: ['python'],
+    url: 'https://github.com/InSynchronous/quizletbutfree',
+    image: `${base}projects/quizzy.jpg`,
+    alt: 'quizzy grammar practice showing a checked compound sentence',
+  },
+  {
     slug: 'ultrahawk',
     title: 'UltraHawk flight computer',
     subtitle: 'Autonomous flight & stabilization',
@@ -93,18 +105,6 @@ export const projects = [
     url: 'https://github.com/InSynchronous/cpu',
     image: `${base}projects/cpu.png`,
     alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
-  },
-  {
-    slug: 'quizzy',
-    title: 'Quizlet but free (quizzy)',
-    subtitle: 'Static study sets & grammar practice',
-    description:
-      'Study app with no account and no backend. Chapter sets, flashcards, fill-in-the-blank, and grammar practice that grades typed sentences against rules, accepts paraphrases, and explains the specific miss. Progress stays in localStorage.',
-    tech: ['JavaScript', 'Static files', 'localStorage', 'WebRTC'],
-    stack: ['python'],
-    url: 'https://github.com/InSynchronous/quizletbutfree',
-    image: `${base}projects/quizzy.jpg`,
-    alt: 'quizzy grammar practice showing a checked compound sentence',
   },
   {
     slug: 'vectorx',

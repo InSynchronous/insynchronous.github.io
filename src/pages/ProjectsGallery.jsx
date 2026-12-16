@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
+import ShotCarousel from '../components/ShotCarousel'
 import { GITHUB_URL } from '../components/ContactModal'
 import { projects, toolkit } from '../data/projects'
 
@@ -37,6 +38,10 @@ export default function ProjectsGallery() {
               Every project, sorted by what it&apos;s built with. The toolkit
               links here already filtered.
             </p>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <ShotCarousel />
           </Reveal>
 
           <Reveal delay={0.08}>

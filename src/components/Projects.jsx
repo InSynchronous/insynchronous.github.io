@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
+import ShotCarousel from './ShotCarousel'
 import { projects } from '../data/projects'
 
 // Front page shows the four newest; the gallery has the full index.
@@ -16,6 +17,10 @@ export default function Projects() {
             <span className="section-rule" aria-hidden="true" />
             <span className="section-note">latest four</span>
           </div>
+        </Reveal>
+
+        <Reveal delay={0.08}>
+          <ShotCarousel />
         </Reveal>
 
         <div className="gallery-grid">
