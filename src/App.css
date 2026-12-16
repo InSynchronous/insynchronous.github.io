@@ -834,8 +834,22 @@
   margin-top: 0.4rem;
 }
 
-.blog-tag {
+.blog-tag,
+.games-tag {
   color: var(--faint);
+}
+
+.games-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.games-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 400;
 }
 
 .blog-arrow {
