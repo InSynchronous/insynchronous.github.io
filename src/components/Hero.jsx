@@ -54,8 +54,8 @@ export default function Hero() {
         </Reveal>
         <Reveal delay={0.16}>
           <p className="lede">
-            <span className="secret-word" onClick={() => secret('14')}>14</span>. Flight
-            computers, drones, and rocket sims.
+            <span className="secret-word" onClick={() => secret('14')}>14</span>. Builds
+            systems that sense, think, and act.
           </p>
         </Reveal>
         <Reveal delay={0.24}>

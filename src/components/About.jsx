@@ -6,7 +6,7 @@ import GabrielsHorn from './GabrielsHorn'
 const specs = [
   { term: 'Location', detail: 'SF Bay Area, California' },
   { term: 'Age', detail: '14 — high-school student' },
-  { term: 'Focus', detail: 'Embedded systems, robotics, aerospace GNC' },
+  { term: 'Focus', detail: 'Embedded systems, robotics, aerospace GNC, agent tooling' },
   {
     term: 'Work',
     detail: 'Circuit design, PCB layout, firmware, control algorithms',
@@ -37,8 +37,8 @@ export default function About() {
             <div className="prose">
               <p>
                 I&apos;m Ahsan Ahmed. I&apos;m 14, live in the SF Bay Area, and
-                build embedded systems and autonomous robots: flight computers,
-                drones, rocket sims.
+                build systems that sense, think, and act: flight computers,
+                drones, agent tooling, and graphics engines.
               </p>
               <p>
                 I do the whole stack for those: circuit design, PCB layout,
