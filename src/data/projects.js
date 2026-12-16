@@ -23,6 +23,18 @@ export const toolkit = [
 
 export const projects = [
   {
+    slug: 'temubot',
+    title: 'TemuBot personal agent',
+    subtitle: 'Agent runtime, web dashboard & Discord harness',
+    description:
+      'Personal AI agent in Python. Runs coding jobs in git worktrees through the OpenCode CLI, holds sends and merges for approval, and drafts Discord replies in my voice. Controlled from Telegram or the local web dashboard.',
+    tech: ['Python', 'Telegram', 'OpenCode CLI', 'MCP', 'SQLite'],
+    stack: ['python'],
+    url: 'https://github.com/InSynchronous/temu-code',
+    image: `${base}projects/temubot.jpg`,
+    alt: 'TemuBot dashboard showing coding jobs with diffs and merge state',
+  },
+  {
     slug: 'orbitalx',
     title: 'OrbitalX spacecraft sim',
     subtitle: 'Orbital analysis & real-time rendering',
@@ -47,18 +59,6 @@ export const projects = [
     alt: 'RendrX voxel terrain with block lighting and shadows',
   },
   {
-    slug: 'cpu',
-    title: 'Supercomputer — 8-bit CPU',
-    subtitle: 'Verilog softcore on Artix-7',
-    description:
-      '8-bit accumulator CPU in Verilog for the Cmod A7. Sixteen instructions, sixteen registers, 128-word ROM, 256 bytes of RAM as the stack. Synthesized and running on the board.',
-    tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
-    stack: ['verilog'],
-    url: 'https://github.com/InSynchronous/cpu',
-    image: `${base}projects/cpu.png`,
-    alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
-  },
-  {
     slug: 'ultrahawk',
     title: 'UltraHawk flight computer',
     subtitle: 'Autonomous flight & stabilization',
@@ -81,6 +81,18 @@ export const projects = [
     url: 'https://github.com/InSynchronous/UltraHawk-Basestation',
     image: `${base}projects/basestation.png`,
     alt: 'Screenshot of the UltraHawk ground station dashboard',
+  },
+  {
+    slug: 'cpu',
+    title: 'Supercomputer — 8-bit CPU',
+    subtitle: 'Verilog softcore on Artix-7',
+    description:
+      '8-bit accumulator CPU in Verilog for the Cmod A7. Sixteen instructions, sixteen registers, 128-word ROM, 256 bytes of RAM as the stack. Synthesized and running on the board.',
+    tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
+    stack: ['verilog'],
+    url: 'https://github.com/InSynchronous/cpu',
+    image: `${base}projects/cpu.png`,
+    alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
   },
   {
     slug: 'vectorx',
