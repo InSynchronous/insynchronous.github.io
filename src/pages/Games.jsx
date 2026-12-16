@@ -8,16 +8,19 @@ const games = [
     to: '/tictactoe',
     title: 'Tic-tac-toe',
     note: '3×3. First to three in a row. Runs over WebRTC with a room code.',
+    tags: ['peer-to-peer'],
   },
   {
     to: '/connect4',
     title: 'Connect 4',
     note: '7×6. Drop pieces, first to four in any direction. Same room-code setup.',
+    tags: ['peer-to-peer'],
   },
   {
     to: '/chess',
     title: 'Chess',
     note: '8×8. Full legal move checking, clocks from bullet to rapid. Bots, room code, or local pass-and-play.',
+    tags: ['peer-to-peer'],
   },
   {
     to: '/2048',
@@ -60,13 +63,27 @@ export default function Games() {
               <Reveal key={g.href || g.to} delay={0.05 * i}>
                 {g.href ? (
                   <a href={g.href} className="ttt-panel games-card">
-                    <h2 className="ttt-heading">{g.title}</h2>
+                    <h2 className="ttt-heading games-title">
+                      {g.title}
+                      {g.tags?.map((t) => (
+                        <span key={t} className="games-tag">
+                          #{t}
+                        </span>
+                      ))}
+                    </h2>
                     <p className="ttt-note">{g.note}</p>
                     <span className="more-link">Play →</span>
                   </a>
                 ) : (
                   <Link to={g.to} className="ttt-panel games-card">
-                    <h2 className="ttt-heading">{g.title}</h2>
+                    <h2 className="ttt-heading games-title">
+                      {g.title}
+                      {g.tags?.map((t) => (
+                        <span key={t} className="games-tag">
+                          #{t}
+                        </span>
+                      ))}
+                    </h2>
                     <p className="ttt-note">{g.note}</p>
                     <span className="more-link">Play →</span>
                   </Link>
