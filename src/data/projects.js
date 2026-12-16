@@ -23,18 +23,6 @@ export const toolkit = [
 
 export const projects = [
   {
-    slug: 'cpu',
-    title: 'Supercomputer — 8-bit CPU',
-    subtitle: 'Verilog softcore on Artix-7',
-    description:
-      '8-bit accumulator CPU in Verilog for the Cmod A7. Sixteen instructions, sixteen registers, 128-word ROM, 256 bytes of RAM as the stack. Synthesized and running on the board.',
-    tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
-    stack: ['verilog'],
-    url: 'https://github.com/InSynchronous/cpu',
-    image: `${base}projects/cpu.png`,
-    alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
-  },
-  {
     slug: 'orbitalx',
     title: 'OrbitalX spacecraft sim',
     subtitle: 'Orbital analysis & real-time rendering',
@@ -45,6 +33,30 @@ export const projects = [
     url: 'https://github.com/InSynchronous/OrbitalX',
     image: `${base}projects/orbitalx.gif`,
     alt: 'OrbitalX animating satellite orbits from geostationary altitude',
+  },
+  {
+    slug: 'rendrx',
+    title: 'RendrX voxel engine',
+    subtitle: 'Voxel world & deferred rendering',
+    description:
+      'Minecraft clone from scratch in C++ with OpenGL and GLFW. Infinite terrain generated on worker threads, frustum and backface culling, deferred rendering, shadow maps, and hemispherical lighting.',
+    tech: ['C++', 'OpenGL', 'GLFW', 'Deferred rendering', 'PBR'],
+    stack: ['c/c++', 'opengl'],
+    url: 'https://github.com/InSynchronous/rendrX',
+    image: `${base}projects/rendrx.jpg`,
+    alt: 'RendrX voxel terrain with block lighting and shadows',
+  },
+  {
+    slug: 'cpu',
+    title: 'Supercomputer — 8-bit CPU',
+    subtitle: 'Verilog softcore on Artix-7',
+    description:
+      '8-bit accumulator CPU in Verilog for the Cmod A7. Sixteen instructions, sixteen registers, 128-word ROM, 256 bytes of RAM as the stack. Synthesized and running on the board.',
+    tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
+    stack: ['verilog'],
+    url: 'https://github.com/InSynchronous/cpu',
+    image: `${base}projects/cpu.png`,
+    alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
   },
   {
     slug: 'ultrahawk',
