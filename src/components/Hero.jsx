@@ -70,6 +70,9 @@ export default function Hero() {
             <Link to="/blog" className="textlink textlink-muted">
               Read the blog <span aria-hidden="true">→</span>
             </Link>
+            <a href="/blackjack/" className="textlink textlink-muted">
+              Play blackjack <span aria-hidden="true">→</span>
+            </a>
             <button
               type="button"
               className="textlink textlink-muted"
