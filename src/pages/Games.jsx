@@ -29,6 +29,11 @@ const games = [
     title: 'Snake',
     note: '17×17. Eat, grow, and don’t bite yourself. Arrow keys, WASD, swipe, or the on-screen pad. Solo, best score saved locally.',
   },
+  {
+    href: '/blackjack/',
+    title: 'Blackjack',
+    note: 'Six decks against the dealer. Hit or stand, dealer stands on all 17s, blackjack pays 3:2. Bet chips, keep a bankroll.',
+  },
 ]
 
 export default function Games() {
@@ -52,12 +57,20 @@ export default function Games() {
 
           <div className="games-grid">
             {games.map((g, i) => (
-              <Reveal key={g.to} delay={0.05 * i}>
-                <Link to={g.to} className="ttt-panel games-card">
-                  <h2 className="ttt-heading">{g.title}</h2>
-                  <p className="ttt-note">{g.note}</p>
-                  <span className="more-link">Play →</span>
-                </Link>
+              <Reveal key={g.href || g.to} delay={0.05 * i}>
+                {g.href ? (
+                  <a href={g.href} className="ttt-panel games-card">
+                    <h2 className="ttt-heading">{g.title}</h2>
+                    <p className="ttt-note">{g.note}</p>
+                    <span className="more-link">Play →</span>
+                  </a>
+                ) : (
+                  <Link to={g.to} className="ttt-panel games-card">
+                    <h2 className="ttt-heading">{g.title}</h2>
+                    <p className="ttt-note">{g.note}</p>
+                    <span className="more-link">Play →</span>
+                  </Link>
+                )}
               </Reveal>
             ))}
           </div>

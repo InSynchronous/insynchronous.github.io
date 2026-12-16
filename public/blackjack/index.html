@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blackjack — Ahsan Ahmed</title>
+  <meta name="description" content="Single-player blackjack against the dealer. Six decks, dealer stands on all 17s, blackjack pays 3:2.">
+  <meta name="theme-color" content="#0a0a0a">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+  <link rel="alternate icon" href="/favicon.ico">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="/" aria-label="Home">
+        <span>~/ahsan</span>
+        <span class="brand-caret" aria-hidden="true"></span>
+      </a>
+      <nav class="header-links" aria-label="Site">
+        <a href="/">Home</a>
+        <a href="/games">Games</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap page">
+    <header class="intro">
+      <p class="kicker">
+        <span class="kicker-rule" aria-hidden="true"></span>
+        secret · games
+      </p>
+      <h1 class="page-title">Blackjack</h1>
+      <p class="page-sub">
+        Six decks, you against the dealer. Dealer stands on all 17s, blackjack
+        pays 3:2. Start with 1,000 chips and try not to give them back.
+      </p>
+    </header>
+
+    <section class="stats" aria-label="Score">
+      <div class="stat">
+        <span class="stat-label">Bankroll</span>
+        <strong id="bankroll">1,000</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Record</span>
+        <strong id="record">0–0–0</strong>
+        <span class="stat-note">W–L–P</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Blackjacks</span>
+        <strong id="blackjacks">0</strong>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Shoe</span>
+        <strong id="shoeCount">312</strong>
+        <span class="stat-note">cards left</span>
+      </div>
+    </section>
+
+    <section class="table" aria-label="Blackjack table">
+      <div class="hand-zone">
+        <div class="hand-head">
+          <h2 class="hand-title">Dealer</h2>
+          <span id="dealerValue" class="hand-value">—</span>
+        </div>
+        <div id="dealerHand" class="hand-cards" aria-live="polite"></div>
+      </div>
+
+      <div class="table-divider" aria-hidden="true"></div>
+
+      <div class="hand-zone">
+        <div class="hand-head">
+          <h2 class="hand-title">You</h2>
+          <span id="playerValue" class="hand-value">—</span>
+        </div>
+        <div id="playerHand" class="hand-cards" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <p id="result" class="result result-idle" role="status" aria-live="polite">
+      Place a bet and deal.
+    </p>
+
+    <section class="controls" aria-label="Game controls">
+      <div class="bet-controls">
+        <span class="control-label">Bet</span>
+        <button id="betDown" class="btn btn-quiet" type="button" aria-label="Decrease bet by 10 chips">−10</button>
+        <span id="betValue" class="bet-value">100</span>
+        <button id="betUp" class="btn btn-quiet" type="button" aria-label="Increase bet by 10 chips">+10</button>
+        <button id="betMax" class="btn btn-quiet" type="button">Max</button>
+      </div>
+      <div class="action-controls">
+        <button id="dealBtn" class="btn btn-primary" type="button">Deal</button>
+        <button id="hitBtn" class="btn" type="button">Hit</button>
+        <button id="standBtn" class="btn" type="button">Stand</button>
+        <button id="resetBtn" class="btn btn-quiet" type="button">Reset bankroll</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>© <span id="year"></span> Ahsan Ahmed</span>
+      <a href="/games">Back to games →</a>
+    </div>
+  </footer>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
