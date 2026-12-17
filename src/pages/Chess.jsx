@@ -4,6 +4,7 @@ import Peer from 'peerjs'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
+import { chooseBotMove } from '../chess/engine'
 
 const ID_PREFIX = 'ahsan-chess-'
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -63,178 +64,13 @@ const BOT_LEVELS = [
   { id: 'hard', label: 'Hard' },
 ]
 
+// Delay before the synchronous search runs. The search itself takes up to
+// ~450ms (medium) / ~1000ms (hard), so these stay short to keep the total
+// response near a second without freezing the page on a long timer first.
 const BOT_THINK_MS = {
-  easy: 650,
-  medium: 1100,
-  hard: 1900,
-}
-
-const OPENING_MOVES = new Set([
-  'e4',
-  'd4',
-  'Nf3',
-  'c4',
-  'g3',
-  'b3',
-  'e5',
-  'c5',
-  'e6',
-  'c6',
-  'd5',
-  'd6',
-  'Nf6',
-  'Nc6',
-  'Nc3',
-  'Bc4',
-  'Bb5',
-  'Bc5',
-  'Be7',
-  'd3',
-  'c3',
-  'O-O',
-])
-
-const PIECE_VALUES = {
-  p: 100,
-  n: 320,
-  b: 330,
-  r: 500,
-  q: 900,
-  k: 20000,
-}
-const MATE = 100000
-
-function evaluateBoard(game) {
-  if (game.isCheckmate()) return game.turn() === 'w' ? -MATE : MATE
-  if (game.isDraw()) return 0
-
-  let score = 0
-  let whiteBishops = 0
-  let blackBishops = 0
-
-  for (const row of game.board()) {
-    for (const piece of row) {
-      if (!piece) continue
-      const sign = piece.color === 'w' ? 1 : -1
-      const file = piece.square.charCodeAt(0) - 97
-      const rank = Number(piece.square[1]) - 1
-      const center = Math.abs(3.5 - file) + Math.abs(3.5 - rank)
-      let bonus = 0
-
-      if (piece.type === 'p') {
-        bonus += (6 - center) * 2
-        bonus += piece.color === 'w' ? (rank - 1) * 5 : (6 - rank) * 5
-      } else if (piece.type === 'n' || piece.type === 'b') {
-        bonus += (7 - center) * 3
-      } else if (piece.type === 'r' || piece.type === 'q') {
-        bonus += 7 - center
-      }
-
-      score += sign * (PIECE_VALUES[piece.type] + bonus)
-
-      if (piece.type === 'b') {
-        if (piece.color === 'w') whiteBishops += 1
-        else blackBishops += 1
-      }
-    }
-  }
-
-  if (whiteBishops >= 2) score += 25
-  if (blackBishops >= 2) score -= 25
-  return score
-}
-
-function moveOrderScore(move) {
-  let score = 0
-  if (move.captured) {
-    score += PIECE_VALUES[move.captured] - PIECE_VALUES[move.piece] / 10
-  }
-  if (move.promotion) score += PIECE_VALUES[move.promotion]
-  if (move.san.includes('#')) score += 10000
-  else if (move.san.includes('+')) score += 30
-  return score
-}
-
-function search(game, depth, alpha, beta, deadline) {
-  if (Date.now() > deadline) return evaluateBoard(game)
-  if (game.isCheckmate()) return game.turn() === 'w' ? -MATE : MATE
-  if (game.isDraw()) return 0
-  if (depth === 0) return evaluateBoard(game)
-
-  const moves = game.moves({ verbose: true })
-  moves.sort((a, b) => moveOrderScore(b) - moveOrderScore(a))
-
-  if (game.turn() === 'w') {
-    let best = -Infinity
-    for (const move of moves) {
-      game.move({
-        from: move.from,
-        to: move.to,
-        ...(move.promotion ? { promotion: move.promotion } : {}),
-      })
-      const score = search(game, depth - 1, alpha, beta, deadline)
-      game.undo()
-      if (score > best) best = score
-      if (best > alpha) alpha = best
-      if (alpha >= beta) break
-    }
-    return best
-  }
-
-  let best = Infinity
-  for (const move of moves) {
-    game.move({
-      from: move.from,
-      to: move.to,
-      ...(move.promotion ? { promotion: move.promotion } : {}),
-    })
-    const score = search(game, depth - 1, alpha, beta, deadline)
-    game.undo()
-    if (score < best) best = score
-    if (best < beta) beta = best
-    if (alpha >= beta) break
-  }
-  return best
-}
-
-function chooseBotMove(game, level) {
-  const moves = game.moves({ verbose: true })
-  if (moves.length === 0) return null
-  if (level === 'easy') {
-    return moves[Math.floor(Math.random() * moves.length)]
-  }
-
-  if (game.history().length < 8) {
-    const book = moves.filter((move) => OPENING_MOVES.has(move.san))
-    if (book.length > 0) {
-      return book[Math.floor(Math.random() * book.length)]
-    }
-  }
-
-  const depth = level === 'hard' ? 3 : 2
-  const bot = game.turn()
-  const deadline = Date.now() + (level === 'hard' ? 1200 : 350)
-  let bestScore = bot === 'w' ? -Infinity : Infinity
-  let best = []
-
-  const ordered = [...moves].sort((a, b) => moveOrderScore(b) - moveOrderScore(a))
-  for (const move of ordered) {
-    game.move({
-      from: move.from,
-      to: move.to,
-      ...(move.promotion ? { promotion: move.promotion } : {}),
-    })
-    const score = search(game, depth - 1, -Infinity, Infinity, deadline)
-    game.undo()
-    if (bot === 'w' ? score > bestScore : score < bestScore) {
-      bestScore = score
-      best = [move]
-    } else if (score === bestScore) {
-      best.push(move)
-    }
-  }
-
-  return best[Math.floor(Math.random() * best.length)] || ordered[0]
+  easy: 400,
+  medium: 500,
+  hard: 550,
 }
 
 function formatClock(ms) {
@@ -318,7 +154,7 @@ export default function ChessGame() {
   const [timeoutState, setTimeoutState] = useState(null) // { color }
   const [timeControl, setTimeControl] = useState(DEFAULT_TIME_CONTROL)
   const [clock, setClock] = useState(null) // { w, b, active, last }
-  const [botLevel, setBotLevel] = useState('medium')
+  const [botLevel, setBotLevel] = useState('hard')
   const [botColor, setBotColor] = useState('b')
   const [botThinking, setBotThinking] = useState(false)
 
