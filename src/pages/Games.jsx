@@ -23,6 +23,11 @@ const games = [
     tags: ['peer-to-peer'],
   },
   {
+    to: '/carrom',
+    title: 'Carrom',
+    note: 'Striker, coins, pockets. Slide the striker along the baseline, pull back to shoot, pocket your colour and cover the queen. Two players on one screen or vs the bot.',
+  },
+  {
     to: '/2048',
     title: '2048',
     note: '4×4. Slide and merge matching tiles, chase 2048, keep going after you hit it. Solo, score saved locally.',

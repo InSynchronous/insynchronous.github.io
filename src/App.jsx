@@ -9,6 +9,7 @@ import Connect4 from './pages/Connect4'
 import Game2048 from './pages/Game2048'
 import SnakeGame from './pages/Snake'
 import ChessGame from './pages/Chess'
+import Carrom from './pages/Carrom'
 import Games from './pages/Games'
 import Horn from './pages/Horn'
 import ContactHost from './components/ContactHost'
@@ -43,6 +44,7 @@ function App() {
           <Route path="/2048" element={<Game2048 />} />
           <Route path="/snake" element={<SnakeGame />} />
           <Route path="/chess" element={<ChessGame />} />
+          <Route path="/carrom" element={<Carrom />} />
           <Route path="/games" element={<Games />} />
           <Route path="/horn" element={<Horn />} />
           <Route path="*" element={<Navigate to="/" replace />} />
