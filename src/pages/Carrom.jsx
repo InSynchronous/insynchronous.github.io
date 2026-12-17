@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import Peer from 'peerjs'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
@@ -13,13 +14,46 @@ import {
   POCKET_R,
   activeCoins,
   anyMoving,
+  applySnapshot,
   chooseBotShot,
   createGame,
   placeStriker,
   resolveShot,
   shoot,
+  snapshotGame,
   step,
 } from '../carrom/engine'
+
+// Same PeerJS room-code pattern as tic-tac-toe/connect4/chess.
+const ID_PREFIX = 'ahsan-carrom-'
+const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
+const PEER_OPTS = {
+  debug: 0,
+  config: {
+    iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'stun:global.stun.twilio.com:3478' },
+      {
+        urls: 'turn:openrelay.metered.ca:80',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+      {
+        urls: 'turn:openrelay.metered.ca:443',
+        username: 'openrelayproject',
+        credential: 'openrelayproject',
+      },
+    ],
+  },
+}
+
+function makeCode() {
+  let code = ''
+  const bytes = new Uint8Array(6)
+  crypto.getRandomValues(bytes)
+  for (const b of bytes) code += CODE_ALPHABET[b % CODE_ALPHABET.length]
+  return code
+}
 
 const U = 9 // canvas pixels per board unit (900x900 canvas)
 
@@ -216,8 +250,21 @@ export default function Carrom() {
   const rafRef = useRef(null)
   const lastTimeRef = useRef(0)
   const botTimersRef = useRef([])
+  const accumRef = useRef(0)
+  const peerRef = useRef(null)
+  const connRef = useRef(null)
+  const roleRef = useRef(null) // 'host' | 'guest' | null (ref for use in peer callbacks)
+  const modeRef = useRef('bot')
+  const lastSentPlaceRef = useRef(null)
+  const lastSentAimRef = useRef(0)
 
-  const [mode, setMode] = useState('bot')
+  const [mode, setMode] = useState('bot') // bot | local | multi
+  const [netPhase, setNetPhase] = useState('idle') // idle | hosting | joining | playing
+  const [role, setRole] = useState(null) // 'host' | 'guest'
+  const [code, setCode] = useState('')
+  const [joinCode, setJoinCode] = useState('')
+  const [netStatus, setNetStatus] = useState('')
+  const [copied, setCopied] = useState(false)
   const [message, setMessage] = useState('Your break — drag the striker, then pull back to shoot.')
   const [power, setPower] = useState(0)
   const [ui, setUi] = useState(null)
@@ -246,14 +293,27 @@ export default function Carrom() {
     rafRef.current = null
   }
 
+  // Fixed-step simulation (120 steps/sec) so both browsers in a
+  // multiplayer game execute the identical step sequence for a shot,
+  // whatever their frame rate. The host then sends an authoritative
+  // snapshot after resolving to reconcile any residual drift.
   function startAnimation() {
     stopAnimation()
     lastTimeRef.current = performance.now()
+    accumRef.current = 0
+    const FIXED = 1 / 120
     const frame = (now) => {
       const game = gameRef.current
-      const dt = Math.min((now - lastTimeRef.current) / 1000, 0.033)
+      const dt = Math.min((now - lastTimeRef.current) / 1000, 0.1)
       lastTimeRef.current = now
-      step(game, dt)
+      accumRef.current += dt
+      let steps = 0
+      while (accumRef.current >= FIXED && steps < 16) {
+        step(game, FIXED)
+        accumRef.current -= FIXED
+        steps += 1
+      }
+      if (steps >= 16) accumRef.current = 0
       draw()
       if (anyMoving(game)) {
         rafRef.current = requestAnimationFrame(frame)
@@ -261,6 +321,14 @@ export default function Carrom() {
         rafRef.current = null
         const result = resolveShot(game)
         if (result) setMessage(result)
+        if (modeRef.current === 'multi' && roleRef.current === 'host') {
+          connRef.current?.send({
+            type: 'state',
+            snapshot: snapshotGame(game),
+            message: result,
+          })
+        }
+        lastSentPlaceRef.current = null
         syncUi()
         draw()
       }
@@ -283,6 +351,232 @@ export default function Carrom() {
     )
     syncUi()
     requestAnimationFrame(draw)
+  }
+
+  // ——— Peer-to-peer multiplayer (host is White, authoritative) ———
+
+  function updateRole(next) {
+    roleRef.current = next
+    setRole(next)
+  }
+
+  function cleanupPeer() {
+    connRef.current?.close()
+    connRef.current = null
+    peerRef.current?.destroy()
+    peerRef.current = null
+    updateRole(null)
+    setNetPhase('idle')
+  }
+
+  function executeRemoteShot(msg) {
+    const game = gameRef.current
+    placeStriker(game, msg.x)
+    aimRef.current = null
+    setPower(0)
+    if (shoot(game, msg.angle, msg.power)) {
+      setMessage('Striker away…')
+      syncUi()
+      startAnimation()
+    }
+  }
+
+  function handleNetData(raw) {
+    let msg = raw
+    if (typeof raw === 'string') {
+      try {
+        msg = JSON.parse(raw)
+      } catch {
+        return
+      }
+    }
+    if (!msg || typeof msg !== 'object') return
+    const game = gameRef.current
+    const host = roleRef.current === 'host'
+
+    if (msg.type === 'state' && !host) {
+      stopAnimation()
+      applySnapshot(game, msg.snapshot)
+      aimRef.current = null
+      setPower(0)
+      lastSentPlaceRef.current = null
+      if (msg.message) setMessage(msg.message)
+      syncUi()
+      draw()
+    } else if (msg.type === 'shot') {
+      const senderIndex = host ? 1 : 0
+      if (msg.player !== senderIndex) return
+      if (game.phase !== 'place' || game.turn !== msg.player) return
+      executeRemoteShot(msg)
+    } else if (msg.type === 'place' || msg.type === 'aim') {
+      if (game.phase !== 'place' || game.turn !== msg.player) return
+      if (msg.type === 'place') {
+        placeStriker(game, msg.x)
+      } else {
+        aimRef.current =
+          msg.power > 0 ? { angle: msg.angle, power: msg.power } : null
+      }
+      draw()
+    } else if (msg.type === 'reset' && !host) {
+      stopAnimation()
+      applySnapshot(game, msg.snapshot)
+      aimRef.current = null
+      setPower(0)
+      setMessage(msg.message || 'New game — White breaks.')
+      syncUi()
+      draw()
+    } else if (msg.type === 'resetRequest' && host) {
+      reset('local')
+      connRef.current?.send({
+        type: 'reset',
+        snapshot: snapshotGame(gameRef.current),
+        message: 'New game — White breaks.',
+      })
+    }
+  }
+
+  function wireConnection(conn, host) {
+    connRef.current = conn
+    conn.on('open', () => {
+      updateRole(host ? 'host' : 'guest')
+      setNetPhase('playing')
+      setNetStatus('')
+      gameRef.current = createGame()
+      aimRef.current = null
+      setPower(0)
+      lastSentPlaceRef.current = null
+      if (host) {
+        setMessage('Friend joined — you break as White.')
+        conn.send({
+          type: 'state',
+          snapshot: snapshotGame(gameRef.current),
+          message: 'Connected — White breaks.',
+        })
+      } else {
+        setMessage('Connected — waiting for White to break.')
+      }
+      syncUi()
+      draw()
+    })
+    conn.on('data', handleNetData)
+    conn.on('close', () => {
+      stopAnimation()
+      aimRef.current = null
+      updateRole(null)
+      setNetPhase('idle')
+      setNetStatus('Opponent disconnected.')
+      setMessage('Opponent left the game.')
+    })
+    conn.on('error', () => setNetStatus('Connection error. Try again.'))
+  }
+
+  function createRoom() {
+    peerRef.current?.destroy()
+    const newCode = makeCode()
+    const peer = new Peer(ID_PREFIX + newCode, PEER_OPTS)
+    peerRef.current = peer
+    setCode(newCode)
+    setJoinCode('')
+    setNetStatus('Waiting for your friend to join…')
+    setNetPhase('hosting')
+
+    peer.on('open', () => {
+      setNetStatus('Room open — share the code.')
+    })
+    peer.on('connection', (conn) => {
+      wireConnection(conn, true)
+    })
+    peer.on('error', (err) => {
+      if (err.type === 'unavailable-id') {
+        createRoom()
+        return
+      }
+      if (err.type === 'network' || err.type === 'server-error') {
+        setNetStatus('Could not reach the free signaling service. Check your connection and retry.')
+        setNetPhase('idle')
+        return
+      }
+      setNetStatus(`Connection error: ${err.type}`)
+    })
+  }
+
+  function joinRoom() {
+    const wanted = joinCode.trim().toLowerCase()
+    if (wanted.length !== 6) {
+      setNetStatus('Codes are 6 characters.')
+      return
+    }
+    peerRef.current?.destroy()
+    const peer = new Peer(PEER_OPTS)
+    peerRef.current = peer
+    setNetPhase('joining')
+    setNetStatus('Connecting…')
+
+    peer.on('open', () => {
+      const conn = peer.connect(ID_PREFIX + wanted, { reliable: true })
+      wireConnection(conn, false)
+    })
+    peer.on('error', (err) => {
+      if (err.type === 'peer-unavailable') {
+        setNetStatus('No room with that code.')
+      } else if (err.type === 'network' || err.type === 'server-error') {
+        setNetStatus('Could not reach the free signaling service. Check your connection and retry.')
+      } else {
+        setNetStatus(`Connection error: ${err.type}`)
+      }
+      setNetPhase('idle')
+    })
+  }
+
+  function cancelRoom() {
+    cleanupPeer()
+    setCode('')
+    setNetStatus('')
+  }
+
+  function leaveRoom() {
+    cleanupPeer()
+    setCode('')
+    setNetStatus('')
+    reset('local')
+    setMessage('You left the multiplayer game.')
+  }
+
+  async function copyCode() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1500)
+    } catch {
+      setNetStatus('Copy failed — select the code and copy manually.')
+    }
+  }
+
+  function switchMode(next) {
+    cleanupPeer()
+    setNetStatus('')
+    setCode('')
+    setMode(next)
+    modeRef.current = next
+    reset(next)
+  }
+
+  function requestNewGame() {
+    if (mode !== 'multi' || netPhase !== 'playing') {
+      reset(mode)
+      return
+    }
+    if (roleRef.current === 'host') {
+      reset('local')
+      connRef.current?.send({
+        type: 'reset',
+        snapshot: snapshotGame(gameRef.current),
+        message: 'New game — White breaks.',
+      })
+    } else {
+      connRef.current?.send({ type: 'resetRequest' })
+      setMessage('New game requested — waiting for the host.')
+    }
   }
 
   // Bot turns: line up, pause, shoot.
@@ -316,7 +610,11 @@ export default function Carrom() {
   useEffect(() => {
     syncUi()
     requestAnimationFrame(draw)
-    return () => stopAnimation()
+    return () => {
+      stopAnimation()
+      connRef.current?.close()
+      peerRef.current?.destroy()
+    }
   }, [])
 
   function pointerPos(event) {
@@ -327,9 +625,16 @@ export default function Carrom() {
     }
   }
 
+  const myIndex = role === 'guest' ? 1 : 0
+
   function isHumanTurn() {
     const game = gameRef.current
-    return game.phase === 'place' && !(mode === 'bot' && game.turn === 1)
+    if (game.phase !== 'place') return false
+    if (mode === 'bot') return game.turn === 0
+    if (mode === 'multi') {
+      return netPhase === 'playing' && game.turn === myIndex
+    }
+    return true
   }
 
   function onPointerDown(event) {
@@ -345,7 +650,20 @@ export default function Carrom() {
     }
     if (dragRef.current.mode === 'place') {
       placeStriker(gameRef.current, pos.x)
+      sendPlaceSync()
       draw()
+    }
+  }
+
+  function sendPlaceSync() {
+    if (mode !== 'multi' || netPhase !== 'playing') return
+    const x = gameRef.current.striker.x
+    if (
+      lastSentPlaceRef.current === null ||
+      Math.abs(x - lastSentPlaceRef.current) > 0.5
+    ) {
+      lastSentPlaceRef.current = x
+      connRef.current?.send({ type: 'place', player: myIndex, x })
     }
   }
 
@@ -356,6 +674,7 @@ export default function Carrom() {
     const game = gameRef.current
     if (drag.mode === 'place') {
       placeStriker(game, pos.x)
+      sendPlaceSync()
       draw()
       return
     }
@@ -367,6 +686,18 @@ export default function Carrom() {
     drag.power = power01
     aimRef.current = { angle: drag.angle, power: power01 }
     setPower(power01)
+    if (mode === 'multi' && netPhase === 'playing') {
+      const now = performance.now()
+      if (now - lastSentAimRef.current > 60) {
+        lastSentAimRef.current = now
+        connRef.current?.send({
+          type: 'aim',
+          player: myIndex,
+          angle: drag.angle,
+          power: power01,
+        })
+      }
+    }
     draw()
   }
 
@@ -377,29 +708,70 @@ export default function Carrom() {
     aimRef.current = null
     setPower(0)
     if ((drag.power || 0) > 0.05 && isHumanTurn()) {
+      if (mode === 'multi' && netPhase === 'playing') {
+        connRef.current?.send({
+          type: 'shot',
+          player: myIndex,
+          x: gameRef.current.striker.x,
+          angle: drag.angle,
+          power: drag.power,
+        })
+      }
       if (shoot(gameRef.current, drag.angle, drag.power)) {
         setMessage('Striker away…')
         syncUi()
         startAnimation()
       }
     } else {
+      if (mode === 'multi' && netPhase === 'playing') {
+        connRef.current?.send({
+          type: 'aim',
+          player: myIndex,
+          angle: drag.angle,
+          power: 0,
+        })
+      }
       draw()
     }
   }
 
   const turnName = ui?.turn === 1 ? 'Black' : 'White'
   const isBotTurn = mode === 'bot' && ui?.turn === 1 && ui?.phase === 'place'
+  const isMultiPlaying = mode === 'multi' && netPhase === 'playing'
+  const queenCoverText =
+    ui?.pendingQueen !== null && ui?.pendingQueen !== undefined
+      ? `${turnName} must cover the queen: pocket a ${turnName.toLowerCase()} coin this shot.`
+      : null
   const statusText = ui?.winner !== null && ui?.winner !== undefined
     ? `${ui.winner === 0 ? 'White' : 'Black'} wins ${ui.scores[0]}-${ui.scores[1]}.`
     : isBotTurn
       ? 'Bot to shoot.'
       : ui?.phase === 'moving'
         ? 'Striker away…'
-        : ui?.pendingQueen !== null && ui?.pendingQueen !== undefined
-          ? `${turnName} must cover the queen: pocket a ${turnName.toLowerCase()} coin this shot.`
-          : `${turnName} to shoot: slide the striker, then pull back and release.`
-  const whiteName = mode === 'bot' ? 'White · you' : 'White · player 1'
-  const blackName = mode === 'bot' ? 'Black · bot' : 'Black · player 2'
+        : isMultiPlaying
+          ? ui.turn === myIndex
+            ? queenCoverText ?? 'Your shot: slide the striker, then pull back and release.'
+            : queenCoverText ?? `Waiting — ${turnName} to shoot.`
+          : mode === 'multi'
+            ? 'Multiplayer: host a room or join with a code.'
+            : queenCoverText ??
+              `${turnName} to shoot: slide the striker, then pull back and release.`
+  const whiteName =
+    mode === 'bot'
+      ? 'White · you'
+      : mode === 'multi'
+        ? role === 'guest'
+          ? 'White · friend'
+          : 'White · you'
+        : 'White · player 1'
+  const blackName =
+    mode === 'bot'
+      ? 'Black · bot'
+      : mode === 'multi'
+        ? role === 'guest'
+          ? 'Black · you'
+          : 'Black · friend'
+        : 'Black · player 2'
 
   return (
     <>
@@ -420,7 +792,8 @@ export default function Carrom() {
               pockets. The red queen is worth {POINTS.queen} but only counts
               if you cover her by pocketing one of your coins on the next
               shot. Pocketing your own coin earns another shot; pocketing
-              the striker is a foul.
+              the striker is a foul. Play pass-and-play, against the bot, or
+              peer-to-peer with a friend in another browser using a room code.
             </p>
           </Reveal>
 
@@ -446,33 +819,117 @@ export default function Carrom() {
                     <button
                       type="button"
                       className={`chess-time-btn${mode === 'local' ? ' selected' : ''}`}
-                      onClick={() => {
-                        setMode('local')
-                        reset('local')
-                      }}
+                      onClick={() => switchMode('local')}
                     >
                       2 players
                     </button>
                     <button
                       type="button"
                       className={`chess-time-btn${mode === 'bot' ? ' selected' : ''}`}
-                      onClick={() => {
-                        setMode('bot')
-                        reset('bot')
-                      }}
+                      onClick={() => switchMode('bot')}
                     >
                       Vs bot
+                    </button>
+                    <button
+                      type="button"
+                      className={`chess-time-btn${mode === 'multi' ? ' selected' : ''}`}
+                      onClick={() => switchMode('multi')}
+                    >
+                      Multiplayer
                     </button>
                   </div>
                   <button
                     type="button"
                     className="ttt-btn ttt-btn-small ttt-btn-alt"
-                    onClick={() => reset(mode)}
+                    onClick={requestNewGame}
                   >
-                    New game
+                    {isMultiPlaying && role === 'guest'
+                      ? 'Ask for new game'
+                      : 'New game'}
                   </button>
+                  {isMultiPlaying && (
+                    <>
+                      <span className="ttt-role">
+                        you are {myIndex === 0 ? 'white' : 'black'} · {role}
+                      </span>
+                      <button
+                        type="button"
+                        className="ttt-btn ttt-btn-small ttt-btn-alt"
+                        onClick={leaveRoom}
+                      >
+                        Leave game
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
+
+              {mode === 'multi' && netPhase === 'idle' && (
+                <div className="ttt-lobby">
+                  <div className="ttt-panel">
+                    <h2 className="ttt-heading">Host a game</h2>
+                    <p className="ttt-note">
+                      You play White. Share the six-character room code with
+                      your friend.
+                    </p>
+                    <button type="button" className="ttt-btn" onClick={createRoom}>
+                      Create room
+                    </button>
+                  </div>
+                  <div className="ttt-panel">
+                    <h2 className="ttt-heading">Join a game</h2>
+                    <p className="ttt-note">You play Black, from the top baseline.</p>
+                    <input
+                      className="ttt-input"
+                      placeholder="room code"
+                      value={joinCode}
+                      onChange={(e) => setJoinCode(e.target.value)}
+                      maxLength={6}
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                    />
+                    <button
+                      type="button"
+                      className="ttt-btn ttt-btn-alt"
+                      onClick={joinRoom}
+                      disabled={joinCode.trim().length !== 6}
+                    >
+                      Join
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {mode === 'multi' && netPhase === 'hosting' && (
+                <div className="ttt-panel ttt-waiting">
+                  <h2 className="ttt-heading">Room code</h2>
+                  <div className="ttt-room">{code}</div>
+                  <div className="ttt-actions">
+                    <button type="button" className="ttt-btn ttt-btn-small" onClick={copyCode}>
+                      {copied ? 'Copied' : 'Copy code'}
+                    </button>
+                    <button type="button" className="ttt-btn ttt-btn-small ttt-btn-alt" onClick={cancelRoom}>
+                      Cancel
+                    </button>
+                  </div>
+                  <p className="ttt-note">Waiting for your friend to join…</p>
+                </div>
+              )}
+
+              {mode === 'multi' && netPhase === 'joining' && (
+                <div className="ttt-panel ttt-waiting">
+                  <h2 className="ttt-heading">Connecting…</h2>
+                  <p className="ttt-note">Reaching the other browser through the signaling service.</p>
+                  <button type="button" className="ttt-btn ttt-btn-small ttt-btn-alt" onClick={cancelRoom}>
+                    Cancel
+                  </button>
+                </div>
+              )}
+
+              {mode === 'multi' && netStatus && (
+                <p className="ttt-status">{netStatus}</p>
+              )}
 
               <div className="carrom-status" aria-live="polite">
                 {statusText}
