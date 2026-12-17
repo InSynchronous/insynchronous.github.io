@@ -212,7 +212,7 @@ export function step(state, dt) {
       if (!piece.active || (piece.vx === 0 && piece.vy === 0)) continue
       piece.x += piece.vx * h
       piece.y += piece.vy * h
-      const speed = Math.hypot(piece.vx, piece.vy)
+      const speed = Math.sqrt(piece.vx * piece.vx + piece.vy * piece.vy)
       const slowed = speed - ROLL_DECEL * h
       if (slowed <= STOP_SPEED) {
         piece.vx = 0
@@ -266,7 +266,8 @@ function placeAtCentre(state, piece) {
       (p) =>
         p.active &&
         p !== piece &&
-        Math.hypot(p.x - spot.x, p.y - spot.y) < p.radius + piece.radius + 0.2,
+        Math.sqrt((p.x - spot.x) ** 2 + (p.y - spot.y) ** 2) <
+          p.radius + piece.radius + 0.2,
     )
     if (!blocked) {
       piece.x = spot.x
@@ -387,6 +388,48 @@ export function resolveShot(state) {
   return messages.join(' ')
 }
 
+// Serializable snapshot for peer-to-peer sync. The host sends one after
+// every shot resolves; the guest applies it wholesale, so both clients
+// converge even if floating-point simulation drifts between browsers.
+export function snapshotGame(state) {
+  return {
+    turn: state.turn,
+    phase: state.phase,
+    scores: [...state.scores],
+    pendingQueen: state.pendingQueen,
+    winner: state.winner,
+    pieces: state.pieces.map((p) => ({
+      id: p.id,
+      x: p.x,
+      y: p.y,
+      active: p.active,
+    })),
+    pocketedBy: state.pocketedBy.map((list) => list.map((p) => p.id)),
+  }
+}
+
+export function applySnapshot(state, snapshot) {
+  const byId = new Map(state.pieces.map((p) => [p.id, p]))
+  for (const pieceSnap of snapshot.pieces || []) {
+    const piece = byId.get(pieceSnap.id)
+    if (!piece) continue
+    piece.x = pieceSnap.x
+    piece.y = pieceSnap.y
+    piece.active = pieceSnap.active
+    piece.vx = 0
+    piece.vy = 0
+  }
+  state.turn = snapshot.turn
+  state.phase = snapshot.phase === 'moving' ? 'place' : snapshot.phase
+  state.scores = [...(snapshot.scores || [0, 0])]
+  state.pendingQueen = snapshot.pendingQueen ?? null
+  state.winner = snapshot.winner ?? null
+  state.pocketedBy = (snapshot.pocketedBy || [[], []]).map((ids) =>
+    ids.map((id) => byId.get(id)).filter(Boolean),
+  )
+  state.shot = null
+}
+
 // Simple bot: pick one of its own coins (or the queen), choose the pocket
 // and baseline placement that let the striker drive it straight in, and
 // fire with a little angular noise so it is beatable.
@@ -404,7 +447,7 @@ export function chooseBotShot(state) {
     for (const pocket of POCKETS) {
       const dx = pocket.x - target.x
       const dy = pocket.y - target.y
-      const coinToPocket = Math.hypot(dx, dy)
+      const coinToPocket = Math.sqrt(dx * dx + dy * dy)
       if (coinToPocket < 1e-6) continue
       const dirx = dx / coinToPocket
       const diry = dy / coinToPocket

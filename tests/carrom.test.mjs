@@ -4,11 +4,13 @@ import {
   POINTS,
   activeCoins,
   anyMoving,
+  applySnapshot,
   chooseBotShot,
   createGame,
   placeStriker,
   resolveShot,
   shoot,
+  snapshotGame,
   step,
 } from '../src/carrom/engine.js'
 
@@ -169,6 +171,49 @@ test('bot shot has a legal placement and finite angle/power', () => {
   } finally {
     Math.random = original
   }
+})
+
+test('snapshot round-trip restores an identical game for peer sync', () => {
+  const game = createGame()
+  const coin = game.pieces.find((p) => p.type === 'white')
+  pocketTopLeft(game, coin)
+  resolveShot(game)
+
+  const restored = createGame()
+  applySnapshot(restored, snapshotGame(game))
+  assert.deepEqual(restored.scores, game.scores)
+  assert.equal(restored.turn, game.turn)
+  assert.equal(restored.phase, game.phase)
+  assert.equal(activeCoins(restored, 'white').length, activeCoins(game, 'white').length)
+  for (const piece of game.pieces) {
+    const copy = restored.pieces.find((p) => p.id === piece.id)
+    assert.equal(copy.x, piece.x)
+    assert.equal(copy.y, piece.y)
+    assert.equal(copy.active, piece.active)
+  }
+})
+
+test('the same shot simulates identically on two clients (fixed-step sync)', () => {
+  const playBreak = () => {
+    const game = createGame()
+    placeStriker(game, 42)
+    shoot(game, -Math.PI / 2 + 0.15, 0.65)
+    let t = 0
+    while (anyMoving(game) && t < 15) {
+      step(game, 1 / 120)
+      t += 1 / 120
+    }
+    resolveShot(game)
+    return game
+  }
+  const a = playBreak()
+  const b = playBreak()
+  assert.deepEqual(
+    b.pieces.map((p) => [p.x, p.y, p.active]),
+    a.pieces.map((p) => [p.x, p.y, p.active]),
+  )
+  assert.deepEqual(b.scores, a.scores)
+  assert.equal(b.turn, a.turn)
 })
 
 test('clearing your own coins wins the game', () => {

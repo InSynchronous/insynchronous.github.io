@@ -25,7 +25,8 @@ const games = [
   {
     to: '/carrom',
     title: 'Carrom',
-    note: 'Striker, coins, pockets. Slide the striker along the baseline, pull back to shoot, pocket your colour and cover the queen. Two players on one screen or vs the bot.',
+    note: 'Striker, coins, pockets. Slide the striker along the baseline, pull back to shoot, pocket your colour and cover the queen. Two players on one screen, vs the bot, or peer-to-peer with a room code.',
+    tags: ['peer-to-peer'],
   },
   {
     to: '/2048',
