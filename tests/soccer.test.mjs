@@ -3,7 +3,13 @@ import assert from 'node:assert/strict'
 import {
   FIELD_H,
   FIELD_W,
+  KICK_MAX_SPEED,
+  PLAYER_MAX_SPEED,
+  VIEW_H,
+  VIEW_W,
   WIN_SCORE,
+  cameraTargetFor,
+  clampCamera,
   computeKick,
   createGame,
   pointerDown,
@@ -45,7 +51,7 @@ test('computeKick falls back to player velocity, and to null with no input', () 
 
 test('holding and dragging steers the player toward the pointer', () => {
   const game = createGame()
-  game.opponent.x = 95
+  game.opponent.x = FIELD_W - 10
   game.opponent.y = 6
   const startX = game.player.x
   pointerDown(game, game.player.x, game.player.y, 0)
@@ -56,12 +62,12 @@ test('holding and dragging steers the player toward the pointer', () => {
     step(game, 1 / 60)
   }
   assert.ok(game.player.x > startX + 15)
-  assert.ok(Math.hypot(game.player.vx, game.player.vy) <= 60.01)
+  assert.ok(Math.hypot(game.player.vx, game.player.vy) <= PLAYER_MAX_SPEED + 0.01)
 })
 
 test('releasing without the ball just stops the player', () => {
   const game = createGame()
-  game.opponent.x = 95
+  game.opponent.x = FIELD_W - 10
   game.opponent.y = 6
   pointerDown(game, game.player.x + 20, game.player.y, 0)
   let now = 0
@@ -78,7 +84,7 @@ test('releasing without the ball just stops the player', () => {
 
 test('running into the ball picks it up and carries it ahead', () => {
   const game = createGame()
-  game.opponent.x = 95
+  game.opponent.x = FIELD_W - 10
   game.opponent.y = 6
   game.ball.x = game.player.x + 4
   game.ball.y = game.player.y
@@ -96,7 +102,7 @@ test('running into the ball picks it up and carries it ahead', () => {
 
 test('releasing with the ball kicks it in the flick direction', () => {
   const game = createGame()
-  game.opponent.x = 95
+  game.opponent.x = FIELD_W - 10
   game.opponent.y = 6
   game.ball.x = game.player.x + 4
   game.ball.y = game.player.y
@@ -120,7 +126,7 @@ test('releasing with the ball kicks it in the flick direction', () => {
 
 test('free ball slows with friction and bounces off the top wall', () => {
   const game = createGame()
-  game.opponent.x = 95
+  game.opponent.x = FIELD_W - 10
   game.opponent.y = 60
   game.ball.x = FIELD_W / 2
   game.ball.y = 10
@@ -137,7 +143,7 @@ test('scoring in the right goal pauses, resets kickoff, and resumes', () => {
   const game = createGame()
   game.ball.x = FIELD_W - 3
   game.ball.y = FIELD_H / 2
-  game.ball.vx = 80
+  game.ball.vx = KICK_MAX_SPEED
   game.ball.vy = 0
   stepFor(game, 0.3)
   assert.deepEqual(game.scores, [1, 0])
@@ -157,7 +163,7 @@ test('first to five wins the match', () => {
   game.scores[0] = WIN_SCORE - 1
   game.ball.x = FIELD_W - 3
   game.ball.y = FIELD_H / 2
-  game.ball.vx = 80
+  game.ball.vx = KICK_MAX_SPEED
   game.ball.vy = 0
   stepFor(game, 0.3)
   stepFor(game, 2)
@@ -169,10 +175,10 @@ test('AI carries the ball and kicks it toward the player goal', () => {
   const game = createGame()
   game.player.x = 10
   game.player.y = 6
-  game.opponent.x = 80
+  game.opponent.x = FIELD_W * 0.75
   game.opponent.y = FIELD_H / 2
   game.opponent.facing = { x: -1, y: 0 }
-  game.ball.x = 76.5
+  game.ball.x = FIELD_W * 0.75 - 3.5
   game.ball.y = FIELD_H / 2
   game.ball.carriedBy = 'opponent'
   game.aiCarryTime = 0
@@ -185,4 +191,40 @@ test('AI carries the ball and kicks it toward the player goal', () => {
     }
   }
   assert.ok(vxWhenKicked !== null && vxWhenKicked < 0, 'AI shot travels left at the player goal')
+})
+
+test('world is several viewports across and speeds are human-paced', () => {
+  assert.ok(FIELD_W >= VIEW_W * 3)
+  assert.ok(FIELD_H >= VIEW_H * 3)
+  assert.ok(KICK_MAX_SPEED <= PLAYER_MAX_SPEED * 2.2)
+})
+
+test('camera target follows the player and clamps at world edges', () => {
+  const game = createGame()
+  game.player.x = 5
+  game.player.y = 5
+  game.ball.carriedBy = 'player'
+  let target = cameraTargetFor(game)
+  assert.equal(target.x, VIEW_W / 2)
+  assert.equal(target.y, VIEW_H / 2)
+
+  game.player.x = FIELD_W - 5
+  game.player.y = FIELD_H - 5
+  target = cameraTargetFor(game)
+  assert.equal(target.x, FIELD_W - VIEW_W / 2)
+  assert.equal(target.y, FIELD_H - VIEW_H / 2)
+
+  // A world smaller than the viewport centres instead of scrolling.
+  assert.equal(clampCamera(0, 50, 100), 25)
+})
+
+test('camera blends toward a free ball', () => {
+  const game = createGame()
+  game.player.x = 100
+  game.player.y = FIELD_H / 2
+  game.ball.x = 200
+  game.ball.y = FIELD_H / 2
+  game.ball.carriedBy = null
+  const target = cameraTargetFor(game)
+  assert.ok(Math.abs(target.x - (100 * 0.7 + 200 * 0.3)) < 1e-9)
 })
