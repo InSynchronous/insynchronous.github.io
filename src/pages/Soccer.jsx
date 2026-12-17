@@ -10,7 +10,11 @@ import {
   GOAL_WIDTH,
   OPPONENT_R,
   PLAYER_R,
+  VIEW_H,
+  VIEW_W,
   WIN_SCORE,
+  cameraTargetFor,
+  clampCamera,
   createGame,
   pointerDown,
   pointerMove,
@@ -18,37 +22,47 @@ import {
   step,
 } from '../soccer/engine'
 
-const U = 9 // canvas pixels per pitch unit
-const M = 28 // canvas margin for the goals
-const CW = FIELD_W * U + M * 2
-const CH = FIELD_H * U + M * 2
-const X = (x) => M + x * U
-const Y = (y) => M + y * U
+// The canvas shows a scrolling viewport (VIEW_W x VIEW_H world units,
+// about a third of the pitch each way); the camera follows the player,
+// clamped to the pitch edges so there is never void beyond the boundary.
+const CW = 1001
+const CH = 668
+const SCALE = CW / VIEW_W // canvas pixels per world unit
 
-function drawPitch(ctx, game) {
+function drawPitch(ctx, game, camera) {
+  const viewX = camera.x - VIEW_W / 2
+  const viewY = camera.y - VIEW_H / 2
+  const X = (x) => (x - viewX) * SCALE
+  const Y = (y) => (y - viewY) * SCALE
+
   ctx.clearRect(0, 0, CW, CH)
   ctx.fillStyle = '#256b34'
   ctx.fillRect(0, 0, CW, CH)
 
-  // Striped grass.
-  const bands = 14
-  for (let i = 0; i < bands; i += 1) {
-    ctx.fillStyle = i % 2 === 0 ? '#3d9c4c' : '#348a41'
-    ctx.fillRect(X((FIELD_W / bands) * i), Y(0), (FIELD_W / bands) * U, FIELD_H * U)
+  // Striped grass across the visible slice (stable world-space bands).
+  const bandW = 24
+  const firstBand = Math.floor(viewX / bandW) - 1
+  const lastBand = Math.floor((viewX + VIEW_W) / bandW) + 1
+  for (let i = firstBand; i <= lastBand; i += 1) {
+    ctx.fillStyle = ((i % 2) + 2) % 2 === 0 ? '#3d9c4c' : '#348a41'
+    ctx.fillRect(X(i * bandW), Y(0), bandW * SCALE, FIELD_H * SCALE)
   }
 
-  // Goals in the margins.
-  const goalTop = Y(FIELD_H / 2 - GOAL_WIDTH / 2)
-  const goalHeight = GOAL_WIDTH * U
+  // Goals in the margins beyond each end line.
+  const goalTop = FIELD_H / 2 - GOAL_WIDTH / 2
+  const goalHeight = GOAL_WIDTH * SCALE
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'
   ctx.lineWidth = 2
   for (const side of [0, 1]) {
-    const gx = side === 0 ? M - 20 : X(FIELD_W)
-    ctx.strokeRect(gx, goalTop, 20, goalHeight)
+    const gxUnits = side === 0 ? -2.4 : FIELD_W
+    const gx = X(gxUnits)
+    const gw = 2.4 * SCALE
+    ctx.strokeRect(gx, Y(goalTop), gw, goalHeight)
     ctx.beginPath()
     for (let i = 1; i < 5; i += 1) {
-      ctx.moveTo(gx + (i * 20) / 5, goalTop)
-      ctx.lineTo(gx + (i * 20) / 5 - 6, goalTop + goalHeight)
+      const lx = gx + (i * gw) / 5
+      ctx.moveTo(lx, Y(goalTop))
+      ctx.lineTo(lx - 6, Y(goalTop) + goalHeight)
     }
     ctx.stroke()
   }
@@ -56,21 +70,21 @@ function drawPitch(ctx, game) {
   // Lines.
   ctx.strokeStyle = 'rgba(255,255,255,0.9)'
   ctx.lineWidth = 3
-  ctx.strokeRect(X(0), Y(0), FIELD_W * U, FIELD_H * U)
+  ctx.strokeRect(X(0), Y(0), FIELD_W * SCALE, FIELD_H * SCALE)
   ctx.beginPath()
   ctx.moveTo(X(FIELD_W / 2), Y(0))
   ctx.lineTo(X(FIELD_W / 2), Y(FIELD_H))
   ctx.stroke()
   ctx.beginPath()
-  ctx.arc(X(FIELD_W / 2), Y(FIELD_H / 2), 9 * U, 0, Math.PI * 2)
+  ctx.arc(X(FIELD_W / 2), Y(FIELD_H / 2), 24 * SCALE, 0, Math.PI * 2)
   ctx.stroke()
   ctx.fillStyle = 'rgba(255,255,255,0.9)'
   ctx.beginPath()
   ctx.arc(X(FIELD_W / 2), Y(FIELD_H / 2), 4, 0, Math.PI * 2)
   ctx.fill()
   // Penalty boxes.
-  ctx.strokeRect(X(0), Y(FIELD_H / 2 - 17), 16 * U, 34 * U)
-  ctx.strokeRect(X(FIELD_W - 16), Y(FIELD_H / 2 - 17), 16 * U, 34 * U)
+  ctx.strokeRect(X(0), Y(FIELD_H / 2 - 48), 44 * SCALE, 96 * SCALE)
+  ctx.strokeRect(X(FIELD_W - 44), Y(FIELD_H / 2 - 48), 44 * SCALE, 96 * SCALE)
 
   // Goal posts.
   ctx.fillStyle = '#f5f5f5'
@@ -86,7 +100,7 @@ function drawPitch(ctx, game) {
   const drawPlayer = (character, radius, jersey, carrying) => {
     const cx = X(character.x)
     const cy = Y(character.y)
-    const r = radius * U
+    const r = radius * SCALE
     ctx.beginPath()
     ctx.arc(cx + r * 0.15, cy + r * 0.3, r, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(0,0,0,0.25)'
@@ -116,7 +130,7 @@ function drawPitch(ctx, game) {
   const ball = game.ball
   const bx = X(ball.x)
   const by = Y(ball.y)
-  const br = BALL_R * U
+  const br = BALL_R * SCALE
   ctx.beginPath()
   ctx.arc(bx + br * 0.2, by + br * 0.35, br, 0, Math.PI * 2)
   ctx.fillStyle = 'rgba(0,0,0,0.25)'
@@ -136,10 +150,10 @@ function drawPitch(ctx, game) {
   }
 
   if (game.phase === 'goal') {
-    ctx.font = `700 ${6 * U}px sans-serif`
+    ctx.font = '700 48px sans-serif'
     ctx.textAlign = 'center'
     ctx.fillStyle = 'rgba(255,255,255,0.95)'
-    ctx.fillText('GOAL!', X(FIELD_W / 2), Y(FIELD_H / 2 - 12))
+    ctx.fillText('GOAL!', CW / 2, CH / 2 - 40)
   }
 }
 
@@ -147,6 +161,8 @@ export default function Soccer() {
   const canvasRef = useRef(null)
   const [initialGame] = useState(createGame)
   const gameRef = useRef(initialGame)
+  const cameraRef = useRef(cameraTargetFor(initialGame))
+  const prevPhaseRef = useRef(initialGame.phase)
   const [ui, setUi] = useState(null)
   const [holding, setHolding] = useState(false)
   const uiKeyRef = useRef('')
@@ -166,7 +182,7 @@ export default function Soccer() {
   function draw() {
     const canvas = canvasRef.current
     if (!canvas) return
-    drawPitch(canvas.getContext('2d'), gameRef.current)
+    drawPitch(canvas.getContext('2d'), gameRef.current, cameraRef.current)
   }
 
   useEffect(() => {
@@ -177,7 +193,29 @@ export default function Soccer() {
     const frame = (now) => {
       const dt = Math.min((now - last) / 1000, 0.05)
       last = now
-      step(gameRef.current, dt)
+      const game = gameRef.current
+      step(game, dt)
+      if (game.phase === 'playing') {
+        if (prevPhaseRef.current === 'goal') {
+          cameraRef.current = cameraTargetFor(game)
+        } else {
+          const target = cameraTargetFor(game)
+          const blend = Math.min(1, dt * 4.5)
+          cameraRef.current = {
+            x: clampCamera(
+              cameraRef.current.x + (target.x - cameraRef.current.x) * blend,
+              FIELD_W,
+              VIEW_W,
+            ),
+            y: clampCamera(
+              cameraRef.current.y + (target.y - cameraRef.current.y) * blend,
+              FIELD_H,
+              VIEW_H,
+            ),
+          }
+        }
+      }
+      prevPhaseRef.current = game.phase
       draw()
       syncUi()
       raf = requestAnimationFrame(frame)
@@ -188,9 +226,11 @@ export default function Soccer() {
 
   function pointerPos(event) {
     const rect = canvasRef.current.getBoundingClientRect()
+    const viewX = cameraRef.current.x - VIEW_W / 2
+    const viewY = cameraRef.current.y - VIEW_H / 2
     return {
-      x: (((event.clientX - rect.left) / rect.width) * CW - M) / U,
-      y: (((event.clientY - rect.top) / rect.height) * CH - M) / U,
+      x: viewX + (((event.clientX - rect.left) / rect.width) * CW) / SCALE,
+      y: viewY + (((event.clientY - rect.top) / rect.height) * CH) / SCALE,
     }
   }
 
@@ -213,6 +253,8 @@ export default function Soccer() {
 
   function newGame() {
     gameRef.current = createGame()
+    cameraRef.current = cameraTargetFor(gameRef.current)
+    prevPhaseRef.current = gameRef.current.phase
     setHolding(false)
     syncUi(true)
     draw()
@@ -278,7 +320,7 @@ export default function Soccer() {
                 width={CW}
                 height={CH}
                 role="img"
-                aria-label="Top-down soccer pitch. Hold and drag to move your player, run into the ball to dribble, release to shoot."
+                aria-label="Top-down soccer pitch with a scrolling camera. Hold and drag to move your player, run into the ball to dribble, release to shoot."
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
@@ -289,9 +331,10 @@ export default function Soccer() {
                 Press and hold, then drag: your player steers toward your
                 pointer with a bit of weight. Touching the ball picks it up —
                 it rides just ahead of you while you dribble. Let go to kick
-                it in your drag direction, harder the bigger the flick. You
-                attack the right-hand goal; the CPU chases the ball, carries
-                it, and shoots at yours. First to {WIN_SCORE} wins.
+                it in your drag direction, harder the bigger the flick. The
+                pitch is bigger than the screen and the camera follows you:
+                you attack the far right-hand goal, the CPU chases the ball,
+                carries it, and shoots at yours. First to {WIN_SCORE} wins.
               </p>
             </div>
           </Reveal>

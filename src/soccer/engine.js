@@ -2,27 +2,61 @@
 // soccer game. One input only — hold and drag to steer your player, run
 // into the ball to dribble it ahead of you, release to kick it.
 // Player attacks the right-hand goal, the basic AI attacks the left.
-// Coordinates are pitch units on a FIELD_W x FIELD_H pitch.
+// Coordinates are pitch units on a FIELD_W x FIELD_H pitch. The world is
+// deliberately much larger than the screen (the page renders a scrolling
+// camera viewport of roughly 100x67 units): goals sit at the far ends,
+// crossing the pitch takes ~10 seconds at full sprint, and even a maximum
+// kick (68 u/s, decaying at BALL_FRICTION) travels only about half the
+// pitch before it can be intercepted.
 
-export const FIELD_W = 105
-export const FIELD_H = 68
-export const GOAL_WIDTH = 18
+export const FIELD_W = 336
+export const FIELD_H = 218
+export const GOAL_WIDTH = 40
 export const PLAYER_R = 2.2
 export const BALL_R = 1.35
 export const OPPONENT_R = 2.2
 export const WIN_SCORE = 5
 
-export const PLAYER_MAX_SPEED = 60
-export const AI_MAX_SPEED = 48
-export const KICK_MIN_SPEED = 26
-export const KICK_MAX_SPEED = 118
+export const PLAYER_MAX_SPEED = 34
+export const AI_MAX_SPEED = 28
+export const KICK_MIN_SPEED = 16
+export const KICK_MAX_SPEED = 68
 
-const BALL_FRICTION = 30 // units/s^2 rolling deceleration
+const BALL_FRICTION = 14 // units/s^2 rolling deceleration
 const WALL_RESTITUTION = 0.72
 const GOAL_PAUSE = 1.6 // seconds to celebrate before kickoff reset
 
 function clamp(value, min, max) {
   return Math.max(min, Math.min(max, value))
+}
+
+// Camera viewport shown by the page (world units). The page canvas is
+// 1001x668, so VIEW_H keeps the same aspect and world units stay square.
+export const VIEW_W = 100
+export const VIEW_H = (VIEW_W * 668) / 1001
+
+export function clampCamera(center, worldSize, viewSize) {
+  if (worldSize <= viewSize) return worldSize / 2
+  return clamp(center, viewSize / 2, worldSize - viewSize / 2)
+}
+
+// Where the camera should centre: on the player, blended toward a free
+// ball or centred between player and opponent while the opponent carries.
+export function cameraTargetFor(state) {
+  const ball = state.ball
+  let fx = state.player.x
+  let fy = state.player.y
+  if (ball.carriedBy === 'opponent') {
+    fx = (state.player.x + ball.x) / 2
+    fy = (state.player.y + ball.y) / 2
+  } else if (ball.carriedBy === null) {
+    fx = state.player.x * 0.7 + ball.x * 0.3
+    fy = state.player.y * 0.7 + ball.y * 0.3
+  }
+  return {
+    x: clampCamera(fx, FIELD_W, VIEW_W),
+    y: clampCamera(fy, FIELD_H, VIEW_H),
+  }
 }
 
 function len(x, y) {
@@ -238,7 +272,7 @@ function aiKick(state) {
   const goalX = 0
   const goalY = FIELD_H / 2
   const angle = Math.atan2(goalY - ball.y, goalX - ball.x) + (Math.random() - 0.5) * 0.3
-  const speed = 68 + Math.random() * 26
+  const speed = 40 + Math.random() * 14
   ball.carriedBy = null
   ball.vx = Math.cos(angle) * speed
   ball.vy = Math.sin(angle) * speed
@@ -251,7 +285,7 @@ function stepAI(state, dt) {
     steer(opponent, 0, FIELD_H / 2, AI_MAX_SPEED, 6, dt)
     state.aiCarryTime += dt
     const distToGoal = len(0 - ball.x, FIELD_H / 2 - ball.y)
-    if (state.aiCarryTime > state.aiKickAfter || distToGoal < 42) {
+    if (state.aiCarryTime > state.aiKickAfter || distToGoal < 110) {
       aiKick(state)
     }
   } else {
@@ -325,7 +359,7 @@ export function step(state, dt) {
   } else {
     const speed = len(player.vx, player.vy)
     if (speed > 0) {
-      const slowed = Math.max(0, speed - 220 * dt)
+      const slowed = Math.max(0, speed - 140 * dt)
       const scale = speed > 0 ? slowed / speed : 0
       player.vx *= scale
       player.vy *= scale
