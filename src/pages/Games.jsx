@@ -23,6 +23,11 @@ const games = [
     tags: ['peer-to-peer'],
   },
   {
+    to: '/wave',
+    title: 'Wave',
+    note: 'Geometry Dash wave, endless. Hold to climb, release to dive. One input, rising speed, best score saved locally.',
+  },
+  {
     to: '/soccer',
     title: 'Soccer',
     note: 'Hold and drag to move, run into the ball to dribble, release to flick the shot. First to five against the CPU.',
