@@ -23,6 +23,11 @@ const games = [
     tags: ['peer-to-peer'],
   },
   {
+    to: '/soccer',
+    title: 'Soccer',
+    note: 'Hold and drag to move, run into the ball to dribble, release to flick the shot. First to five against the CPU.',
+  },
+  {
     to: '/carrom',
     title: 'Carrom',
     note: 'Striker, coins, pockets. Slide the striker along the baseline, pull back to shoot, pocket your colour and cover the queen. Two players on one screen, vs the bot, or peer-to-peer with a room code.',

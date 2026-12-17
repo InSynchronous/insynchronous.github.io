@@ -2440,6 +2440,25 @@ button.terminal-row {
   text-align: center;
 }
 
+/* ————————————————————————————————
+   Soccer
+———————————————————————————————— */
+.soccer-board {
+  width: min(96vw, 880px);
+  aspect-ratio: 1001 / 668;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.soccer-board:active {
+  cursor: grabbing;
+}
+
 @media (max-width: 720px) {
   .c4-board {
     grid-template-columns: repeat(7, minmax(0, 1fr));
