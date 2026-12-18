@@ -17,6 +17,7 @@ import {
   applySnapshot,
   chooseBotShot,
   createGame,
+  hitTestStriker,
   placeStriker,
   resolveShot,
   shoot,
@@ -640,18 +641,18 @@ export default function Carrom() {
   function onPointerDown(event) {
     if (!isHumanTurn()) return
     const pos = pointerPos(event)
+    // A drag only ever starts on the striker itself (real radius plus a
+    // small touch tolerance). Pressing anywhere else does nothing.
+    if (!hitTestStriker(gameRef.current, pos.x, pos.y)) return
     canvasRef.current.setPointerCapture(event.pointerId)
-    const striker = gameRef.current.striker
-    const nearStriker =
-      Math.hypot(pos.x - striker.x, pos.y - striker.y) < 7
+    const game = gameRef.current
     dragRef.current = {
-      mode: nearStriker ? 'place' : 'aim',
-      angle: aimRef.current?.angle ?? -Math.PI / 2,
-    }
-    if (dragRef.current.mode === 'place') {
-      placeStriker(gameRef.current, pos.x)
-      sendPlaceSync()
-      draw()
+      mode: 'pending',
+      startX: pos.x,
+      startY: pos.y,
+      angle:
+        aimRef.current?.angle ??
+        (game.turn === 0 ? -Math.PI / 2 : Math.PI / 2),
     }
   }
 
@@ -672,11 +673,27 @@ export default function Carrom() {
     if (!drag || !isHumanTurn()) return
     const pos = pointerPos(event)
     const game = gameRef.current
+    if (drag.mode === 'pending') {
+      // Movement decides the gesture: sliding along the baseline places
+      // the striker; pulling off the baseline starts a pull-back aim.
+      const offBaseline = Math.abs(pos.y - game.striker.y)
+      if (offBaseline > 2) {
+        drag.mode = 'aim'
+      } else if (Math.abs(pos.x - drag.startX) > 1.5) {
+        drag.mode = 'place'
+      } else {
+        return
+      }
+    }
     if (drag.mode === 'place') {
-      placeStriker(game, pos.x)
-      sendPlaceSync()
-      draw()
-      return
+      if (Math.abs(pos.y - game.striker.y) > 3.5) {
+        drag.mode = 'aim'
+      } else {
+        placeStriker(game, pos.x)
+        sendPlaceSync()
+        draw()
+        return
+      }
     }
     const pullX = game.striker.x - pos.x
     const pullY = game.striker.y - pos.y
@@ -697,6 +714,25 @@ export default function Carrom() {
           power: power01,
         })
       }
+    }
+    draw()
+  }
+
+  // A cancelled drag (pointercancel / OS interruption) never shoots:
+  // clear the aim preview and tell the peer to clear theirs.
+  function onPointerCancel() {
+    const drag = dragRef.current
+    dragRef.current = null
+    if (!drag) return
+    aimRef.current = null
+    setPower(0)
+    if (mode === 'multi' && netPhase === 'playing') {
+      connRef.current?.send({
+        type: 'aim',
+        player: myIndex,
+        angle: drag.angle || 0,
+        power: 0,
+      })
     }
     draw()
   }
@@ -942,11 +978,11 @@ export default function Carrom() {
                 width={900}
                 height={900}
                 role="img"
-                aria-label="Carrom board. Drag the striker along the baseline, then pull back anywhere on the board and release to shoot."
+                aria-label="Carrom board. Press on the striker and drag sideways along the baseline to position it, then press the striker again and pull back like a slingshot, releasing to shoot."
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
+                onPointerCancel={onPointerCancel}
               />
 
               <div className="carrom-power-row">
@@ -963,9 +999,10 @@ export default function Carrom() {
               </div>
 
               <p className="carrom-rules">
-                Drag the striker sideways along the baseline to position it,
-                then pull back anywhere on the board like a slingshot and
-                release to shoot. Foul (striker pocketed): coins from that
+                Press on the striker and drag sideways along the baseline
+                to position it, then press the striker again and pull back
+                like a slingshot, releasing to shoot. Drags only start on
+                the striker itself. Foul (striker pocketed): coins from that
                 shot come back and one of your pocketed coins is returned as
                 a penalty. First to pocket all of their own coins wins.
               </p>
