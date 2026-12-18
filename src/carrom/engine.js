@@ -94,6 +94,18 @@ export function activeCoins(state, type) {
   return state.pieces.filter((p) => p.type === type && p.active)
 }
 
+// Extra grab tolerance beyond the striker's real radius so the puck is
+// easy to hit with a finger, without making the whole board clickable.
+export const STRIKER_HIT_TOLERANCE = 1.5
+
+export function hitTestStriker(state, x, y) {
+  const striker = state.striker
+  const dx = x - striker.x
+  const dy = y - striker.y
+  const limit = striker.radius + STRIKER_HIT_TOLERANCE
+  return dx * dx + dy * dy <= limit * limit
+}
+
 export function placeStriker(state, x) {
   if (state.phase !== 'place') return false
   const clamped = Math.max(STRIKER_X_MIN, Math.min(STRIKER_X_MAX, x))

@@ -2,11 +2,14 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   POINTS,
+  STRIKER_HIT_TOLERANCE,
+  STRIKER_R,
   activeCoins,
   anyMoving,
   applySnapshot,
   chooseBotShot,
   createGame,
+  hitTestStriker,
   placeStriker,
   resolveShot,
   shoot,
@@ -53,6 +56,30 @@ test('striker placement is clamped to the baseline segment', () => {
   assert.equal(game.striker.x, 73)
   placeStriker(game, 50)
   assert.equal(game.striker.y, 81)
+})
+
+test('a shoot drag can only start on the striker (radius plus tolerance)', () => {
+  const game = createGame()
+  const { x, y } = game.striker
+  assert.ok(hitTestStriker(game, x, y), 'dead centre hits')
+  assert.ok(hitTestStriker(game, x + STRIKER_R, y), 'on the rim hits')
+  assert.ok(
+    hitTestStriker(game, x + STRIKER_R + STRIKER_HIT_TOLERANCE - 0.01, y),
+    'within the small touch tolerance hits',
+  )
+  assert.ok(
+    !hitTestStriker(game, x + STRIKER_R + STRIKER_HIT_TOLERANCE + 0.5, y),
+    'beyond the tolerance misses',
+  )
+  assert.ok(!hitTestStriker(game, 50, 50), 'board centre does not start a drag')
+  assert.ok(!hitTestStriker(game, x, y - 10), 'above the striker does not start a drag')
+})
+
+test('hit test follows the striker after placement', () => {
+  const game = createGame()
+  placeStriker(game, 65)
+  assert.ok(hitTestStriker(game, 65, game.striker.y))
+  assert.ok(!hitTestStriker(game, 50, game.striker.y))
 })
 
 test('coins collide and transfer momentum', () => {
