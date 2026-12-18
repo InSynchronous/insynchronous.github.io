@@ -40,7 +40,7 @@ function drawPitch(ctx, game, camera) {
   ctx.fillRect(0, 0, CW, CH)
 
   // Striped grass across the visible slice (stable world-space bands).
-  const bandW = 24
+  const bandW = 168
   const firstBand = Math.floor(viewX / bandW) - 1
   const lastBand = Math.floor((viewX + VIEW_W) / bandW) + 1
   for (let i = firstBand; i <= lastBand; i += 1) {
@@ -54,9 +54,9 @@ function drawPitch(ctx, game, camera) {
   ctx.strokeStyle = 'rgba(255,255,255,0.85)'
   ctx.lineWidth = 2
   for (const side of [0, 1]) {
-    const gxUnits = side === 0 ? -2.4 : FIELD_W
+    const gxUnits = side === 0 ? -17 : FIELD_W
     const gx = X(gxUnits)
-    const gw = 2.4 * SCALE
+    const gw = 17 * SCALE
     ctx.strokeRect(gx, Y(goalTop), gw, goalHeight)
     ctx.beginPath()
     for (let i = 1; i < 5; i += 1) {
@@ -76,15 +76,17 @@ function drawPitch(ctx, game, camera) {
   ctx.lineTo(X(FIELD_W / 2), Y(FIELD_H))
   ctx.stroke()
   ctx.beginPath()
-  ctx.arc(X(FIELD_W / 2), Y(FIELD_H / 2), 24 * SCALE, 0, Math.PI * 2)
+  ctx.arc(X(FIELD_W / 2), Y(FIELD_H / 2), FIELD_H * 0.11 * SCALE, 0, Math.PI * 2)
   ctx.stroke()
   ctx.fillStyle = 'rgba(255,255,255,0.9)'
   ctx.beginPath()
   ctx.arc(X(FIELD_W / 2), Y(FIELD_H / 2), 4, 0, Math.PI * 2)
   ctx.fill()
   // Penalty boxes.
-  ctx.strokeRect(X(0), Y(FIELD_H / 2 - 48), 44 * SCALE, 96 * SCALE)
-  ctx.strokeRect(X(FIELD_W - 44), Y(FIELD_H / 2 - 48), 44 * SCALE, 96 * SCALE)
+  const boxDepth = FIELD_W * 0.13
+  const boxHeight = FIELD_H * 0.44
+  ctx.strokeRect(X(0), Y(FIELD_H / 2 - boxHeight / 2), boxDepth * SCALE, boxHeight * SCALE)
+  ctx.strokeRect(X(FIELD_W - boxDepth), Y(FIELD_H / 2 - boxHeight / 2), boxDepth * SCALE, boxHeight * SCALE)
 
   // Goal posts.
   ctx.fillStyle = '#f5f5f5'
@@ -123,8 +125,13 @@ function drawPitch(ctx, game, camera) {
     ctx.strokeStyle = 'rgba(255,255,255,0.95)'
     ctx.stroke()
   }
-  drawPlayer(game.opponent, OPPONENT_R, '#d64541', game.ball.carriedBy === 'opponent')
-  drawPlayer(game.player, PLAYER_R, '#2f6fed', game.ball.carriedBy === 'player')
+  for (const ally of game.allies) {
+    drawPlayer(ally, PLAYER_R, '#62b6ff', game.ball.carriedBy === ally)
+  }
+  for (const opponent of game.opponents) {
+    drawPlayer(opponent, OPPONENT_R, '#d64541', game.ball.carriedBy === opponent)
+  }
+  drawPlayer(game.player, PLAYER_R, '#2f6fed', game.ball.carriedBy === game.player)
 
   // Ball.
   const ball = game.ball
@@ -154,6 +161,63 @@ function drawPitch(ctx, game, camera) {
     ctx.textAlign = 'center'
     ctx.fillStyle = 'rgba(255,255,255,0.95)'
     ctx.fillText('GOAL!', CW / 2, CH / 2 - 40)
+  }
+
+  // Minimap (fixed HUD element): whole pitch, goals, camera window,
+  // every player, and the ball, so travel across the big world reads.
+  {
+    const mw = 204
+    const mh = 106
+    const mx = CW - mw - 14
+    const my = 14
+    const pad = 12
+    const pw = mw - pad * 2
+    const ph = mh - pad * 2
+    const mapX = (x) => mx + pad + (x / FIELD_W) * pw
+    const mapY = (y) => my + pad + (y / FIELD_H) * ph
+    ctx.fillStyle = 'rgba(8, 18, 14, 0.72)'
+    ctx.fillRect(mx, my, mw, mh)
+    ctx.strokeStyle = 'rgba(255,255,255,0.55)'
+    ctx.lineWidth = 1.5
+    ctx.strokeRect(mx, my, mw, mh)
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)'
+    ctx.strokeRect(mx + pad, my + pad, pw, ph)
+    ctx.beginPath()
+    ctx.moveTo(mx + pad + pw / 2, my + pad)
+    ctx.lineTo(mx + pad + pw / 2, my + pad + ph)
+    ctx.stroke()
+    ctx.fillStyle = '#ffffff'
+    ctx.fillRect(mx + pad - 2, my + pad + ph / 2 - 7, 4, 14)
+    ctx.fillRect(mx + pad + pw - 2, my + pad + ph / 2 - 7, 4, 14)
+    ctx.strokeStyle = 'rgba(255, 216, 77, 0.9)'
+    ctx.lineWidth = 1.5
+    ctx.strokeRect(
+      mapX(camera.x - VIEW_W / 2),
+      mapY(camera.y - VIEW_H / 2),
+      (VIEW_W / FIELD_W) * pw,
+      (VIEW_H / FIELD_H) * ph,
+    )
+    const dot = (character, color, r, ring) => {
+      ctx.beginPath()
+      ctx.arc(mapX(character.x), mapY(character.y), r, 0, Math.PI * 2)
+      ctx.fillStyle = color
+      ctx.fill()
+      if (ring) {
+        ctx.lineWidth = 1.5
+        ctx.strokeStyle = '#ffffff'
+        ctx.stroke()
+      }
+    }
+    for (const ally of game.allies) dot(ally, '#62b6ff', 3, false)
+    for (const opponent of game.opponents) dot(opponent, '#ff5a52', 3, false)
+    dot(game.player, '#2f6fed', 3.5, true)
+    ctx.beginPath()
+    ctx.arc(mapX(game.ball.x), mapY(game.ball.y), 2.6, 0, Math.PI * 2)
+    ctx.fillStyle = '#ffffff'
+    ctx.fill()
+    ctx.lineWidth = 1
+    ctx.strokeStyle = '#222222'
+    ctx.stroke()
   }
 }
 
@@ -260,8 +324,8 @@ export default function Soccer() {
     draw()
   }
 
-  const statusText = ui?.winner
-    ? ui.winner === 'player'
+  const statusText = ui?.winner !== null && ui?.winner !== undefined
+    ? ui.winner === 0
       ? `You win ${ui.scores[0]}-${ui.scores[1]}!`
       : `CPU wins ${ui.scores[1]}-${ui.scores[0]}.`
     : ui?.phase === 'goal'
@@ -332,9 +396,11 @@ export default function Soccer() {
                 pointer with a bit of weight. Touching the ball picks it up —
                 it rides just ahead of you while you dribble. Let go to kick
                 it in your drag direction, harder the bigger the flick. The
-                pitch is bigger than the screen and the camera follows you:
-                you attack the far right-hand goal, the CPU chases the ball,
-                carries it, and shoots at yours. First to {WIN_SCORE} wins.
+                pitch is bigger than the screen and the camera follows you
+                (minimap top-right): it is 3v3, your two blue teammates
+                spread out, chase loose balls, and pass or shoot after a
+                beat. You attack the far right-hand goal. First to{' '}
+                {WIN_SCORE} wins.
               </p>
             </div>
           </Reveal>
