@@ -23,6 +23,11 @@ const games = [
     tags: ['peer-to-peer'],
   },
   {
+    to: '/tower-defence',
+    title: 'Tower Defence',
+    note: 'Hold the serpentine path. Spend gold on dart, cannon, frost, and sniper towers, pop endless waves, don’t let them reach the base.',
+  },
+  {
     to: '/wave',
     title: 'Wave',
     note: 'Geometry Dash wave, endless. Hold to climb, release to dive. One input, rising speed, best score saved locally.',
