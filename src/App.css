@@ -2474,6 +2474,37 @@ button.terminal-row {
   -webkit-user-select: none;
 }
 
+/* ————————————————————————————————
+   Tower Defence
+———————————————————————————————— */
+.td-board {
+  width: min(96vw, 820px);
+  aspect-ratio: 768 / 480;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+  touch-action: manipulation;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.td-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+}
+
+.td-selected-info {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+  min-height: 1.3em;
+  max-width: 42rem;
+}
+
 @media (max-width: 720px) {
   .c4-board {
     grid-template-columns: repeat(7, minmax(0, 1fr));

@@ -12,6 +12,7 @@ import ChessGame from './pages/Chess'
 import Carrom from './pages/Carrom'
 import Soccer from './pages/Soccer'
 import Wave from './pages/Wave'
+import TowerDefence from './pages/TowerDefence'
 import Games from './pages/Games'
 import Horn from './pages/Horn'
 import ContactHost from './components/ContactHost'
@@ -49,6 +50,7 @@ function App() {
           <Route path="/carrom" element={<Carrom />} />
           <Route path="/soccer" element={<Soccer />} />
           <Route path="/wave" element={<Wave />} />
+          <Route path="/tower-defence" element={<TowerDefence />} />
           <Route path="/games" element={<Games />} />
           <Route path="/horn" element={<Horn />} />
           <Route path="*" element={<Navigate to="/" replace />} />
