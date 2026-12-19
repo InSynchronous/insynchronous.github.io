@@ -88,6 +88,7 @@ function generateAhead(state) {
     const w = 30 + rand() * 14
     const spacing = 260 - difficulty * 50 + rand() * 110
     const roll = rand()
+    let advanceW = w
 
     const clampPass = (center) => {
       const maxDelta = spacing * 0.75
@@ -99,17 +100,17 @@ function generateAhead(state) {
       return clamped
     }
 
-    if (roll < 0.34) {
+    if (roll < 0.24) {
       // Block rising from the floor: pass over the top.
       const h = 110 + rand() * (160 + difficulty * 120)
-      state.obstacles.push({ x, w, y0: VIEW_H - h, y1: VIEW_H })
+      state.obstacles.push({ x, w, y0: VIEW_H - h, y1: VIEW_H, kind: 'block' })
       clampPass((VIEW_H - h) / 2 - 10)
-    } else if (roll < 0.62) {
+    } else if (roll < 0.44) {
       // Block hanging from the ceiling: pass underneath.
       const h = 110 + rand() * (160 + difficulty * 120)
-      state.obstacles.push({ x, w, y0: 0, y1: h })
+      state.obstacles.push({ x, w, y0: 0, y1: h, kind: 'block' })
       clampPass(h + (VIEW_H - h) / 2 + 10)
-    } else if (roll < 0.86) {
+    } else if (roll < 0.62) {
       // Pillar pair with a gap window in the middle.
       const gapH = (178 - difficulty * 58) * (0.92 + rand() * 0.2)
       const wanted =
@@ -117,19 +118,50 @@ function generateAhead(state) {
       const gapCenter = clampPass(
         Math.max(gapH / 2 + 46, Math.min(VIEW_H - gapH / 2 - 46, wanted)),
       )
-      state.obstacles.push({ x, w, y0: 0, y1: gapCenter - gapH / 2 })
+      state.obstacles.push({ x, w, y0: 0, y1: gapCenter - gapH / 2, kind: 'pillar' })
       state.obstacles.push({
         x,
         w,
         y0: gapCenter + gapH / 2,
         y1: VIEW_H,
+        kind: 'pillar',
       })
+    } else if (roll < 0.78) {
+      // Spike row on the floor or ceiling (hitbox shorter than the
+      // visual spikes, classic forgiving GD hitbox).
+      const sw = 90 + rand() * 70
+      const hitH = 36
+      if (rand() < 0.5) {
+        state.obstacles.push({ x, w: sw, y0: VIEW_H - hitH, y1: VIEW_H, kind: 'spikes' })
+        clampPass((VIEW_H - hitH) / 2 - 10)
+      } else {
+        state.obstacles.push({ x, w: sw, y0: 0, y1: hitH, kind: 'spikes' })
+        clampPass(hitH + (VIEW_H - hitH) / 2 + 10)
+      }
+      advanceW = sw
+    } else if (roll < 0.9) {
+      // Staircase ascending from the floor: pass over the top step.
+      const steps = 3 + Math.floor(rand() * 2)
+      const stepW = 36 + rand() * 8
+      const baseH = 50 + rand() * 50
+      const rise = 34 + rand() * 20
+      for (let i = 0; i < steps; i += 1) {
+        state.obstacles.push({
+          x: x + i * stepW,
+          w: stepW + 2,
+          y0: VIEW_H - (baseH + i * rise),
+          y1: VIEW_H,
+          kind: 'stairs',
+        })
+      }
+      clampPass((VIEW_H - (baseH + (steps - 1) * rise)) / 2 - 10)
+      advanceW = steps * stepW
     } else {
       // Floating block: pass over or under it.
       const bw = 90 + rand() * 60
       const bh = 36 + rand() * 26
       const by = 90 + rand() * (VIEW_H - 180)
-      state.obstacles.push({ x, w: bw, y0: by, y1: by + bh })
+      state.obstacles.push({ x, w: bw, y0: by, y1: by + bh, kind: 'platform' })
       const over = by / 2
       const under = by + bh + (VIEW_H - (by + bh)) / 2
       clampPass(
@@ -137,10 +169,9 @@ function generateAhead(state) {
           ? over
           : under,
       )
-      state.nextSpawnX += spacing + bw
-      continue
+      advanceW = bw
     }
-    state.nextSpawnX += spacing + w
+    state.nextSpawnX += spacing + advanceW
   }
 }
 

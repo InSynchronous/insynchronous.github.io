@@ -138,3 +138,21 @@ test('generated obstacles stay inside the world bounds', () => {
   }
   assert.ok(VIEW_W > 0 && VIEW_H > 0)
 })
+
+test('endless generation produces varied obstacle patterns', () => {
+  const game = createGame(7, 0)
+  press(game)
+  const kinds = new Set()
+  for (let i = 0; i < 900 && game.distance < 2600; i += 1) {
+    // Keep the run alive artificially so generation keeps advancing.
+    game.phase = 'playing'
+    game.y = VIEW_H / 2
+    game.vy = 0
+    step(game, 1 / 60)
+    for (const obs of game.obstacles) kinds.add(obs.kind || 'block')
+  }
+  assert.ok(game.distance >= 2600)
+  for (const expected of ['block', 'pillar', 'spikes', 'stairs', 'platform']) {
+    assert.ok(kinds.has(expected), `expected ${expected} obstacles, saw ${[...kinds]}`)
+  }
+})
