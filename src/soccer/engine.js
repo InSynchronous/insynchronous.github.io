@@ -105,11 +105,26 @@ export function cameraTargetFor(state) {
 
 // What lies off-screen right now, for edge indicators on the page:
 // the attacking (right) goal and a loose ball far from the view.
+// Desired viewport width (world units): base VIEW_W normally, zooming
+// out near either goal so the focused player and the full goal mouth
+// fit on screen at once even when attacking from a wing near the
+// sideline. The page smooths toward this width each frame.
+export function desiredViewWidth(state) {
+  const focus = state.ball.carriedBy || state.controlled
+  const goalX = focus.x > FIELD_W / 2 ? FIELD_W : 0
+  const distX = Math.abs(goalX - focus.x)
+  if (distX > 750) return VIEW_W
+  const requiredH = Math.abs(focus.y - FIELD_H / 2) + GOAL_WIDTH + 280
+  return clamp(requiredH * (1001 / 668), VIEW_W, 1650)
+}
+
 export function offScreenIndicators(state, camera) {
-  const viewL = camera.x - VIEW_W / 2
-  const viewR = camera.x + VIEW_W / 2
-  const viewT = camera.y - VIEW_H / 2
-  const viewB = camera.y + VIEW_H / 2
+  const viewW = camera.viewW || VIEW_W
+  const viewH = (viewW * 668) / 1001
+  const viewL = camera.x - viewW / 2
+  const viewR = camera.x + viewW / 2
+  const viewT = camera.y - viewH / 2
+  const viewB = camera.y + viewH / 2
   const goalVisible =
     FIELD_W >= viewL &&
     FIELD_W <= viewR &&

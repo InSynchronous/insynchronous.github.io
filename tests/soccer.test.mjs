@@ -20,6 +20,7 @@ import {
   clampCamera,
   computeKick,
   createGame,
+  desiredViewWidth,
   offScreenIndicators,
   pickReceiver,
   pointerDown,
@@ -435,6 +436,40 @@ test('off-screen indicators flag the goal and a far loose ball', () => {
   const rightCamera = { x: FIELD_W + STAND_X - VIEW_W / 2, y: FIELD_H / 2 }
   indicators = offScreenIndicators(game, rightCamera)
   assert.equal(indicators.attackGoal, false, 'goal visible from the right edge')
+})
+
+test('desired view width zooms out near a goal so player and goal both fit', () => {
+  const game = createGame()
+  const controlled = game.controlled
+  // Midfield: base zoom.
+  controlled.x = FIELD_W / 2
+  controlled.y = FIELD_H / 2
+  game.ball.carriedBy = controlled
+  assert.equal(desiredViewWidth(game), VIEW_W)
+
+  // Wing near the attacking goal: zoom out enough that the view,
+  // clamped to the world including stands, covers both the player
+  // (near the sideline) and the full goal mouth.
+  controlled.x = 1900
+  controlled.y = 100
+  controlled.facing = { x: 1, y: 0 }
+  game.ball.x = controlled.x + 30
+  game.ball.y = 100
+  const viewW = desiredViewWidth(game)
+  assert.ok(viewW > VIEW_W * 1.5, `expected a wide zoom-out, got ${viewW}`)
+  const viewH = (viewW * 668) / 1001
+  const centerMinY = viewH / 2 - STAND_Y
+  assert.ok(centerMinY - viewH / 2 <= controlled.y, 'player stays in view at the sideline')
+  assert.ok(
+    centerMinY + viewH / 2 >= FIELD_H / 2 + 143,
+    'full goal mouth stays in view from the wing',
+  )
+
+  // The page's off-screen indicator respects the zoomed view.
+  const zoomedCamera = { x: FIELD_W + STAND_X - viewW / 2, y: centerMinY, viewW }
+  game.ball.carriedBy = controlled
+  const indicators = offScreenIndicators(game, zoomedCamera)
+  assert.equal(indicators.attackGoal, false)
 })
 
 test('a plain click without dragging does not launch the ball', () => {

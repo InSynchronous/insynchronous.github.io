@@ -12,7 +12,6 @@ import {
   PLAYER_R,
   STAND_X,
   STAND_Y,
-  VIEW_H,
   VIEW_W,
   WIN_SCORE,
   WORLD_H,
@@ -21,6 +20,7 @@ import {
   cancelPointer,
   clampCamera,
   createGame,
+  desiredViewWidth,
   offScreenIndicators,
   pointerDown,
   pointerMove,
@@ -33,11 +33,15 @@ import {
 // clamped to the pitch edges so there is never void beyond the boundary.
 const CW = 1001
 const CH = 668
-const SCALE = CW / VIEW_W // canvas pixels per world unit
 
 function drawPitch(ctx, game, camera) {
-  const viewX = camera.x - VIEW_W / 2
-  const viewY = camera.y - VIEW_H / 2
+  // Dynamic zoom: camera.viewW widens near either goal (see
+  // desiredViewWidth in the engine) so player + full goal + stands fit.
+  const viewW = camera.viewW || VIEW_W
+  const viewH = (viewW * CH) / CW
+  const SCALE = CW / viewW // canvas pixels per world unit
+  const viewX = camera.x - viewW / 2
+  const viewY = camera.y - viewH / 2
   const X = (x) => (x - viewX) * SCALE
   const Y = (y) => (y - viewY) * SCALE
 
@@ -56,9 +60,9 @@ function drawPitch(ctx, game, camera) {
     for (const band of bands) {
       const stepU = 18
       const startX = Math.max(band.x0, viewX)
-      const endX = Math.min(band.x1, viewX + VIEW_W)
+      const endX = Math.min(band.x1, viewX + viewW)
       const startY = Math.max(band.y0, viewY)
-      const endY = Math.min(band.y1, viewY + VIEW_H)
+      const endY = Math.min(band.y1, viewY + viewH)
       for (let wx = startX; wx < endX; wx += stepU) {
         for (let wy = startY; wy < endY; wy += stepU) {
           const hash = Math.abs(Math.sin(wx * 12.9898 + wy * 78.233) * 43758.5453) % 1
@@ -74,7 +78,7 @@ function drawPitch(ctx, game, camera) {
   // Striped grass across the visible slice (stable world-space bands).
   const bandW = 168
   const firstBand = Math.floor(viewX / bandW) - 1
-  const lastBand = Math.floor((viewX + VIEW_W) / bandW) + 1
+  const lastBand = Math.floor((viewX + viewW) / bandW) + 1
   for (let i = firstBand; i <= lastBand; i += 1) {
     ctx.fillStyle = ((i % 2) + 2) % 2 === 0 ? '#3d9c4c' : '#348a41'
     ctx.fillRect(X(i * bandW), Y(0), bandW * SCALE, FIELD_H * SCALE)
@@ -307,10 +311,10 @@ function drawPitch(ctx, game, camera) {
     ctx.strokeStyle = 'rgba(255, 216, 77, 0.9)'
     ctx.lineWidth = 1.5
     ctx.strokeRect(
-      mapX(camera.x - VIEW_W / 2),
-      mapY(camera.y - VIEW_H / 2),
-      (VIEW_W / FIELD_W) * pw,
-      (VIEW_H / FIELD_H) * ph,
+      mapX(camera.x - viewW / 2),
+      mapY(camera.y - viewH / 2),
+      (viewW / FIELD_W) * pw,
+      (viewH / FIELD_H) * ph,
     )
     const dot = (character, color, r, ring) => {
       ctx.beginPath()
@@ -342,7 +346,7 @@ export default function Soccer() {
   const canvasRef = useRef(null)
   const [initialGame] = useState(createGame)
   const gameRef = useRef(initialGame)
-  const cameraRef = useRef(cameraTargetFor(initialGame))
+  const cameraRef = useRef({ ...cameraTargetFor(initialGame), viewW: VIEW_W })
   const prevPhaseRef = useRef(initialGame.phase)
   const [ui, setUi] = useState(null)
   const [holding, setHolding] = useState(false)
@@ -378,25 +382,34 @@ export default function Soccer() {
       step(game, dt)
       if (game.phase === 'playing') {
         if (prevPhaseRef.current === 'goal') {
-          cameraRef.current = cameraTargetFor(game)
+          cameraRef.current = {
+            ...cameraTargetFor(game),
+            viewW: desiredViewWidth(game),
+          }
         } else {
           const target = cameraTargetFor(game)
           const blend = Math.min(1, dt * 4.5)
+          const zoomBlend = Math.min(1, dt * 3)
+          const viewW =
+            (cameraRef.current.viewW || VIEW_W) +
+            (desiredViewWidth(game) - (cameraRef.current.viewW || VIEW_W)) * zoomBlend
+          const viewH = (viewW * CH) / CW
           cameraRef.current = {
             x:
               clampCamera(
                 cameraRef.current.x + (target.x - cameraRef.current.x) * blend + STAND_X,
                 WORLD_W,
-                VIEW_W,
+                viewW,
               ) -
               STAND_X,
             y:
               clampCamera(
                 cameraRef.current.y + (target.y - cameraRef.current.y) * blend + STAND_Y,
                 WORLD_H,
-                VIEW_H,
+                viewH,
               ) -
               STAND_Y,
+            viewW,
           }
         }
       }
@@ -420,9 +433,12 @@ export default function Soccer() {
       cancelDrag()
     }
     function onResize() {
+      const viewW = cameraRef.current.viewW || VIEW_W
+      const viewH = (viewW * CH) / CW
       cameraRef.current = {
-        x: clampCamera(cameraRef.current.x + STAND_X, WORLD_W, VIEW_W) - STAND_X,
-        y: clampCamera(cameraRef.current.y + STAND_Y, WORLD_H, VIEW_H) - STAND_Y,
+        x: clampCamera(cameraRef.current.x + STAND_X, WORLD_W, viewW) - STAND_X,
+        y: clampCamera(cameraRef.current.y + STAND_Y, WORLD_H, viewH) - STAND_Y,
+        viewW,
       }
       draw()
     }
@@ -444,11 +460,14 @@ export default function Soccer() {
   // when the pointer leaves the canvas (capture keeps events flowing).
   function pointerPos(event) {
     const rect = canvasRef.current.getBoundingClientRect()
-    const viewX = cameraRef.current.x - VIEW_W / 2
-    const viewY = cameraRef.current.y - VIEW_H / 2
+    const viewW = cameraRef.current.viewW || VIEW_W
+    const viewH = (viewW * CH) / CW
+    const scale = CW / viewW
+    const viewX = cameraRef.current.x - viewW / 2
+    const viewY = cameraRef.current.y - viewH / 2
     return {
-      x: viewX + (((event.clientX - rect.left) / rect.width) * CW) / SCALE,
-      y: viewY + (((event.clientY - rect.top) / rect.height) * CH) / SCALE,
+      x: viewX + (((event.clientX - rect.left) / rect.width) * CW) / scale,
+      y: viewY + (((event.clientY - rect.top) / rect.height) * CH) / scale,
     }
   }
 
@@ -477,7 +496,10 @@ export default function Soccer() {
 
   function newGame() {
     gameRef.current = createGame()
-    cameraRef.current = cameraTargetFor(gameRef.current)
+    cameraRef.current = {
+      ...cameraTargetFor(gameRef.current),
+      viewW: desiredViewWidth(gameRef.current),
+    }
     prevPhaseRef.current = gameRef.current.phase
     setHolding(false)
     syncUi(true)
