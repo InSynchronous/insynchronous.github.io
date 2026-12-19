@@ -10,10 +10,15 @@ import {
   GOAL_WIDTH,
   OPPONENT_R,
   PLAYER_R,
+  STAND_X,
+  STAND_Y,
   VIEW_H,
   VIEW_W,
   WIN_SCORE,
+  WORLD_H,
+  WORLD_W,
   cameraTargetFor,
+  cancelPointer,
   clampCamera,
   createGame,
   offScreenIndicators,
@@ -37,8 +42,34 @@ function drawPitch(ctx, game, camera) {
   const Y = (y) => (y - viewY) * SCALE
 
   ctx.clearRect(0, 0, CW, CH)
-  ctx.fillStyle = '#256b34'
-  ctx.fillRect(0, 0, CW, CH)
+  // Crowd/stands fill the world margin beyond the pitch lines.
+  ctx.fillStyle = '#46345f'
+  ctx.fillRect(X(-STAND_X), Y(-STAND_Y), WORLD_W * SCALE, WORLD_H * SCALE)
+  {
+    const crowdColors = ['#e8dcc3', '#c9a86a', '#8ecae6', '#f4a261', '#e76f51', '#a7c957']
+    const bands = [
+      { x0: -STAND_X, y0: -STAND_Y, x1: FIELD_W + STAND_X, y1: 0 },
+      { x0: -STAND_X, y0: FIELD_H, x1: FIELD_W + STAND_X, y1: FIELD_H + STAND_Y },
+      { x0: -STAND_X, y0: 0, x1: 0, y1: FIELD_H },
+      { x0: FIELD_W, y0: 0, x1: FIELD_W + STAND_X, y1: FIELD_H },
+    ]
+    for (const band of bands) {
+      const stepU = 18
+      const startX = Math.max(band.x0, viewX)
+      const endX = Math.min(band.x1, viewX + VIEW_W)
+      const startY = Math.max(band.y0, viewY)
+      const endY = Math.min(band.y1, viewY + VIEW_H)
+      for (let wx = startX; wx < endX; wx += stepU) {
+        for (let wy = startY; wy < endY; wy += stepU) {
+          const hash = Math.abs(Math.sin(wx * 12.9898 + wy * 78.233) * 43758.5453) % 1
+          ctx.fillStyle = crowdColors[Math.floor(hash * crowdColors.length) % crowdColors.length]
+          ctx.beginPath()
+          ctx.arc(X(wx + 8), Y(wy + 8), 3.4, 0, Math.PI * 2)
+          ctx.fill()
+        }
+      }
+    }
+  }
 
   // Striped grass across the visible slice (stable world-space bands).
   const bandW = 168
@@ -352,16 +383,20 @@ export default function Soccer() {
           const target = cameraTargetFor(game)
           const blend = Math.min(1, dt * 4.5)
           cameraRef.current = {
-            x: clampCamera(
-              cameraRef.current.x + (target.x - cameraRef.current.x) * blend,
-              FIELD_W,
-              VIEW_W,
-            ),
-            y: clampCamera(
-              cameraRef.current.y + (target.y - cameraRef.current.y) * blend,
-              FIELD_H,
-              VIEW_H,
-            ),
+            x:
+              clampCamera(
+                cameraRef.current.x + (target.x - cameraRef.current.x) * blend + STAND_X,
+                WORLD_W,
+                VIEW_W,
+              ) -
+              STAND_X,
+            y:
+              clampCamera(
+                cameraRef.current.y + (target.y - cameraRef.current.y) * blend + STAND_Y,
+                WORLD_H,
+                VIEW_H,
+              ) -
+              STAND_Y,
           }
         }
       }
@@ -374,14 +409,53 @@ export default function Soccer() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
-  // Screen-space drag coordinates (canvas pixels): the drag vector from
-  // the press point steers the controlled player, wherever you press.
+  // Drag reliability: window-level release/cancel/blur so a drag is
+  // never lost when the pointer leaves the canvas or the window blurs,
+  // and camera survives resize (re-clamped to the world).
+  useEffect(() => {
+    function onWindowPointerUp() {
+      onPointerUp()
+    }
+    function onWindowPointerCancel() {
+      cancelDrag()
+    }
+    function onResize() {
+      cameraRef.current = {
+        x: clampCamera(cameraRef.current.x + STAND_X, WORLD_W, VIEW_W) - STAND_X,
+        y: clampCamera(cameraRef.current.y + STAND_Y, WORLD_H, VIEW_H) - STAND_Y,
+      }
+      draw()
+    }
+    window.addEventListener('pointerup', onWindowPointerUp)
+    window.addEventListener('pointercancel', onWindowPointerCancel)
+    window.addEventListener('blur', onWindowPointerCancel)
+    window.addEventListener('resize', onResize)
+    return () => {
+      window.removeEventListener('pointerup', onWindowPointerUp)
+      window.removeEventListener('pointercancel', onWindowPointerCancel)
+      window.removeEventListener('blur', onWindowPointerCancel)
+      window.removeEventListener('resize', onResize)
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // World-space pointer position through the current camera: the
+  // controlled player runs toward this point while held. Works even
+  // when the pointer leaves the canvas (capture keeps events flowing).
   function pointerPos(event) {
     const rect = canvasRef.current.getBoundingClientRect()
+    const viewX = cameraRef.current.x - VIEW_W / 2
+    const viewY = cameraRef.current.y - VIEW_H / 2
     return {
-      x: ((event.clientX - rect.left) / rect.width) * CW,
-      y: ((event.clientY - rect.top) / rect.height) * CH,
+      x: viewX + (((event.clientX - rect.left) / rect.width) * CW) / SCALE,
+      y: viewY + (((event.clientY - rect.top) / rect.height) * CH) / SCALE,
     }
+  }
+
+  function cancelDrag() {
+    cancelPointer(gameRef.current)
+    setHolding(false)
+    draw()
   }
 
   function onPointerDown(event) {
@@ -470,26 +544,29 @@ export default function Soccer() {
                 width={CW}
                 height={CH}
                 role="img"
-                aria-label="Top-down soccer pitch with a scrolling camera. Hold and drag to move your player, run into the ball to dribble, release to shoot."
+                aria-label="Top-down soccer pitch with a scrolling camera and stands beyond both goals. Press and drag to run toward the pointer, dribble by touching the ball, release to kick or pass."
                 onPointerDown={onPointerDown}
                 onPointerMove={onPointerMove}
                 onPointerUp={onPointerUp}
-                onPointerCancel={onPointerUp}
+                onPointerCancel={cancelDrag}
               />
 
               <p className="carrom-rules">
-                Press anywhere and drag: your controlled player (gold ring)
-                moves in the drag direction — a long drag sprints. Touching
-                the ball picks it up and it rides just ahead of you; let go
-                to kick or pass in the flick direction, harder the bigger
-                the flick. Flick toward a teammate and they run onto the
-                pass (green ring) — you instantly take control of them when
-                they trap it. With a loose ball you always control the
-                teammate nearest it. It is 7v7 on a pitch bigger than the
-                screen: the camera leads ahead of your run toward the
-                attack, with edge arrows to the goal and loose ball plus a
-                minimap (top-right) so you never get lost. You attack the
-                far right-hand goal. First to {WIN_SCORE} wins.
+                Press and drag: your controlled player (gold ring) runs
+                toward your pointer — farther away sprints, and the ball
+                rides just ahead of you while you dribble. Let go to kick
+                or pass in the flick direction, harder the bigger the
+                flick (a plain click never launches it). Flick toward a
+                teammate and they run onto the pass (green ring) — you
+                instantly take control of them when they trap it. Loose
+                balls are chased to their intercept point by the nearest
+                players on both teams, and you always control the teammate
+                nearest the ball. It is 7v7 on a pitch bigger than the
+                screen, with stands and full goals at both ends: the
+                camera leads ahead of your run toward the attack, edge
+                arrows point to the goal and any far loose ball, and the
+                minimap (top-right) shows everyone. You attack the far
+                right-hand goal. First to {WIN_SCORE} wins.
               </p>
             </div>
           </Reveal>
