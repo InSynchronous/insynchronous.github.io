@@ -7,11 +7,16 @@ import {
   FIELD_W,
   KICK_MAX_SPEED,
   PLAYER_MAX_SPEED,
+  STAND_X,
+  STAND_Y,
   VIEW_H,
   VIEW_W,
   WIN_SCORE,
+  WORLD_H,
+  WORLD_W,
   allCharacters,
   cameraTargetFor,
+  cancelPointer,
   clampCamera,
   computeKick,
   createGame,
@@ -76,33 +81,48 @@ test('teams are 7v7 with goalkeepers and distinct kickoff spots', () => {
   assert.equal(game.player, game.controlled)
 })
 
-test('dragging anywhere steers the controlled player in the drag direction', () => {
+test('dragging steers the controlled player toward the pointer', () => {
   const game = createGame()
   parkOthers(game, [game.controlled])
   const startX = game.controlled.x
-  pointerDown(game, 40, 40, 0)
+  const startY = game.controlled.y
+  pointerDown(game, startX, startY, 0)
   let now = 0
   for (let i = 0; i < 45; i += 1) {
     now += 1 / 60
-    pointerMove(game, 200, 40, now)
+    pointerMove(game, startX + 220, startY, now)
     step(game, 1 / 60)
   }
-  assert.ok(game.controlled.x > startX + 60, 'player moved right from a drag started anywhere')
+  assert.ok(game.controlled.x > startX + 60, 'player runs toward the pointer')
   assert.ok(Math.hypot(game.controlled.vx, game.controlled.vy) <= PLAYER_MAX_SPEED + 0.01)
+})
+
+test('dragging with the pointer outside the field still steers reliably', () => {
+  const game = createGame()
+  parkOthers(game, [game.controlled])
+  const startX = game.controlled.x
+  pointerDown(game, startX, game.controlled.y, 0)
+  let now = 0
+  for (let i = 0; i < 45; i += 1) {
+    now += 1 / 60
+    pointerMove(game, -500, game.controlled.y, now)
+    step(game, 1 / 60)
+  }
+  assert.ok(game.controlled.x < startX - 60, 'player follows the pointer out of bounds left')
 })
 
 test('a longer drag sprints faster than a short drag', () => {
   const sprint = createGame()
   parkOthers(sprint, [sprint.controlled])
-  pointerDown(sprint, 0, 0, 0)
-  pointerMove(sprint, 240, 0, 0.05)
+  pointerDown(sprint, sprint.controlled.x, sprint.controlled.y, 0)
+  pointerMove(sprint, sprint.controlled.x + 320, sprint.controlled.y, 0.05)
   stepFor(sprint, 0.6)
   const sprintSpeed = Math.hypot(sprint.controlled.vx, sprint.controlled.vy)
 
   const walk = createGame()
   parkOthers(walk, [walk.controlled])
-  pointerDown(walk, 0, 0, 0)
-  pointerMove(walk, 24, 0, 0.05)
+  pointerDown(walk, walk.controlled.x, walk.controlled.y, 0)
+  pointerMove(walk, walk.controlled.x + 24, walk.controlled.y, 0.05)
   stepFor(walk, 0.6)
   const walkSpeed = Math.hypot(walk.controlled.vx, walk.controlled.vy)
 
@@ -118,11 +138,11 @@ test('running into the ball picks it up and carries it ahead', () => {
   game.ball.y = controlled.y
   game.ball.vx = 0
   game.ball.vy = 0
-  pointerDown(game, 0, 100, 0)
+  pointerDown(game, controlled.x, controlled.y, 0)
   let now = 0
   for (let i = 0; i < 30; i += 1) {
     now += 1 / 60
-    pointerMove(game, 160, 100, now)
+    pointerMove(game, controlled.x + 160, controlled.y, now)
     step(game, 1 / 60)
   }
   assert.equal(game.ball.carriedBy, game.controlled)
@@ -152,9 +172,9 @@ test('pass selects the intended receiver, who runs to meet it, traps it, and tak
   // Receiver nearest the flick direction, even though others are nearer the passer.
   assert.equal(pickReceiver(game, passer, 0), receiver)
 
-  pointerDown(game, 0, 300, 0)
-  pointerMove(game, 60, 300, 0.05)
-  pointerMove(game, 120, 300, 0.1)
+  pointerDown(game, passer.x, passer.y, 0)
+  pointerMove(game, passer.x + 60, passer.y, 0.05)
+  pointerMove(game, passer.x + 120, passer.y, 0.1)
   const kick = pointerUp(game, 0.1)
   assert.ok(kick && game.ball.vx > 0, 'pass launched right')
   assert.equal(game.intendedReceiver, receiver)
@@ -190,9 +210,9 @@ test('a shot with no teammate near the flick line has no intended receiver', () 
   game.ball.x = passer.x + 28
   game.ball.y = FIELD_H / 2
   game.ball.carriedBy = passer
-  // Flick straight up; parked teammates are all behind-left.
-  pointerDown(game, 0, 300, 0)
-  pointerMove(game, 0, 180, 0.05)
+  // Flick straight up; parked teammates are all far below.
+  pointerDown(game, passer.x, passer.y, 0)
+  pointerMove(game, passer.x, passer.y - 120, 0.05)
   pointerUp(game, 0.05)
   assert.equal(game.intendedReceiver, null)
 })
@@ -335,6 +355,7 @@ test('first to five wins the match', () => {
 test('world is several viewports across and speeds are human-paced', () => {
   assert.ok(FIELD_W >= 2400)
   assert.ok(FIELD_H >= 1500)
+  assert.ok(WORLD_W > FIELD_W && WORLD_H > FIELD_H, 'stands extend beyond the pitch')
   assert.ok(FIELD_W >= VIEW_W * 2.5)
   assert.ok(FIELD_H >= VIEW_H * 2.5)
   assert.ok(KICK_MAX_SPEED <= PLAYER_MAX_SPEED * 2.2)
@@ -355,8 +376,8 @@ test('camera leads ahead of the carrier so the attacking goal comes into view', 
   const target = cameraTargetFor(game)
   assert.ok(target.x > controlled.x, 'camera leads ahead of the run')
   assert.ok(
-    target.x + VIEW_W / 2 >= FIELD_W - 1,
-    'attacking goal is in view when carrying close',
+    target.x + VIEW_W / 2 >= FIELD_W + 17 - 1,
+    'full attacking goal (posts + net) is in view when carrying close',
   )
 })
 
@@ -372,8 +393,8 @@ test('camera clamps at world edges and blends toward a loose ball', () => {
   game.ball.y = 35
   game.ball.carriedBy = controlled
   let target = cameraTargetFor(game)
-  assert.equal(target.x, VIEW_W / 2)
-  assert.equal(target.y, VIEW_H / 2)
+  assert.equal(target.x, VIEW_W / 2 - STAND_X)
+  assert.equal(target.y, VIEW_H / 2 - STAND_Y)
 
   controlled.x = 700
   controlled.y = FIELD_H / 2
@@ -411,7 +432,75 @@ test('off-screen indicators flag the goal and a far loose ball', () => {
   indicators = offScreenIndicators(game, camera)
   assert.equal(indicators.looseBall, false, 'carried ball never flags loose')
 
-  const rightCamera = { x: FIELD_W - VIEW_W / 2, y: FIELD_H / 2 }
+  const rightCamera = { x: FIELD_W + STAND_X - VIEW_W / 2, y: FIELD_H / 2 }
   indicators = offScreenIndicators(game, rightCamera)
   assert.equal(indicators.attackGoal, false, 'goal visible from the right edge')
+})
+
+test('a plain click without dragging does not launch the ball', () => {
+  const game = createGame()
+  parkOthers(game, [game.controlled])
+  const controlled = game.controlled
+  game.ball.x = controlled.x + 28
+  game.ball.y = controlled.y
+  game.ball.carriedBy = controlled
+  pointerDown(game, controlled.x + 200, controlled.y, 0)
+  const kick = pointerUp(game, 0.016)
+  assert.equal(kick, null)
+  assert.equal(game.ball.carriedBy, controlled, 'ball stays dribbled after a click')
+})
+
+test('a cancelled drag never kicks the ball', () => {
+  const game = createGame()
+  parkOthers(game, [game.controlled])
+  const controlled = game.controlled
+  game.ball.x = controlled.x + 28
+  game.ball.y = controlled.y
+  game.ball.carriedBy = controlled
+  pointerDown(game, controlled.x, controlled.y, 0)
+  pointerMove(game, controlled.x + 160, controlled.y, 0.05)
+  cancelPointer(game)
+  assert.equal(game.holding, false)
+  assert.equal(game.ball.carriedBy, controlled, 'cancel must not launch the ball')
+  assert.equal(pointerUp(game, 0.1), null)
+})
+
+test('ball bounces off a goal post instead of scoring through it', () => {
+  const game = createGame()
+  parkOthers(game, [])
+  const goalTop = FIELD_H / 2 - 143
+  game.ball.x = FIELD_W - 40
+  game.ball.y = goalTop - 30
+  game.ball.vx = 220
+  game.ball.vy = 220
+  game.ball.carriedBy = null
+  let bounced = false
+  for (let i = 0; i < 120 && !bounced; i += 1) {
+    step(game, 1 / 60)
+    if (game.ball.vx < 0) bounced = true
+  }
+  assert.ok(bounced, 'ball should reflect off the post')
+  assert.deepEqual(game.scores, [0, 0])
+})
+
+test('opponents run to the predicted intercept point of a loose ball', () => {
+  const game = createGame()
+  parkOthers(game, [])
+  const chaser = game.opponents.find((c) => c.role === 'midfielder')
+  chaser.x = 1500
+  chaser.y = FIELD_H / 2 - 300
+  chaser.vx = 0
+  chaser.vy = 0
+  game.ball.x = 1100
+  game.ball.y = FIELD_H / 2
+  game.ball.vx = 300
+  game.ball.vy = 150
+  game.ball.carriedBy = null
+  let collectedByOpponent = false
+  for (let i = 0; i < 420 && !collectedByOpponent; i += 1) {
+    step(game, 1 / 60)
+    collectedByOpponent = game.ball.carriedBy?.team === 1
+  }
+  assert.ok(collectedByOpponent, 'an opponent should intercept the loose ball')
+  assert.equal(game.phase, 'playing')
 })

@@ -1,10 +1,12 @@
 // Drag-and-shoot soccer engine: pure game logic for a top-down flick
-// soccer match with a scrolling camera world. 5v5: your team (left,
-// attacks right) has five players including a goalkeeper; you control
+// soccer match with a scrolling camera world. 7v7: your team (left,
+// attacks right) has seven players including a goalkeeper; you control
 // whichever of them has/nearest the ball. One input only — press and
-// drag anywhere: the drag vector steers the controlled player
-// (longer drag = faster, up to sprint), and releasing kicks/passes the
-// carried ball in the flick direction with drag-scaled power.
+// drag: the controlled player runs toward the pointer (farther pointer
+// = faster, up to sprint), and releasing kicks/passes the carried ball
+// in the flick direction with drag-scaled power. The pitch sits inside
+// a larger world with crowd/stands beyond every boundary line; play
+// (players, ball, goals) is clamped to the pitch itself.
 // Control auto-switches to the nearest teammate when the ball is loose
 // and to the carrier when a teammate picks it up; opponents who collect
 // a loose ball become the carrier and control switches to your nearest
@@ -14,6 +16,13 @@
 export const FIELD_W = 2400
 export const FIELD_H = 1556
 export const GOAL_WIDTH = 286
+// Crowd/stands margin beyond the pitch lines, part of the world the
+// camera can show but never part of play.
+export const STAND_X = 170
+export const STAND_Y = 140
+export const WORLD_W = FIELD_W + STAND_X * 2
+export const WORLD_H = FIELD_H + STAND_Y * 2
+export const POST_R = 9
 export const PLAYER_R = 15.7
 export const BALL_R = 9.6
 export const OPPONENT_R = 15.7
@@ -85,9 +94,12 @@ export function cameraTargetFor(state) {
       ball.vy * 0.25 +
       controlled.vy * 0.15
   }
+  // Clamp in world coordinates (pitch + stands), then back to pitch
+  // coordinates so the camera can pull back far enough at each end to
+  // show the full goal and the crowd beyond the line.
   return {
-    x: clampCamera(fx, FIELD_W, VIEW_W),
-    y: clampCamera(fy, FIELD_H, VIEW_H),
+    x: clampCamera(fx + STAND_X, WORLD_W, VIEW_W) - STAND_X,
+    y: clampCamera(fy + STAND_Y, WORLD_H, VIEW_H) - STAND_Y,
   }
 }
 
@@ -168,10 +180,10 @@ export function computeKick({ dragX, dragY, pointerVx, pointerVy, playerVx, play
 
   let dx
   let dy
-  if (pointerSpeed > 90) {
+  if (pointerSpeed > 110) {
     dx = pointerVx
     dy = pointerVy
-  } else if (dragLen > 8) {
+  } else if (dragLen > 12) {
     dx = dragX
     dy = dragY
   } else if (playerSpeed > 28) {
@@ -184,8 +196,8 @@ export function computeKick({ dragX, dragY, pointerVx, pointerVy, playerVx, play
   const power01 = clamp(
     Math.max(
       0.18,
-      (dragLen / 150) * 0.55 +
-        (pointerSpeed / 900) * 0.5 +
+      (dragLen / 140) * 0.55 +
+        (pointerSpeed / 1500) * 0.5 +
         (playerSpeed / PLAYER_MAX_SPEED) * 0.25,
     ),
     0,
@@ -353,20 +365,22 @@ function teamMembers(state, team) {
   return team === 0 ? state.humanTeam : state.opponents
 }
 
-// Screen-space drag input (canvas pixels). Press anywhere, then drag:
-// the vector from the press point steers the controlled player.
-export function pointerDown(state, screenX, screenY, now) {
+// World-space drag input: press anywhere and drag — the controlled
+// player runs toward the pointer (farther = faster, up to sprint).
+// The anchor is kept only to measure how far the pointer travelled, so
+// a simple click cannot launch the ball wildly.
+export function pointerDown(state, worldX, worldY, now) {
   if (state.phase !== 'playing') return
   state.holding = true
-  state.dragAnchor = { x: screenX, y: screenY }
-  state.dragCurrent = { x: screenX, y: screenY }
-  state.pointerSamples = [{ x: screenX, y: screenY, t: now }]
+  state.dragAnchor = { x: worldX, y: worldY }
+  state.dragCurrent = { x: worldX, y: worldY }
+  state.pointerSamples = [{ x: worldX, y: worldY, t: now }]
 }
 
-export function pointerMove(state, screenX, screenY, now) {
+export function pointerMove(state, worldX, worldY, now) {
   if (!state.holding) return
-  state.dragCurrent = { x: screenX, y: screenY }
-  state.pointerSamples.push({ x: screenX, y: screenY, t: now })
+  state.dragCurrent = { x: worldX, y: worldY }
+  state.pointerSamples.push({ x: worldX, y: worldY, t: now })
   while (
     state.pointerSamples.length > 2 &&
     now - state.pointerSamples[0].t > 0.12
@@ -400,14 +414,20 @@ export function pointerUp(state, now) {
   let kick = null
   if (state.ball.carriedBy === state.controlled && anchor && current) {
     const vel = pointerVelocity(samples)
-    kick = computeKick({
-      dragX: current.x - anchor.x,
-      dragY: current.y - anchor.y,
-      pointerVx: vel.vx,
-      pointerVy: vel.vy,
-      playerVx: state.controlled.vx,
-      playerVy: state.controlled.vy,
-    })
+    const travelled = len(current.x - anchor.x, current.y - anchor.y)
+    const flickSpeed = len(vel.vx, vel.vy)
+    // A plain click (no drag travel, no flick) never launches the ball.
+    if (travelled >= 14 || flickSpeed > 110) {
+      kick = computeKick({
+        // Direction from the controlled player toward the pointer.
+        dragX: current.x - state.controlled.x,
+        dragY: current.y - state.controlled.y,
+        pointerVx: vel.vx,
+        pointerVy: vel.vy,
+        playerVx: state.controlled.vx,
+        playerVy: state.controlled.vy,
+      })
+    }
     if (kick) {
       const kicker = state.controlled
       launchBall(state, kicker, kick.angle, kick.speed)
@@ -420,6 +440,14 @@ export function pointerUp(state, now) {
   }
   updateControl(state)
   return kick
+}
+
+// Cancelled drag (pointercancel/blur): stop holding, never kick.
+export function cancelPointer(state) {
+  state.holding = false
+  state.dragAnchor = null
+  state.dragCurrent = null
+  state.pointerSamples = []
 }
 
 function launchBall(state, kicker, angle, speed) {
@@ -600,11 +628,21 @@ function computeAiTarget(state, ai) {
   if (ai.role === 'defender' && !inOwnHalf && !nearestOnTeam(state, ai)) {
     return { x: ownGoalX + (ball.x - ownGoalX) * 0.4, y: ai.homeY }
   }
-  // Nearest on the team chases; everyone else takes support positions
-  // (for the human team the controlled player is always the nearest).
-  if (nearestOnTeam(state, ai)) {
-    return { x: ball.x, y: ball.y }
-  }
+  // Loose ball: the two teammates with the best predicted-intercept
+  // arrival times chase the intercept point; everyone else holds shape.
+  // (For the human team the controlled player is auto-switched to the
+  // nearest, so AI chasers here are the second runners / opponents.)
+  const chasers = teamMembers(state, ai.team)
+    .filter((m) => m.role !== 'goalie' || inDefensiveThird)
+    .map((m) => {
+      const point = predictIntercept(state, m)
+      const eta = len(point.x - m.x, point.y - m.y) / Math.max(m.maxSpeed, 1)
+      return { m, eta, point }
+    })
+    .sort((a, b) => a.eta - b.eta)
+    .slice(0, 2)
+  const asChaser = chasers.find((c) => c.m === ai)
+  if (asChaser) return asChaser.point
   if (ai.role === 'forward') {
     return { x: clampX(ball.x + dir * 300), y: FIELD_H - ai.homeY }
   }
@@ -669,6 +707,33 @@ function bounceBallOffWalls(state) {
   const goalBottom = FIELD_H / 2 + GOAL_WIDTH / 2
   const inMouth = ball.y > goalTop && ball.y < goalBottom
 
+  // Goal posts are solid circles at the mouth corners: reflect off them
+  // instead of scoring through the woodwork.
+  const posts = [
+    { x: 0, y: goalTop },
+    { x: 0, y: goalBottom },
+    { x: FIELD_W, y: goalTop },
+    { x: FIELD_W, y: goalBottom },
+  ]
+  for (const post of posts) {
+    const dx = ball.x - post.x
+    const dy = ball.y - post.y
+    const dist = len(dx, dy)
+    const minDist = BALL_R + POST_R
+    if (dist > 0.001 && dist < minDist) {
+      const nx = dx / dist
+      const ny = dy / dist
+      ball.x = post.x + nx * minDist
+      ball.y = post.y + ny * minDist
+      const dot = ball.vx * nx + ball.vy * ny
+      if (dot < 0) {
+        ball.vx -= (1 + WALL_RESTITUTION) * dot * nx
+        ball.vy -= (1 + WALL_RESTITUTION) * dot * ny
+      }
+      return null
+    }
+  }
+
   if (ball.y < BALL_R) {
     ball.y = BALL_R
     ball.vy = Math.abs(ball.vy) * WALL_RESTITUTION
@@ -725,14 +790,16 @@ function steerControlled(state, dt) {
   const character = state.controlled
   let desiredX = 0
   let desiredY = 0
-  if (state.holding && state.dragAnchor && state.dragCurrent) {
-    const dx = state.dragCurrent.x - state.dragAnchor.x
-    const dy = state.dragCurrent.y - state.dragAnchor.y
-    const dragLen = len(dx, dy)
-    if (dragLen > 4) {
-      const magnitude = PLAYER_MAX_SPEED * clamp(dragLen / 70, 0, 1)
-      desiredX = (dx / dragLen) * magnitude
-      desiredY = (dy / dragLen) * magnitude
+  if (state.holding && state.dragCurrent) {
+    // Run toward the pointer itself: direction from player to pointer,
+    // speed scaled by distance (far pointer = sprint, arrival = stop).
+    const dx = state.dragCurrent.x - character.x
+    const dy = state.dragCurrent.y - character.y
+    const dist = len(dx, dy)
+    if (dist > 3) {
+      const magnitude = PLAYER_MAX_SPEED * clamp(dist / 90, 0, 1)
+      desiredX = (dx / dist) * magnitude
+      desiredY = (dy / dist) * magnitude
     }
   }
   const responsiveness = state.holding ? 10 : 8
