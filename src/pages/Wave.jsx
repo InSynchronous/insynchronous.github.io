@@ -56,7 +56,56 @@ function drawWorld(ctx, game, particles, shake) {
   }
   ctx.stroke()
 
-  // Floor and ceiling rails.
+  // Parallax mountain ridges (two depths, deterministic per chunk).
+  const ridgeHash = (chunk, seed) => {
+    const v = Math.sin(chunk * 127.1 + seed * 311.7) * 43758.5453
+    return v - Math.floor(v)
+  }
+  const drawRidge = (factor, baseY, maxH, color, seed, invert) => {
+    const cell = 170
+    const travelled = game.distance * factor
+    const offset = -(travelled % cell)
+    const startChunk = Math.floor(travelled / cell) - 1
+    ctx.fillStyle = color
+    ctx.beginPath()
+    if (invert) {
+      ctx.moveTo(-20, -20)
+      for (let i = -1; i * cell < CW + cell; i += 1) {
+        const h = maxH * (0.35 + 0.65 * ridgeHash(startChunk + i, seed))
+        ctx.lineTo(offset + i * cell, baseY + h)
+      }
+      ctx.lineTo(CW + 20, -20)
+    } else {
+      ctx.moveTo(-20, CH + 20)
+      for (let i = -1; i * cell < CW + cell; i += 1) {
+        const h = maxH * (0.35 + 0.65 * ridgeHash(startChunk + i, seed))
+        ctx.lineTo(offset + i * cell, baseY - h)
+      }
+      ctx.lineTo(CW + 20, CH + 20)
+    }
+    ctx.closePath()
+    ctx.fill()
+  }
+  drawRidge(0.16, 64, 110, 'rgba(90,64,190,0.20)', 3, true)
+  drawRidge(0.2, CH - 60, 150, 'rgba(76,54,160,0.32)', 7, false)
+  drawRidge(0.48, CH - 4, 86, 'rgba(40,26,88,0.55)', 13, false)
+
+  // Floor and ceiling rails with travelling chevrons.
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'
+  for (let x = -(game.distance % 48); x < CW; x += 48) {
+    ctx.beginPath()
+    ctx.moveTo(x, 12)
+    ctx.lineTo(x + 10, 19)
+    ctx.lineTo(x, 26)
+    ctx.closePath()
+    ctx.fill()
+    ctx.beginPath()
+    ctx.moveTo(x, CH - 26)
+    ctx.lineTo(x + 10, CH - 19)
+    ctx.lineTo(x, CH - 12)
+    ctx.closePath()
+    ctx.fill()
+  }
   ctx.fillStyle = '#00e5ff'
   ctx.fillRect(0, 0, CW, 4)
   ctx.fillRect(0, CH - 4, CW, 4)
@@ -64,18 +113,84 @@ function drawWorld(ctx, game, particles, shake) {
   ctx.fillRect(0, 4, CW, 3)
   ctx.fillRect(0, CH - 7, CW, 3)
 
-  // Obstacles: dark blocks with a neon outline.
+  // Obstacles: dark neon blocks whose hue slowly cycles with distance,
+  // plus spike rows. Hazard stripes scroll inside solid blocks.
+  const hue = (265 + game.distance * 0.015) % 360
+  const obsStroke = `hsl(${hue} 100% 72%)`
+  const obsFill = `hsl(${hue} 45% 15%)`
   for (const obs of game.obstacles) {
     const sx = obs.x - game.distance
     if (sx > CW || sx + obs.w < 0) continue
-    ctx.fillStyle = '#1b0f3a'
-    ctx.fillRect(sx, obs.y0, obs.w, obs.y1 - obs.y0)
-    ctx.strokeStyle = '#7c4dff'
+    const h = obs.y1 - obs.y0
+    if (obs.kind === 'spikes') {
+      const onFloor = obs.y1 >= CH - 1
+      const spikeH = 48
+      const count = Math.max(1, Math.floor(obs.w / 24))
+      const spikeW = obs.w / count
+      ctx.fillStyle = obsFill
+      ctx.fillRect(sx, obs.y0, obs.w, h)
+      ctx.fillStyle = obsStroke
+      ctx.strokeStyle = obsStroke
+      ctx.lineWidth = 2
+      for (let i = 0; i < count; i += 1) {
+        const bx = sx + i * spikeW
+        ctx.beginPath()
+        if (onFloor) {
+          ctx.moveTo(bx, obs.y1)
+          ctx.lineTo(bx + spikeW / 2, obs.y1 - spikeH)
+          ctx.lineTo(bx + spikeW, obs.y1)
+        } else {
+          ctx.moveTo(bx, obs.y0)
+          ctx.lineTo(bx + spikeW / 2, obs.y0 + spikeH)
+          ctx.lineTo(bx + spikeW, obs.y0)
+        }
+        ctx.closePath()
+        ctx.fill()
+        ctx.stroke()
+      }
+      continue
+    }
+    ctx.fillStyle = obsFill
+    ctx.fillRect(sx, obs.y0, obs.w, h)
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(sx, obs.y0, obs.w, h)
+    ctx.clip()
+    ctx.strokeStyle = 'rgba(255,255,255,0.13)'
+    ctx.lineWidth = 4
+    ctx.beginPath()
+    for (let xoff = -h; xoff < obs.w + h; xoff += 26) {
+      const shifted = sx + xoff - (game.distance % 26)
+      ctx.moveTo(shifted, obs.y1)
+      ctx.lineTo(shifted + h * 0.5, obs.y0)
+    }
+    ctx.stroke()
+    ctx.restore()
+    ctx.strokeStyle = obsStroke
     ctx.lineWidth = 3
-    ctx.strokeRect(sx, obs.y0, obs.w, obs.y1 - obs.y0)
-    ctx.strokeStyle = 'rgba(255,255,255,0.75)'
-    ctx.lineWidth = 1
-    ctx.strokeRect(sx + 3, obs.y0 + 3, obs.w - 6, obs.y1 - obs.y0 - 6)
+    ctx.strokeRect(sx, obs.y0, obs.w, h)
+    if (obs.w > 14 && h > 14) {
+      ctx.strokeStyle = 'rgba(255,255,255,0.75)'
+      ctx.lineWidth = 1
+      ctx.strokeRect(sx + 3, obs.y0 + 3, obs.w - 6, h - 6)
+    }
+    if (obs.kind === 'stairs') {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)'
+      ctx.fillRect(sx, obs.y0, obs.w, 4)
+    }
+    if (obs.kind === 'platform') {
+      ctx.fillStyle = '#ffffff'
+      for (const [bx, by] of [
+        [sx + 8, obs.y0 + 8],
+        [sx + obs.w - 8, obs.y0 + 8],
+        [sx + 8, obs.y1 - 8],
+        [sx + obs.w - 8, obs.y1 - 8],
+      ]) {
+        ctx.beginPath()
+        ctx.arc(bx, by, 2.5, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
   }
 
   // Wave trail.
@@ -83,9 +198,10 @@ function drawWorld(ctx, game, particles, shake) {
     ctx.save()
     ctx.lineJoin = 'round'
     ctx.lineCap = 'round'
+    const pulse = Math.sin(game.elapsed * 9) * 1.6
     for (const [width, style] of [
-      [10, 'rgba(0,229,255,0.18)'],
-      [5, '#00e5ff'],
+      [10 + pulse, 'rgba(0,229,255,0.18)'],
+      [5 + pulse * 0.5, '#00e5ff'],
       [2, '#ffffff'],
     ]) {
       ctx.lineWidth = width
@@ -110,6 +226,21 @@ function drawWorld(ctx, game, particles, shake) {
     ctx.fill()
   }
   ctx.globalAlpha = 1
+
+  // Speed streaks once the scroll speed ramps up.
+  if (game.phase === 'playing' && game.speed > 430) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.12)'
+    ctx.lineWidth = 2
+    ctx.beginPath()
+    for (let i = 0; i < 10; i += 1) {
+      const y = Math.random() * CH
+      const x = Math.random() * CW
+      const lenPx = 60 + Math.random() * 120
+      ctx.moveTo(x, y)
+      ctx.lineTo(x - lenPx, y)
+    }
+    ctx.stroke()
+  }
 
   // Player: classic GD wave arrow, rotated toward its climb/dive angle.
   if (game.phase !== 'dead') {
