@@ -99,7 +99,7 @@ function drawPitch(ctx, game, camera) {
   }
 
   // Characters.
-  const drawPlayer = (character, radius, jersey, carrying) => {
+  const drawPlayer = (character, radius, jersey, carrying, isControlled = false) => {
     const cx = X(character.x)
     const cy = Y(character.y)
     const r = radius * SCALE
@@ -124,14 +124,36 @@ function drawPitch(ctx, game, camera) {
     ctx.lineWidth = 3.5
     ctx.strokeStyle = 'rgba(255,255,255,0.95)'
     ctx.stroke()
+    if (isControlled) {
+      // Gold ring + bobbing arrow: this is the player you control.
+      ctx.beginPath()
+      ctx.arc(cx, cy, r + 6, 0, Math.PI * 2)
+      ctx.lineWidth = 3
+      ctx.strokeStyle = '#ffd84d'
+      ctx.stroke()
+      const bob = Math.sin(Date.now() / 220) * 3
+      ctx.fillStyle = '#ffd84d'
+      ctx.beginPath()
+      ctx.moveTo(cx, cy - r - 12 + bob)
+      ctx.lineTo(cx - 7, cy - r - 22 + bob)
+      ctx.lineTo(cx + 7, cy - r - 22 + bob)
+      ctx.closePath()
+      ctx.fill()
+    }
   }
-  for (const ally of game.allies) {
-    drawPlayer(ally, PLAYER_R, '#62b6ff', game.ball.carriedBy === ally)
+  for (const member of game.humanTeam) {
+    const controlled = member === game.controlled
+    drawPlayer(
+      member,
+      PLAYER_R,
+      controlled ? '#2f6fed' : '#62b6ff',
+      game.ball.carriedBy === member,
+      controlled,
+    )
   }
   for (const opponent of game.opponents) {
     drawPlayer(opponent, OPPONENT_R, '#d64541', game.ball.carriedBy === opponent)
   }
-  drawPlayer(game.player, PLAYER_R, '#2f6fed', game.ball.carriedBy === game.player)
 
   // Ball.
   const ball = game.ball
@@ -208,9 +230,11 @@ function drawPitch(ctx, game, camera) {
         ctx.stroke()
       }
     }
-    for (const ally of game.allies) dot(ally, '#62b6ff', 3, false)
+    for (const member of game.humanTeam) {
+      dot(member, '#62b6ff', 3, member === game.controlled)
+    }
     for (const opponent of game.opponents) dot(opponent, '#ff5a52', 3, false)
-    dot(game.player, '#2f6fed', 3.5, true)
+    dot(game.controlled, '#2f6fed', 3.5, true)
     ctx.beginPath()
     ctx.arc(mapX(game.ball.x), mapY(game.ball.y), 2.6, 0, Math.PI * 2)
     ctx.fillStyle = '#ffffff'
@@ -288,13 +312,13 @@ export default function Soccer() {
     return () => cancelAnimationFrame(raf)
   }, [])
 
+  // Screen-space drag coordinates (canvas pixels): the drag vector from
+  // the press point steers the controlled player, wherever you press.
   function pointerPos(event) {
     const rect = canvasRef.current.getBoundingClientRect()
-    const viewX = cameraRef.current.x - VIEW_W / 2
-    const viewY = cameraRef.current.y - VIEW_H / 2
     return {
-      x: viewX + (((event.clientX - rect.left) / rect.width) * CW) / SCALE,
-      y: viewY + (((event.clientY - rect.top) / rect.height) * CH) / SCALE,
+      x: ((event.clientX - rect.left) / rect.width) * CW,
+      y: ((event.clientY - rect.top) / rect.height) * CH,
     }
   }
 
@@ -392,15 +416,16 @@ export default function Soccer() {
               />
 
               <p className="carrom-rules">
-                Press and hold, then drag: your player steers toward your
-                pointer with a bit of weight. Touching the ball picks it up —
-                it rides just ahead of you while you dribble. Let go to kick
-                it in your drag direction, harder the bigger the flick. The
-                pitch is bigger than the screen and the camera follows you
-                (minimap top-right): it is 3v3, your two blue teammates
-                spread out, chase loose balls, and pass or shoot after a
-                beat. You attack the far right-hand goal. First to{' '}
-                {WIN_SCORE} wins.
+                Press anywhere and drag: your controlled player (gold ring)
+                moves in the drag direction — a long drag sprints. Touching
+                the ball picks it up and it rides just ahead of you; let go
+                to kick or pass in the flick direction, harder the bigger
+                the flick. Control switches automatically to the teammate
+                nearest the ball, and to whoever picks it up. It is 5v5 on
+                a pitch bigger than the screen (camera follows the ball,
+                minimap top-right): your blue teammates spread out, make
+                runs, and pass or shoot after a beat. You attack the far
+                right-hand goal. First to {WIN_SCORE} wins.
               </p>
             </div>
           </Reveal>
