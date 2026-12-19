@@ -16,6 +16,7 @@ import {
   cameraTargetFor,
   clampCamera,
   createGame,
+  offScreenIndicators,
   pointerDown,
   pointerMove,
   pointerUp,
@@ -99,7 +100,7 @@ function drawPitch(ctx, game, camera) {
   }
 
   // Characters.
-  const drawPlayer = (character, radius, jersey, carrying, isControlled = false) => {
+  const drawPlayer = (character, radius, jersey, carrying, isControlled = false, isReceiver = false) => {
     const cx = X(character.x)
     const cy = Y(character.y)
     const r = radius * SCALE
@@ -124,6 +125,17 @@ function drawPitch(ctx, game, camera) {
     ctx.lineWidth = 3.5
     ctx.strokeStyle = 'rgba(255,255,255,0.95)'
     ctx.stroke()
+    if (isReceiver) {
+      // Pulsing ring: the intended receiver running onto a pass.
+      const pulse = 1 + Math.sin(Date.now() / 160) * 0.12
+      ctx.beginPath()
+      ctx.arc(cx, cy, (r + 9) * pulse, 0, Math.PI * 2)
+      ctx.setLineDash([6, 5])
+      ctx.lineWidth = 2.5
+      ctx.strokeStyle = '#4ade80'
+      ctx.stroke()
+      ctx.setLineDash([])
+    }
     if (isControlled) {
       // Gold ring + bobbing arrow: this is the player you control.
       ctx.beginPath()
@@ -149,10 +161,18 @@ function drawPitch(ctx, game, camera) {
       controlled ? '#2f6fed' : '#62b6ff',
       game.ball.carriedBy === member,
       controlled,
+      member === game.intendedReceiver && !game.ball.carriedBy,
     )
   }
   for (const opponent of game.opponents) {
-    drawPlayer(opponent, OPPONENT_R, '#d64541', game.ball.carriedBy === opponent)
+    drawPlayer(
+      opponent,
+      OPPONENT_R,
+      '#d64541',
+      game.ball.carriedBy === opponent,
+      false,
+      opponent === game.intendedReceiver && !game.ball.carriedBy,
+    )
   }
 
   // Ball.
@@ -185,11 +205,53 @@ function drawPitch(ctx, game, camera) {
     ctx.fillText('GOAL!', CW / 2, CH / 2 - 40)
   }
 
+  // Off-screen indicators: attacking goal when out of view, and a loose
+  // ball far from the camera, so you are never lost on the big pitch.
+  {
+    const indicators = offScreenIndicators(game, camera)
+    const clampPx = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+    if (indicators.attackGoal) {
+      const gy = clampPx(Y(FIELD_H / 2), 40, CH - 40)
+      ctx.fillStyle = '#ffd84d'
+      ctx.beginPath()
+      ctx.moveTo(CW - 10, gy)
+      ctx.lineTo(CW - 34, gy - 13)
+      ctx.lineTo(CW - 34, gy + 13)
+      ctx.closePath()
+      ctx.fill()
+      ctx.font = '700 15px sans-serif'
+      ctx.textAlign = 'right'
+      ctx.fillText('GOAL', CW - 42, gy + 5)
+    }
+    if (indicators.looseBall) {
+      const bx = clampPx(X(ball.x), 26, CW - 26)
+      const by = clampPx(Y(ball.y), 26, CH - 26)
+      const angle = Math.atan2(ball.y - camera.y, ball.x - camera.x)
+      ctx.save()
+      ctx.translate(bx, by)
+      ctx.rotate(angle)
+      ctx.fillStyle = '#ffffff'
+      ctx.beginPath()
+      ctx.moveTo(15, 0)
+      ctx.lineTo(-10, -9)
+      ctx.lineTo(-10, 9)
+      ctx.closePath()
+      ctx.fill()
+      ctx.restore()
+      ctx.beginPath()
+      ctx.arc(bx, by, 4, 0, Math.PI * 2)
+      ctx.fillStyle = '#ffffff'
+      ctx.fill()
+      ctx.strokeStyle = '#222222'
+      ctx.stroke()
+    }
+  }
+
   // Minimap (fixed HUD element): whole pitch, goals, camera window,
   // every player, and the ball, so travel across the big world reads.
   {
-    const mw = 204
-    const mh = 106
+    const mw = 262
+    const mh = 132
     const mx = CW - mw - 14
     const my = 14
     const pad = 12
@@ -231,10 +293,10 @@ function drawPitch(ctx, game, camera) {
       }
     }
     for (const member of game.humanTeam) {
-      dot(member, '#62b6ff', 3, member === game.controlled)
+      dot(member, '#62b6ff', 3.5, member === game.controlled)
     }
-    for (const opponent of game.opponents) dot(opponent, '#ff5a52', 3, false)
-    dot(game.controlled, '#2f6fed', 3.5, true)
+    for (const opponent of game.opponents) dot(opponent, '#ff5a52', 3.5, false)
+    dot(game.controlled, '#2f6fed', 4.5, true)
     ctx.beginPath()
     ctx.arc(mapX(game.ball.x), mapY(game.ball.y), 2.6, 0, Math.PI * 2)
     ctx.fillStyle = '#ffffff'
@@ -420,12 +482,14 @@ export default function Soccer() {
                 moves in the drag direction — a long drag sprints. Touching
                 the ball picks it up and it rides just ahead of you; let go
                 to kick or pass in the flick direction, harder the bigger
-                the flick. Control switches automatically to the teammate
-                nearest the ball, and to whoever picks it up. It is 5v5 on
-                a pitch bigger than the screen (camera follows the ball,
-                minimap top-right): your blue teammates spread out, make
-                runs, and pass or shoot after a beat. You attack the far
-                right-hand goal. First to {WIN_SCORE} wins.
+                the flick. Flick toward a teammate and they run onto the
+                pass (green ring) — you instantly take control of them when
+                they trap it. With a loose ball you always control the
+                teammate nearest it. It is 7v7 on a pitch bigger than the
+                screen: the camera leads ahead of your run toward the
+                attack, with edge arrows to the goal and loose ball plus a
+                minimap (top-right) so you never get lost. You attack the
+                far right-hand goal. First to {WIN_SCORE} wins.
               </p>
             </div>
           </Reveal>

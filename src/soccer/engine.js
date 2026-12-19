@@ -41,7 +41,7 @@ function len(x, y) {
 
 // Camera viewport shown by the page (world units). The page canvas is
 // 1001x668, so VIEW_H keeps the same aspect and world units stay square.
-export const VIEW_W = 714
+export const VIEW_W = 840
 export const VIEW_H = (VIEW_W * 668) / 1001
 
 export function clampCamera(center, worldSize, viewSize) {
@@ -49,31 +49,112 @@ export function clampCamera(center, worldSize, viewSize) {
   return clamp(center, viewSize / 2, worldSize - viewSize / 2)
 }
 
-// Camera focuses on whoever has the ball (the possession player),
-// blended toward a loose ball from the controlled player, clamped.
+// Camera target: lead ahead of the possession player in their run
+// direction so the attacking goal comes into view in time to aim, and
+// anticipate loose-ball travel. The page smooths toward this target
+// each frame (no snapping except at kickoff).
 export function cameraTargetFor(state) {
   const ball = state.ball
   const carrier = ball.carriedBy
+  const controlled = state.controlled
   let fx
   let fy
-  if (carrier) {
-    // Follow the possession player; keep the human's controlled player
-    // in frame too when the opponent has it.
-    if (carrier === state.controlled) {
-      fx = carrier.x
-      fy = carrier.y
-    } else {
-      fx = (carrier.x + state.controlled.x) / 2
-      fy = (carrier.y + state.controlled.y) / 2
-    }
+  if (carrier === controlled) {
+    // Dribbling: lead in facing + velocity direction.
+    fx = carrier.x + carrier.facing.x * 170 + carrier.vx * 0.35
+    fy = carrier.y + carrier.facing.y * 110 + carrier.vy * 0.35
+  } else if (carrier && carrier.team === 0) {
+    // Teammate carrier (e.g. an intended receiver): lead them too.
+    fx = carrier.x + carrier.facing.x * 120 + carrier.vx * 0.3
+    fy = carrier.y + carrier.facing.y * 80 + carrier.vy * 0.3
+  } else if (carrier) {
+    // Opponent has it: midpoint, weighted toward the carrier.
+    fx = carrier.x * 0.6 + controlled.x * 0.4
+    fy = carrier.y * 0.6 + controlled.y * 0.4
   } else {
-    fx = state.controlled.x * 0.65 + ball.x * 0.35
-    fy = state.controlled.y * 0.65 + ball.y * 0.35
+    // Loose ball: blend controlled player and ball, leading along both
+    // the ball's flight and the controlled player's run.
+    fx =
+      controlled.x * 0.55 +
+      ball.x * 0.45 +
+      ball.vx * 0.25 +
+      controlled.vx * 0.15
+    fy =
+      controlled.y * 0.55 +
+      ball.y * 0.45 +
+      ball.vy * 0.25 +
+      controlled.vy * 0.15
   }
   return {
     x: clampCamera(fx, FIELD_W, VIEW_W),
     y: clampCamera(fy, FIELD_H, VIEW_H),
   }
+}
+
+// What lies off-screen right now, for edge indicators on the page:
+// the attacking (right) goal and a loose ball far from the view.
+export function offScreenIndicators(state, camera) {
+  const viewL = camera.x - VIEW_W / 2
+  const viewR = camera.x + VIEW_W / 2
+  const viewT = camera.y - VIEW_H / 2
+  const viewB = camera.y + VIEW_H / 2
+  const goalVisible =
+    FIELD_W >= viewL &&
+    FIELD_W <= viewR &&
+    FIELD_H / 2 >= viewT &&
+    FIELD_H / 2 <= viewB
+  const ball = state.ball
+  const ballOutside =
+    ball.x < viewL || ball.x > viewR || ball.y < viewT || ball.y > viewB
+  return {
+    attackGoal: !goalVisible,
+    looseBall: !ball.carriedBy && ballOutside,
+    ballSideX: ball.x < viewL ? -1 : ball.x > viewR ? 1 : 0,
+    ballSideY: ball.y < viewT ? -1 : ball.y > viewB ? 1 : 0,
+  }
+}
+
+// Predicted intercept point for a receiver chasing a loose ball:
+// iterate time-to-reach vs ball travel (with friction losses).
+export function predictIntercept(state, character) {
+  const ball = state.ball
+  let tx = ball.x
+  let ty = ball.y
+  for (let i = 0; i < 3; i += 1) {
+    const dist = len(tx - character.x, ty - character.y)
+    const t = dist / Math.max(character.maxSpeed, 1)
+    tx = clamp(ball.x + (ball.vx * t) / 1.25, character.radius, FIELD_W - character.radius)
+    ty = clamp(ball.y + (ball.vy * t) / 1.25, character.radius, FIELD_H - character.radius)
+  }
+  return { x: tx, y: ty }
+}
+
+// Pick the intended receiver for a kick: the teammate whose position
+// best matches the kick direction/trajectory (not just the nearest).
+export function pickReceiver(state, kicker, angle) {
+  const dirX = Math.cos(angle)
+  const dirY = Math.sin(angle)
+  let best = null
+  let bestScore = Infinity
+  for (const member of teamMembers(state, kicker.team)) {
+    if (member === kicker) continue
+    const dx = member.x - kicker.x
+    const dy = member.y - kicker.y
+    const dist = len(dx, dy)
+    if (dist < 1e-6) continue
+    const memberAngle = Math.atan2(dy, dx)
+    let angleDiff = Math.abs(memberAngle - angle)
+    while (angleDiff > Math.PI) angleDiff = Math.abs(angleDiff - 2 * Math.PI)
+    const projection = dx * dirX + dy * dirY
+    const perp = Math.abs(dx * dirY - dy * dirX)
+    let score = angleDiff * 900 + perp * 1.2 + dist * 0.05
+    if (projection < 0) score += 600
+    if (score < bestScore) {
+      bestScore = score
+      best = { member, angleDiff }
+    }
+  }
+  return best && best.angleDiff < 1.15 ? best.member : null
 }
 
 // Pure kick calculation from the release state, in screen-drag terms:
@@ -124,13 +205,15 @@ const ROLE_SPEED_FACTOR = {
   forward: 1.0,
 }
 
-// Formation templates as (role, xFracFromOwnGoal, yFrac) per team.
+// Formation templates as (role, xFracFromOwnGoal, yFrac) per team: 7v7.
 const FORMATION = [
-  ['goalie', 0.06, 0.5],
-  ['defender', 0.18, 0.32],
-  ['defender', 0.18, 0.68],
-  ['midfielder', 0.34, 0.5],
-  ['forward', 0.44, 0.42],
+  ['goalie', 0.05, 0.5],
+  ['defender', 0.16, 0.3],
+  ['defender', 0.16, 0.7],
+  ['midfielder', 0.32, 0.28],
+  ['midfielder', 0.32, 0.72],
+  ['midfielder', 0.4, 0.5],
+  ['forward', 0.46, 0.42],
 ]
 
 function makeCharacter(team, role, homeX, homeY) {
@@ -178,11 +261,19 @@ function nearestToBall(state, members) {
 }
 
 // Control follows possession: a teammate carrier becomes the controlled
-// player; otherwise the human-team player nearest the ball is.
+// player; otherwise the human-team player nearest the ball is. While a
+// pass to a human-team receiver is in flight, control stays put so the
+// receiver can run onto it under AI, then transfers on the trap.
 export function updateControl(state) {
   const carrier = state.ball.carriedBy
   if (carrier && carrier.team === 0) {
     state.controlled = carrier
+  } else if (
+    !carrier &&
+    state.intendedReceiver &&
+    state.intendedReceiver.team === 0
+  ) {
+    // Pass in flight to a teammate: hold current control until pickup.
   } else {
     const nearest = nearestToBall(state, state.humanTeam)
     const current = state.controlled
@@ -220,6 +311,8 @@ function resetKickoff(state) {
   state.ball.vx = 0
   state.ball.vy = 0
   state.ball.carriedBy = null
+  state.intendedReceiver = null
+  state.passTeam = null
   state.holding = false
   state.dragAnchor = null
   state.dragCurrent = null
@@ -234,8 +327,10 @@ export function createGame() {
   const state = {
     humanTeam,
     opponents: buildTeam(1),
-    player: humanTeam[4],
-    controlled: humanTeam[4],
+    player: humanTeam[6],
+    controlled: humanTeam[6],
+    intendedReceiver: null,
+    passTeam: null,
     ball: { x: 0, y: 0, vx: 0, vy: 0, carriedBy: null },
     scores: [0, 0], // [human team, opponent team]
     phase: 'playing', // playing | goal | over
@@ -314,7 +409,13 @@ export function pointerUp(state, now) {
       playerVy: state.controlled.vy,
     })
     if (kick) {
-      launchBall(state, state.controlled, kick.angle, kick.speed)
+      const kicker = state.controlled
+      launchBall(state, kicker, kick.angle, kick.speed)
+      const receiver = pickReceiver(state, kicker, kick.angle)
+      if (receiver) {
+        state.intendedReceiver = receiver
+        state.passTeam = 0
+      }
     }
   }
   updateControl(state)
@@ -324,6 +425,8 @@ export function pointerUp(state, now) {
 function launchBall(state, kicker, angle, speed) {
   const ball = state.ball
   ball.carriedBy = null
+  state.intendedReceiver = null
+  state.passTeam = null
   ball.vx = Math.cos(angle) * speed
   ball.vy = Math.sin(angle) * speed
   ball.x += Math.cos(angle) * 4
@@ -384,9 +487,25 @@ function tryPickups(state) {
     if (character.pickupCooldown > 0) continue
     const dist = len(ball.x - character.x, ball.y - character.y)
     if (dist < character.radius + BALL_R + 1.4) {
+      const wasReceiver = state.intendedReceiver === character
       ball.carriedBy = character
+      if (wasReceiver) {
+        // Clean trap: face along the ball's arrival direction (or the
+        // ball itself) so it settles at their feet, ready to dribble.
+        const speed = len(ball.vx, ball.vy)
+        if (speed > 20) {
+          character.facing = { x: ball.vx / speed, y: ball.vy / speed }
+        } else {
+          const dx = ball.x - character.x
+          const dy = ball.y - character.y
+          const d = len(dx, dy)
+          if (d > 0.001) character.facing = { x: dx / d, y: dy / d }
+        }
+      }
       ball.vx = 0
       ball.vy = 0
+      state.intendedReceiver = null
+      state.passTeam = null
       if (character !== state.controlled) {
         character.carryTime = 0
         character.kickAfter = 0.8 + Math.random() * 1.4
@@ -453,7 +572,27 @@ function computeAiTarget(state, ai) {
     return { x: clampX(ball.x + dir * 300), y: ai.homeY }
   }
 
-  // Loose ball.
+  // Loose ball with a designated pass receiver on this team: only the
+  // receiver chases the pass (handled in stepAIPlayer); everyone else
+  // holds shape / makes support runs instead of clumping on the ball.
+  if (
+    state.intendedReceiver &&
+    state.intendedReceiver.team === ai.team &&
+    state.intendedReceiver !== ai
+  ) {
+    if (ai.role === 'goalie') return ownGoalieSpot
+    if (ai.role === 'forward') {
+      return { x: clampX(ball.x + dir * 340), y: FIELD_H - ai.homeY }
+    }
+    if (ai.role === 'defender') {
+      return {
+        x: ownGoalX + (ball.x - ownGoalX) * 0.4,
+        y: ai.homeY,
+      }
+    }
+    return { x: clampX(ball.x + dir * 300), y: ai.homeY }
+  }
+
   const inDefensiveThird =
     ai.team === 0 ? ball.x < FIELD_W * 0.3 : ball.x > FIELD_W * 0.7
   const inOwnHalf = ai.team === 0 ? ball.x < FIELD_W * 0.55 : ball.x > FIELD_W * 0.45
@@ -497,12 +636,19 @@ function aiKickOrPass(state, ai) {
   const dist = len(leadX - ball.x, leadY - ball.y)
   const speed = clamp(Math.sqrt(2 * BALL_FRICTION * dist) * 1.15, 180, 460)
   launchBall(state, ai, Math.atan2(leadY - ball.y, leadX - ball.x), speed)
+  state.intendedReceiver = receiver
+  state.passTeam = ai.team
 }
 
 function stepAIPlayer(state, ai, dt) {
   ai.thinkTimer -= dt
   if (ai.thinkTimer <= 0) {
-    const target = computeAiTarget(state, ai)
+    // The intended receiver of a pass actively runs to the predicted
+    // intercept point; everyone else follows formation logic.
+    const target =
+      state.intendedReceiver === ai && !state.ball.carriedBy
+        ? predictIntercept(state, ai)
+        : computeAiTarget(state, ai)
     ai.targetX = target.x
     ai.targetY = target.y
     ai.thinkTimer = AI_REACTION_SECONDS + Math.random() * 0.08
