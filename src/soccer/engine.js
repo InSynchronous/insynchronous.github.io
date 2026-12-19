@@ -1,11 +1,16 @@
 // Drag-and-shoot soccer engine: pure game logic for a top-down flick
-// soccer match with a scrolling camera world. One human input — hold and
-// drag to steer your player, run into the ball to dribble it ahead of
-// you, release to kick it. Teams are 3v3: the human plus two AI
-// teammates (teams attack right) against three AI opponents. All AI
-// movement is speed-capped at or below the human max with gradual
-// steering, throttled reaction updates, and a short delay before pickup
-// kicks are taken, so nothing teleports or snaps.
+// soccer match with a scrolling camera world. 5v5: your team (left,
+// attacks right) has five players including a goalkeeper; you control
+// whichever of them has/nearest the ball. One input only — press and
+// drag anywhere: the drag vector steers the controlled player
+// (longer drag = faster, up to sprint), and releasing kicks/passes the
+// carried ball in the flick direction with drag-scaled power.
+// Control auto-switches to the nearest teammate when the ball is loose
+// and to the carrier when a teammate picks it up; opponents who collect
+// a loose ball become the carrier and control switches to your nearest
+// defender. All AI movement is speed-capped at or below the human max
+// with gradual steering, throttled reactions, and a beat before AI
+// kicks after pickup. Ball speed is hard-capped.
 export const FIELD_W = 2400
 export const FIELD_H = 1556
 export const GOAL_WIDTH = 286
@@ -14,9 +19,6 @@ export const BALL_R = 9.6
 export const OPPONENT_R = 15.7
 export const WIN_SCORE = 5
 
-// Speeds are world units/sec. The camera viewport (VIEW_W x VIEW_H) is
-// roughly a third of the pitch each way, so at full sprint the player
-// crosses a screen in ~3s and the whole pitch in ~10s.
 export const PLAYER_MAX_SPEED = 243
 export const AI_MAX_SPEED = 238
 export const KICK_MIN_SPEED = 114
@@ -47,18 +49,26 @@ export function clampCamera(center, worldSize, viewSize) {
   return clamp(center, viewSize / 2, worldSize - viewSize / 2)
 }
 
-// Where the camera should centre: blended between the human player and
-// the action at the ball, clamped so the view never leaves the pitch.
+// Camera focuses on whoever has the ball (the possession player),
+// blended toward a loose ball from the controlled player, clamped.
 export function cameraTargetFor(state) {
   const ball = state.ball
-  let fx = state.player.x
-  let fy = state.player.y
-  if (ball.carriedBy && ball.carriedBy !== state.player) {
-    fx = (state.player.x + ball.x) / 2
-    fy = (state.player.y + ball.y) / 2
-  } else if (!ball.carriedBy) {
-    fx = state.player.x * 0.6 + ball.x * 0.4
-    fy = state.player.y * 0.6 + ball.y * 0.4
+  const carrier = ball.carriedBy
+  let fx
+  let fy
+  if (carrier) {
+    // Follow the possession player; keep the human's controlled player
+    // in frame too when the opponent has it.
+    if (carrier === state.controlled) {
+      fx = carrier.x
+      fy = carrier.y
+    } else {
+      fx = (carrier.x + state.controlled.x) / 2
+      fy = (carrier.y + state.controlled.y) / 2
+    }
+  } else {
+    fx = state.controlled.x * 0.65 + ball.x * 0.35
+    fy = state.controlled.y * 0.65 + ball.y * 0.35
   }
   return {
     x: clampCamera(fx, FIELD_W, VIEW_W),
@@ -66,9 +76,10 @@ export function cameraTargetFor(state) {
   }
 }
 
-// Pure kick calculation from the release state: the shot goes where the
-// player was dragging/flicking, harder for a longer drag or faster flick.
-// Returns {angle, power01, speed} or null when there is no direction.
+// Pure kick calculation from the release state, in screen-drag terms:
+// direction from the flick velocity if there is one, else the drag
+// vector, else the player's run direction; power from drag length,
+// flick speed, and sprint speed. Returns null with no direction.
 export function computeKick({ dragX, dragY, pointerVx, pointerVy, playerVx, playerVy }) {
   const pointerSpeed = len(pointerVx || 0, pointerVy || 0)
   const dragLen = len(dragX || 0, dragY || 0)
@@ -76,10 +87,10 @@ export function computeKick({ dragX, dragY, pointerVx, pointerVy, playerVx, play
 
   let dx
   let dy
-  if (pointerSpeed > 130) {
+  if (pointerSpeed > 90) {
     dx = pointerVx
     dy = pointerVy
-  } else if (dragLen > 11) {
+  } else if (dragLen > 8) {
     dx = dragX
     dy = dragY
   } else if (playerSpeed > 28) {
@@ -92,9 +103,9 @@ export function computeKick({ dragX, dragY, pointerVx, pointerVy, playerVx, play
   const power01 = clamp(
     Math.max(
       0.18,
-      (dragLen / 214) * 0.6 +
-        (pointerSpeed / 1714) * 0.55 +
-        (playerSpeed / PLAYER_MAX_SPEED) * 0.3,
+      (dragLen / 150) * 0.55 +
+        (pointerSpeed / 900) * 0.5 +
+        (playerSpeed / PLAYER_MAX_SPEED) * 0.25,
     ),
     0,
     1,
@@ -106,21 +117,38 @@ export function computeKick({ dragX, dragY, pointerVx, pointerVy, playerVx, play
   }
 }
 
-function makeCharacter(team, role, x, y, facingX, maxSpeed, homeX, homeY) {
+const ROLE_SPEED_FACTOR = {
+  goalie: 0.92,
+  defender: 0.95,
+  midfielder: 0.98,
+  forward: 1.0,
+}
+
+// Formation templates as (role, xFracFromOwnGoal, yFrac) per team.
+const FORMATION = [
+  ['goalie', 0.06, 0.5],
+  ['defender', 0.18, 0.32],
+  ['defender', 0.18, 0.68],
+  ['midfielder', 0.34, 0.5],
+  ['forward', 0.44, 0.42],
+]
+
+function makeCharacter(team, role, homeX, homeY) {
+  const dir = team === 0 ? 1 : -1
   return {
     team,
     role,
-    x,
-    y,
+    x: homeX,
+    y: homeY,
     vx: 0,
     vy: 0,
-    facing: { x: facingX, y: 0 },
+    facing: { x: dir, y: 0 },
     radius: PLAYER_R,
-    maxSpeed,
+    maxSpeed: AI_MAX_SPEED * (ROLE_SPEED_FACTOR[role] ?? 0.95),
     homeX,
     homeY,
-    targetX: x,
-    targetY: y,
+    targetX: homeX,
+    targetY: homeY,
     thinkTimer: Math.random() * AI_REACTION_SECONDS,
     carryTime: 0,
     kickAfter: 1 + Math.random(),
@@ -128,58 +156,94 @@ function makeCharacter(team, role, x, y, facingX, maxSpeed, homeX, homeY) {
   }
 }
 
+function buildTeam(team) {
+  return FORMATION.map(([role, xFrac, yFrac]) => {
+    const x = team === 0 ? FIELD_W * xFrac : FIELD_W * (1 - xFrac)
+    const y = FIELD_H * yFrac
+    return makeCharacter(team, role, x, y)
+  })
+}
+
+function nearestToBall(state, members) {
+  let best = null
+  let bestDist = Infinity
+  for (const member of members) {
+    const d = len(state.ball.x - member.x, state.ball.y - member.y)
+    if (d < bestDist) {
+      bestDist = d
+      best = member
+    }
+  }
+  return best
+}
+
+// Control follows possession: a teammate carrier becomes the controlled
+// player; otherwise the human-team player nearest the ball is.
+export function updateControl(state) {
+  const carrier = state.ball.carriedBy
+  if (carrier && carrier.team === 0) {
+    state.controlled = carrier
+  } else {
+    const nearest = nearestToBall(state, state.humanTeam)
+    const current = state.controlled
+    if (nearest && current && nearest !== current) {
+      const distNearest = len(state.ball.x - nearest.x, state.ball.y - nearest.y)
+      const distCurrent = len(state.ball.x - current.x, state.ball.y - current.y)
+      // Hysteresis: only switch when clearly closer, so control does
+      // not flicker between two teammates chasing the same loose ball.
+      if (distNearest < distCurrent - 12) state.controlled = nearest
+    } else if (nearest) {
+      state.controlled = nearest
+    }
+  }
+  // state.player aliases the controlled character for convenience.
+  state.player = state.controlled
+  return state.controlled
+}
+
 function resetKickoff(state) {
-  const place = (character, x, y, facingX) => {
-    character.x = x
-    character.y = y
+  for (const character of [...state.humanTeam, ...state.opponents]) {
+    character.x = character.homeX
+    character.y = character.homeY
     character.vx = 0
     character.vy = 0
-    character.facing = { x: facingX, y: 0 }
-    character.targetX = x
-    character.targetY = y
+    character.facing = { x: character.team === 0 ? 1 : -1, y: 0 }
+    character.targetX = character.homeX
+    character.targetY = character.homeY
     character.carryTime = 0
     character.kickAfter = 0.8 + Math.random() * 1.4
     character.pickupCooldown = 0
     character.thinkTimer = Math.random() * AI_REACTION_SECONDS
   }
-  place(state.player, FIELD_W * 0.3, FIELD_H / 2, 1)
-  place(state.allies[0], FIELD_W * 0.4, FIELD_H * 0.35, 1) // chaser
-  place(state.allies[1], FIELD_W * 0.1, FIELD_H / 2, 1) // goalie
-  place(state.opponents[0], FIELD_W * 0.9, FIELD_H / 2, -1) // goalie
-  place(state.opponents[1], FIELD_W * 0.58, FIELD_H / 2, -1) // chaser
-  place(state.opponents[2], FIELD_W * 0.62, FIELD_H * 0.65, -1) // support
   state.ball.x = FIELD_W / 2
   state.ball.y = FIELD_H / 2
   state.ball.vx = 0
   state.ball.vy = 0
   state.ball.carriedBy = null
   state.holding = false
-  state.pointer = null
+  state.dragAnchor = null
+  state.dragCurrent = null
   state.pointerSamples = []
+  updateControl(state)
 }
 
 export function createGame() {
-  const player = makeCharacter(0, 'human', 0, 0, 1, PLAYER_MAX_SPEED, 0, 0)
-  const allies = [
-    makeCharacter(0, 'chaser', 0, 0, 1, AI_MAX_SPEED, FIELD_W * 0.4, FIELD_H * 0.35),
-    makeCharacter(0, 'goalie', 0, 0, 1, AI_MAX_SPEED * 0.92, FIELD_W * 0.1, FIELD_H / 2),
-  ]
-  const opponents = [
-    makeCharacter(1, 'goalie', 0, 0, -1, AI_MAX_SPEED * 0.92, FIELD_W * 0.9, FIELD_H / 2),
-    makeCharacter(1, 'chaser', 0, 0, -1, AI_MAX_SPEED, FIELD_W * 0.58, FIELD_H / 2),
-    makeCharacter(1, 'support', 0, 0, -1, AI_MAX_SPEED * 0.95, FIELD_W * 0.62, FIELD_H * 0.65),
-  ]
+  const humanTeam = buildTeam(0)
+  // The human's characters sprint at the human cap when controlled;
+  // their AI cap only applies while the AI drives them.
   const state = {
-    player,
-    allies,
-    opponents,
+    humanTeam,
+    opponents: buildTeam(1),
+    player: humanTeam[4],
+    controlled: humanTeam[4],
     ball: { x: 0, y: 0, vx: 0, vy: 0, carriedBy: null },
     scores: [0, 0], // [human team, opponent team]
     phase: 'playing', // playing | goal | over
     winner: null,
     goalTimer: 0,
     holding: false,
-    pointer: null,
+    dragAnchor: null,
+    dragCurrent: null,
     pointerSamples: [],
   }
   resetKickoff(state)
@@ -187,26 +251,27 @@ export function createGame() {
 }
 
 export function allCharacters(state) {
-  return [state.player, ...state.allies, ...state.opponents]
+  return [...state.humanTeam, ...state.opponents]
 }
 
 function teamMembers(state, team) {
-  return team === 0
-    ? [state.player, ...state.allies]
-    : [...state.opponents]
+  return team === 0 ? state.humanTeam : state.opponents
 }
 
-export function pointerDown(state, x, y, now) {
+// Screen-space drag input (canvas pixels). Press anywhere, then drag:
+// the vector from the press point steers the controlled player.
+export function pointerDown(state, screenX, screenY, now) {
   if (state.phase !== 'playing') return
   state.holding = true
-  state.pointer = { x, y }
-  state.pointerSamples = [{ x, y, t: now }]
+  state.dragAnchor = { x: screenX, y: screenY }
+  state.dragCurrent = { x: screenX, y: screenY }
+  state.pointerSamples = [{ x: screenX, y: screenY, t: now }]
 }
 
-export function pointerMove(state, x, y, now) {
+export function pointerMove(state, screenX, screenY, now) {
   if (!state.holding) return
-  state.pointer = { x, y }
-  state.pointerSamples.push({ x, y, t: now })
+  state.dragCurrent = { x: screenX, y: screenY }
+  state.pointerSamples.push({ x: screenX, y: screenY, t: now })
   while (
     state.pointerSamples.length > 2 &&
     now - state.pointerSamples[0].t > 0.12
@@ -224,34 +289,38 @@ function pointerVelocity(samples) {
   return { vx: (last.x - first.x) / dt, vy: (last.y - first.y) / dt }
 }
 
-// Release: if the player is carrying the ball, kick it in the
-// dragging/flicking direction; otherwise just stop.
+// Release: kick/pass in the flick direction if carrying, then control
+// switches to the teammate nearest the (now loose) ball.
 export function pointerUp(state, now) {
   if (!state.holding) return null
   state.holding = false
-  const pointer = state.pointer
+  const anchor = state.dragAnchor
+  const current = state.dragCurrent
   const samples = state.pointerSamples
-  state.pointer = null
+  state.dragAnchor = null
+  state.dragCurrent = null
   state.pointerSamples = []
   void now
 
-  if (state.ball.carriedBy !== state.player || !pointer) return null
-  const vel = pointerVelocity(samples)
-  const kick = computeKick({
-    dragX: pointer.x - state.player.x,
-    dragY: pointer.y - state.player.y,
-    pointerVx: vel.vx,
-    pointerVy: vel.vy,
-    playerVx: state.player.vx,
-    playerVy: state.player.vy,
-  })
-  if (!kick) return null
-  launchBall(state, state.player, kick.angle, kick.speed)
+  let kick = null
+  if (state.ball.carriedBy === state.controlled && anchor && current) {
+    const vel = pointerVelocity(samples)
+    kick = computeKick({
+      dragX: current.x - anchor.x,
+      dragY: current.y - anchor.y,
+      pointerVx: vel.vx,
+      pointerVy: vel.vy,
+      playerVx: state.controlled.vx,
+      playerVy: state.controlled.vy,
+    })
+    if (kick) {
+      launchBall(state, state.controlled, kick.angle, kick.speed)
+    }
+  }
+  updateControl(state)
   return kick
 }
 
-// Puts the carried ball into free flight and starts the kicker's
-// short pickup cooldown so a kick can't be instantly re-collected.
 function launchBall(state, kicker, angle, speed) {
   const ball = state.ball
   ball.carriedBy = null
@@ -277,7 +346,7 @@ function steer(character, targetX, targetY, maxSpeed, responsiveness, dt) {
   character.vx += (desiredX - character.vx) * blend
   character.vy += (desiredY - character.vy) * blend
   const speedNow = len(character.vx, character.vy)
-  if (speedNow > Math.max(maxSpeed, 1)) {
+  if (speedNow > maxSpeed) {
     character.vx *= maxSpeed / speedNow
     character.vy *= maxSpeed / speedNow
   }
@@ -318,10 +387,11 @@ function tryPickups(state) {
       ball.carriedBy = character
       ball.vx = 0
       ball.vy = 0
-      if (character !== state.player) {
+      if (character !== state.controlled) {
         character.carryTime = 0
         character.kickAfter = 0.8 + Math.random() * 1.4
       }
+      updateControl(state)
       return character
     }
   }
@@ -349,46 +419,57 @@ function computeAiTarget(state, ai) {
   const dir = ai.team === 0 ? 1 : -1
   const attackX = ai.team === 0 ? FIELD_W : 0
   const ownGoalX = ai.team === 0 ? 0 : FIELD_W
+  const ownGoalieSpot = {
+    x: clamp(ownGoalX + (ai.team === 0 ? 150 : -150), 30, FIELD_W - 30),
+    y: ai.homeY * 0.65 + ball.y * 0.35,
+  }
+  const clampX = (x) => clamp(x, 60, FIELD_W - 60)
 
   if (carrier === ai) {
     return { x: attackX, y: ai.homeY }
   }
 
-  const ownGoalieSpot = {
-    x: clamp(ownGoalX + (ai.team === 0 ? 150 : -150), 30, FIELD_W - 30),
-    y: ai.homeY * 0.65 + ball.y * 0.35,
-  }
-
   if (carrier && carrier.team !== ai.team) {
-    // Defend: nearest presses the carrier, goalie guards, others drop in.
     if (nearestOnTeam(state, ai)) return { x: ball.x, y: ball.y }
     if (ai.role === 'goalie') return ownGoalieSpot
-    return {
-      x: (ball.x + ownGoalX) / 2,
-      y: ai.homeY,
+    if (ai.role === 'defender') {
+      return {
+        x: ownGoalX + (ball.x - ownGoalX) * 0.35,
+        y: ai.homeY * 0.5 + ball.y * 0.5,
+      }
     }
+    return { x: (ball.x + ownGoalX) / 2, y: ai.homeY }
   }
 
   if (carrier) {
-    // A teammate has it: support the attack ahead of the ball.
+    // Teammate (possibly the human) has it: support the attack.
     if (ai.role === 'goalie') return ownGoalieSpot
-    return {
-      x: clamp(ball.x + dir * 300, 60, FIELD_W - 60),
-      y: ai.homeY,
+    if (ai.role === 'defender') {
+      return { x: clampX(ball.x - dir * 200), y: ai.homeY }
     }
+    if (ai.role === 'forward') {
+      return { x: clampX(ball.x + dir * 430), y: FIELD_H - ai.homeY }
+    }
+    return { x: clampX(ball.x + dir * 300), y: ai.homeY }
   }
 
   // Loose ball.
   const inDefensiveThird =
     ai.team === 0 ? ball.x < FIELD_W * 0.3 : ball.x > FIELD_W * 0.7
+  const inOwnHalf = ai.team === 0 ? ball.x < FIELD_W * 0.55 : ball.x > FIELD_W * 0.45
   if (ai.role === 'goalie' && !inDefensiveThird) return ownGoalieSpot
-  if (ai.role === 'chaser' || nearestOnTeam(state, ai)) {
+  if (ai.role === 'defender' && !inOwnHalf && !nearestOnTeam(state, ai)) {
+    return { x: ownGoalX + (ball.x - ownGoalX) * 0.4, y: ai.homeY }
+  }
+  // Nearest on the team chases; everyone else takes support positions
+  // (for the human team the controlled player is always the nearest).
+  if (nearestOnTeam(state, ai)) {
     return { x: ball.x, y: ball.y }
   }
-  return {
-    x: clamp(ball.x + dir * 280, 60, FIELD_W - 60),
-    y: ai.homeY,
+  if (ai.role === 'forward') {
+    return { x: clampX(ball.x + dir * 300), y: FIELD_H - ai.homeY }
   }
+  return { x: clampX(ball.x + dir * 280), y: ai.homeY }
 }
 
 function aiKickOrPass(state, ai) {
@@ -409,9 +490,7 @@ function aiKickOrPass(state, ai) {
     return
   }
 
-  ahead.sort((a, b) =>
-    dir === 1 ? b.x - a.x : a.x - b.x,
-  )
+  ahead.sort((a, b) => (dir === 1 ? b.x - a.x : a.x - b.x))
   const receiver = ahead[0]
   const leadX = receiver.x + receiver.vx * 0.35
   const leadY = receiver.y + receiver.vy * 0.35
@@ -494,6 +573,39 @@ function separateCharacters(state) {
   }
 }
 
+// Controlled-player steering: velocity toward the drag direction,
+// scaled by drag length (short drag = walk, long drag = sprint).
+function steerControlled(state, dt) {
+  const character = state.controlled
+  let desiredX = 0
+  let desiredY = 0
+  if (state.holding && state.dragAnchor && state.dragCurrent) {
+    const dx = state.dragCurrent.x - state.dragAnchor.x
+    const dy = state.dragCurrent.y - state.dragAnchor.y
+    const dragLen = len(dx, dy)
+    if (dragLen > 4) {
+      const magnitude = PLAYER_MAX_SPEED * clamp(dragLen / 70, 0, 1)
+      desiredX = (dx / dragLen) * magnitude
+      desiredY = (dy / dragLen) * magnitude
+    }
+  }
+  const responsiveness = state.holding ? 10 : 8
+  const blend = Math.min(1, dt * responsiveness)
+  character.vx += (desiredX - character.vx) * blend
+  character.vy += (desiredY - character.vy) * blend
+  const speedNow = len(character.vx, character.vy)
+  if (speedNow > PLAYER_MAX_SPEED) {
+    character.vx *= PLAYER_MAX_SPEED / speedNow
+    character.vy *= PLAYER_MAX_SPEED / speedNow
+  }
+  if (speedNow > 14) {
+    character.facing = { x: character.vx / speedNow, y: character.vy / speedNow }
+  } else if (desiredX !== 0 || desiredY !== 0) {
+    const m = len(desiredX, desiredY)
+    character.facing = { x: desiredX / m, y: desiredY / m }
+  }
+}
+
 export function step(state, dt) {
   if (state.phase === 'over') return
   if (state.phase === 'goal') {
@@ -510,27 +622,16 @@ export function step(state, dt) {
     return
   }
 
-  const player = state.player
-  if (state.holding && state.pointer) {
-    steer(player, state.pointer.x, state.pointer.y, PLAYER_MAX_SPEED, 10, dt)
-  } else {
-    const speed = len(player.vx, player.vy)
-    if (speed > 0) {
-      const slowed = Math.max(0, speed - 1000 * dt)
-      const scale = slowed / speed
-      player.vx *= scale
-      player.vy *= scale
+  steerControlled(state, dt)
+
+  for (const character of allCharacters(state)) {
+    if (character.pickupCooldown > 0) character.pickupCooldown -= dt
+    if (character !== state.controlled) {
+      stepAIPlayer(state, character, dt)
     }
   }
 
-  for (const ai of [...state.allies, ...state.opponents]) {
-    if (ai.pickupCooldown > 0) ai.pickupCooldown -= dt
-    stepAIPlayer(state, ai, dt)
-  }
-  if (player.pickupCooldown > 0) player.pickupCooldown -= dt
-
-  moveCharacter(player, dt)
-  for (const ai of [...state.allies, ...state.opponents]) moveCharacter(ai, dt)
+  for (const character of allCharacters(state)) moveCharacter(character, dt)
   separateCharacters(state)
 
   const ball = state.ball
@@ -552,11 +653,15 @@ export function step(state, dt) {
       state.phase = 'goal'
       state.goalTimer = GOAL_PAUSE
       state.holding = false
-      state.pointer = null
+      state.dragAnchor = null
+      state.dragCurrent = null
       return
     }
   }
 
   tryPickups(state)
   if (ball.carriedBy) carryBall(state, ball.carriedBy, dt)
+  // Switching follows possession/loose-ball proximity continuously, so
+  // after a pass the receiver becomes controlled as the ball reaches them.
+  updateControl(state)
 }
