@@ -2,18 +2,20 @@
 // the toolkit terminal all read from here so filtering stays consistent.
 //
 // Each project's `stack` lists toolkit slugs (see `toolkit` below). Clicking
-// a toolkit row sends you to /projects?stack=<slug>, filtered to matches.
-// Slugs with no projects (verilog, bambu, picoctf) show an honest empty
-// state on the gallery page instead of pretending.
+// a toolkit row sends you to /projects/?stack=<slug>, filtered to matches.
+// Slugs with no projects currently (esp32, bambu, picoctf) show an honest
+// empty state on the gallery page instead of pretending.
 
 const base = import.meta.env.BASE_URL
 
 export const toolkit = [
   { name: 'c/c++', tag: 'systems programming & build toolchains' },
   { name: 'python', tag: 'scripting, data & automation' },
+  { name: 'javascript', tag: 'static web apps, tooling & canvas games' },
   { name: 'kicad', tag: 'schematic to manufactured PCB' },
   { name: 'onshape', tag: 'parametric CAD assemblies' },
   { name: 'esp32', tag: 'firmware, sensors & motor control' },
+  { name: 'stm32', tag: 'STM32-H7 firmware, SPI sensors & flight control' },
   { name: 'verilog', tag: 'RTL & digital logic' },
   { name: 'opengl', tag: 'real-time 3D, shaders & camera simulation' },
   { name: 'bgfx', tag: 'cross-backend rendering — OrbitalX over OpenGL/Vulkan/Metal' },
@@ -31,7 +33,7 @@ export const projects = [
     tech: ['Python', 'Telegram', 'OpenCode CLI', 'MCP', 'SQLite'],
     stack: ['python'],
     url: 'https://github.com/InSynchronous/temu-code',
-    image: `${base}projects/temubot.jpg`,
+    image: `${base}projects/temubot.webp`,
     alt: 'TemuBot dashboard showing coding jobs with diffs and merge state',
   },
   {
@@ -43,7 +45,7 @@ export const projects = [
     tech: ['C++', 'bgfx', 'OpenGL', 'GLFW', 'Orbital mechanics'],
     stack: ['c/c++', 'opengl', 'bgfx'],
     url: 'https://github.com/InSynchronous/OrbitalX',
-    image: `${base}projects/orbitalx.gif`,
+    image: `${base}projects/orbitalx.webp`,
     alt: 'OrbitalX animating satellite orbits from geostationary altitude',
   },
   {
@@ -55,7 +57,7 @@ export const projects = [
     tech: ['C++', 'OpenGL', 'GLFW', 'Deferred rendering', 'PBR'],
     stack: ['c/c++', 'opengl'],
     url: 'https://github.com/InSynchronous/rendrX',
-    image: `${base}projects/rendrx.jpg`,
+    image: `${base}projects/rendrx.webp`,
     alt: 'RendrX voxel terrain with block lighting and shadows',
   },
   {
@@ -65,9 +67,9 @@ export const projects = [
     description:
       'Study app with no account and no backend. Chapter sets, flashcards, fill-in-the-blank, and grammar practice that grades typed sentences against rules, accepts paraphrases, and explains the specific miss. Progress stays in localStorage.',
     tech: ['JavaScript', 'Static files', 'localStorage', 'WebRTC'],
-    stack: ['python'],
+    stack: ['javascript'],
     url: 'https://github.com/InSynchronous/quizletbutfree',
-    image: `${base}projects/quizzy.jpg`,
+    image: `${base}projects/quizzy.webp`,
     alt: 'quizzy grammar practice showing a checked compound sentence',
   },
   {
@@ -77,9 +79,9 @@ export const projects = [
     description:
       '2-layer STM32-H7 flight computer for an autonomous drone. SPI IMU bring-up, sensor fusion, stabilization loop. I wrote all the firmware.',
     tech: ['C++', 'STM32-H7', 'Sensor fusion', 'PCB'],
-    stack: ['c/c++', 'kicad', 'esp32', 'onshape'],
+    stack: ['c/c++', 'kicad', 'stm32', 'onshape'],
     url: 'https://github.com/InSynchronous/UltraHawk',
-    image: `${base}projects/ultrahawk.png`,
+    image: `${base}projects/ultrahawk.webp`,
     alt: 'UltraHawk rev1 flight controller PCB render',
   },
   {
@@ -91,7 +93,7 @@ export const projects = [
     tech: ['C++', 'Qt', 'Telemetry', 'Cross-platform'],
     stack: ['c/c++'],
     url: 'https://github.com/InSynchronous/UltraHawk-Basestation',
-    image: `${base}projects/basestation.png`,
+    image: `${base}projects/basestation.webp`,
     alt: 'Screenshot of the UltraHawk ground station dashboard',
   },
   {
@@ -103,7 +105,7 @@ export const projects = [
     tech: ['Verilog', 'Artix-7', 'Vivado', 'FPGA'],
     stack: ['verilog'],
     url: 'https://github.com/InSynchronous/cpu',
-    image: `${base}projects/cpu.png`,
+    image: `${base}projects/cpu.webp`,
     alt: 'Vivado simulation waveform showing the CPU clock, program counter, and LED output',
   },
   {
@@ -115,7 +117,7 @@ export const projects = [
     tech: ['Python', '6DOF dynamics', 'matplotlib', 'TVC'],
     stack: ['python'],
     url: 'https://github.com/InSynchronous/VectorX',
-    image: `${base}projects/vectorx.png`,
+    image: `${base}projects/vectorx.webp`,
     alt: 'Matplotlib output from the VectorX flight simulation',
   },
   {
@@ -127,7 +129,7 @@ export const projects = [
     tech: ['C++', 'Global illumination', '.OBJ', 'CMake'],
     stack: ['c/c++'],
     url: 'https://github.com/InSynchronous/raytracer',
-    image: `${base}projects/raytracer.png`,
+    image: `${base}projects/raytracer.webp`,
     alt: 'Stanford horse model rendered by the raytracer',
   },
 ]

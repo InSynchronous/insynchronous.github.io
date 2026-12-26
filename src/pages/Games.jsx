@@ -66,10 +66,10 @@ export default function Games() {
       <Navbar />
       <main className="page">
         <div className="wrap">
-          <Reveal>
+          <Reveal immediate>
             <p className="kicker">
               <span className="kicker-rule" />
-              secret · games
+              games
             </p>
             <h1 className="page-title">Games</h1>
             <p className="page-sub">

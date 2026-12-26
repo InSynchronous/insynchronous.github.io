@@ -1,8 +1,8 @@
 ---
-title: c++ is awesome
+title: C++ is awesome: from pretending to know C to a raytracer and voxel engine
 date: 2026-12-10
-summary: From pretending to know C to writing a raytracer and a voxel engine.
-tags: [c++, programming]
+summary: How I went from faking C knowledge to writing a CPU raytracer and a voxel engine, and why C++ remains fun for recreational programming.
+tags: [c++, graphics, programming]
 ---
 
 C++ is like really really really good. As a hobbyist programmer who does tons of recreational programming for fun, I find C++ really fun to write.
@@ -61,14 +61,14 @@ I had understood the idea of OOP in Python, so I did try some C++, but again, I 
 
 Eventually, I put more thought into C, and made an HTTP server in C (September 2024), [ahsan-http](https://github.com/InSynchronous/ahsan-http), to get recruited into a different robotics team, to prove my knowledge in the C programming language. I ended up becoming a lead programmer on that team in my first year.
 
-![ahsan-http repository card](/blog/cpp/ahsan-http.png)
+![ahsan-http repository card](/blog/cpp/ahsan-http.webp)
 
 Image: [ahsan-http](https://github.com/InSynchronous/ahsan-http), GitHub repository card.
 
 It was pretty terrible though. I understood the concepts behind memory management and pointers, but I wrote such terrible implementations. Similar to Botball, I also did some hardware projects
 using Arduinos and ESP32 boards, which I programmed using .ino files (compiled to .cpp files that call `while (1) {loop();}`). Again though, I wasn't doing anything meaningful to ever learn something new.
 
-![ESP32 development board](/blog/cpp/esp32.jpg)
+![ESP32 development board](/blog/cpp/esp32.webp)
 
 Image: [ESP32 Dev Board](https://commons.wikimedia.org/wiki/File:ESP32_Dev_Board.jpg), Edwiyanto, CC BY-SA 4.0.
 
@@ -82,7 +82,7 @@ From there, everything was great.
 
 Moving on from that, I decided to try to make it again a few years later in C++. That was in the beginning of 2026.
 
-![Raytracer scene](/blog/cpp/raytracer.jpg)
+![Raytracer scene](/blog/cpp/raytracer.webp)
 
 Image: [raytracer](https://github.com/InSynchronous/raytracer), final render.
 
@@ -100,7 +100,7 @@ I always watched videos online about how hard OpenGL was, so I said screw it, le
 
 I pushed myself to do something I never did before, and I reaped the benefits. I went from knowing basically nothing about OpenGL to having a full multithreaded pipeline with actual game mechanics.
 
-![rendrX running](/blog/cpp/rendrx.jpg)
+![rendrX running](/blog/cpp/rendrx.webp)
 
 Image: [rendrX](https://github.com/InSynchronous/rendrX), voxel engine.
 
@@ -131,3 +131,8 @@ Programming really is an art. And C++ gives me an incredible amount of freedom t
 ## conclusion
 
 C++ taught me the beauty of coding. It went from a chore to a zen task I liked doing. It was nice to make graphs of OOP inheritance and nice to brainstorm the best design pattern to use for the task at hand. It helped me grow from a struggling skid to understanding the fundamental theory behind the design of programming and re-sparked my liking for recreational programming.
+
+## related
+
+- [Make Native Apps Great Again: Electron bloat and native rewrites](/blog/bloat-is-everywhere/)
+- [all projects](/projects/)

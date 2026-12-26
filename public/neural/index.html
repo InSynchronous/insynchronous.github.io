@@ -3,13 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MNIST / Neural Network</title>
+<title>MNIST Neural Network — Ahsan Ahmed</title>
 <meta name="description" content="An animated black-and-white walkthrough of a real MNIST CNN: a kernel sliding over the image, feature maps, flattening, and activations flowing through the dense network.">
+<meta name="author" content="Ahsan Ahmed">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://ahsan.foo/neural/">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:site_name" content="Ahsan Ahmed">
+<meta property="og:title" content="MNIST Neural Network — Ahsan Ahmed">
+<meta property="og:description" content="An animated black-and-white walkthrough of a real MNIST CNN: a kernel sliding over the image, feature maps, flattening, and activations flowing through the dense network.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://ahsan.foo/neural/">
+<meta property="og:image" content="https://ahsan.foo/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MNIST Neural Network — Ahsan Ahmed">
+<meta name="twitter:description" content="An animated black-and-white walkthrough of a real MNIST CNN: a kernel sliding over the image, feature maps, flattening, and activations flowing through the dense network.">
+<meta name="twitter:image" content="https://ahsan.foo/og-image.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"MNIST Neural Network — Ahsan Ahmed","url":"https://ahsan.foo/neural/","description":"An animated black-and-white walkthrough of a real MNIST CNN: kernels, feature maps, flattening, and dense layers.","applicationCategory":"EducationalApplication","operatingSystem":"Web","author":{"@type":"Person","name":"Ahsan Ahmed"}}</script>
 <meta name="theme-color" content="#080808">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23080808'/%3E%3Crect x='6' y='6' width='6' height='6' fill='%23fff'/%3E%3Crect x='14' y='6' width='6' height='6' fill='%23777'/%3E%3Crect x='22' y='6' width='6' height='6' fill='%23fff'/%3E%3Crect x='6' y='14' width='6' height='6' fill='%23777'/%3E%3Crect x='14' y='14' width='6' height='6' fill='%23fff'/%3E%3Crect x='22' y='14' width='6' height='6' fill='%23777'/%3E%3Crect x='6' y='22' width='6' height='6' fill='%23fff'/%3E%3Crect x='14' y='22' width='6' height='6' fill='%23777'/%3E%3Crect x='22' y='22' width='6' height='6' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -73,9 +89,10 @@
 <footer class="foot">
   <span>784 → 16 → 16 → 10</span>
   <span>12,960 DENSE WEIGHTS · 97.6% TEST ACCURACY</span>
+  <a class="back" href="/">← ahsan.foo</a>
 </footer>
 
-<script src="model.js"></script>
-<script src="app.js"></script>
+<script defer src="model.js"></script>
+<script defer src="app.js"></script>
 </body>
 </html>

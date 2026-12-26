@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import Peer from 'peerjs'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
@@ -26,6 +25,11 @@ import {
 } from '../carrom/engine'
 
 // Same PeerJS room-code pattern as tic-tac-toe/connect4/chess.
+async function loadPeer() {
+  const mod = await import('peerjs')
+  return mod.default || mod.Peer
+}
+
 const ID_PREFIX = 'ahsan-carrom-'
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
 const PEER_OPTS = {
@@ -471,9 +475,10 @@ export default function Carrom() {
     conn.on('error', () => setNetStatus('Connection error. Try again.'))
   }
 
-  function createRoom() {
+  async function createRoom() {
     peerRef.current?.destroy()
     const newCode = makeCode()
+    const Peer = await loadPeer()
     const peer = new Peer(ID_PREFIX + newCode, PEER_OPTS)
     peerRef.current = peer
     setCode(newCode)
@@ -501,13 +506,14 @@ export default function Carrom() {
     })
   }
 
-  function joinRoom() {
+  async function joinRoom() {
     const wanted = joinCode.trim().toLowerCase()
     if (wanted.length !== 6) {
       setNetStatus('Codes are 6 characters.')
       return
     }
     peerRef.current?.destroy()
+    const Peer = await loadPeer()
     const peer = new Peer(PEER_OPTS)
     peerRef.current = peer
     setNetPhase('joining')
@@ -815,7 +821,7 @@ export default function Carrom() {
       <main className="page">
         <div className="wrap">
           <Reveal>
-            <Link to="/games" className="back-link">
+            <Link to="/games/" className="back-link">
               ← Games
             </Link>
             <p className="kicker">

@@ -1,8 +1,8 @@
 ---
-title: ai replacement
+title: AI replacement: will AI replace engineers, or become the great equalizer?
 date: 2026-12-09
-summary: are we destined to replace intellectualism by machinery?
-tags: [ai, jobs, software]
+summary: AI can automate whole jobs, but the same tools may equalize opportunity. Notes on engineers, intellectual work, and who actually benefits.
+tags: [ai, jobs, software-engineering]
 ---
 
 ## ai is powerful
@@ -21,7 +21,7 @@ I find the term "bot" interesting, because in recent months we've been seeing AI
 
 I think it's becoming quite clear that they are developing AI capable of "replacing people", and they want us to be adjusted to it?
 
-![Transformer architecture diagram](/blog/ai-replacement/transformer.png)
+![The Transformer model architecture diagram showing encoder and decoder stacks](/blog/ai-replacement/transformer.webp)
 
 Image: [The Transformer model architecture](https://commons.wikimedia.org/wiki/File:The-Transformer-model-architecture_(2017,_color).png), Wikimedia Commons, CC BY-SA 3.0.
 
@@ -35,7 +35,7 @@ It seems more and more, with the power of AI, that tasks that previously require
 
 We are also seeing AI complete tasks that humans also weren't able to complete. The Riemann Hypothesis predicts that all* zeros of the Zeta function ζ(s) lie on s = 1/2:
 
-![Riemann zeta function surface](/blog/ai-replacement/zeta3d.png)
+![Riemann zeta function surface](/blog/ai-replacement/zeta3d.webp)
 
 Image: [Riemann zeta function](https://commons.wikimedia.org/wiki/File:ZetaFunction.png), public domain.
 
@@ -43,7 +43,7 @@ Image: [Riemann zeta function](https://commons.wikimedia.org/wiki/File:ZetaFunct
 
 For years, humans observed this, and yet we still couldn't mathematically prove it. However, only ~2 months after OpenAI claimed to have solved the Navier–Stokes problem, the Riemann Hypothesis was proven by Anthropic.
 
-![Kármán vortex street, a Navier–Stokes flow simulation](/blog/ai-replacement/vortex.jpg)
+![Kármán vortex street, a Navier–Stokes flow simulation](/blog/ai-replacement/vortex.webp)
 
 Image: [Kármán vortex street](https://commons.wikimedia.org/wiki/File:Vortex-street-1.jpg) from a Navier–Stokes CFD simulation, Wikimedia Commons.
 
@@ -51,13 +51,13 @@ Image: [Kármán vortex street](https://commons.wikimedia.org/wiki/File:Vortex-s
 
 We're seeing an unprecedented surge in discovered vulnerabilities in major projects. From critical programming languages like PHP to OpenSSH to the Linux kernel, AI is discovering bugs and exploits in almost every large project. Many companies internally use AI tools to discover exploit vectors in their software before bad actors do.
 
-![Data center server room](/blog/ai-replacement/datacenter.jpg)
+![Data center server room](/blog/ai-replacement/datacenter.webp)
 
 Image: [Data center](https://commons.wikimedia.org/wiki/File:BalticServers_data_center.jpg), BalticServers, CC BY-SA 3.0.
 
 The magnitude of these discoveries is insane. **70% of the web runs on PHP.** And AI agents discovered that there was a way to get shell on any PHP server (until it got patched).
 
-![PHP logo](/blog/ai-replacement/php.svg)
+![PHP logo representing the language AI coding tools often replace](/blog/ai-replacement/php.svg)
 
 Image: [PHP logo](https://commons.wikimedia.org/wiki/File:PHP-logo.svg), Wikimedia Commons.
 
@@ -79,7 +79,7 @@ What I described above may be counterintuitive to the first section, but I think
 
 Midlevel managers, especially nontechnical ones, have the job of orchestrating engineers to accomplish tasks that their boss told them to make. A midlevel manager doesn't decide the tasks. Their manager does, and their job is just to keep their engineers at work.
 
-![Industrial organization chart, 1921](/blog/ai-replacement/orgchart.jpg)
+![Industrial organization chart, 1921](/blog/ai-replacement/orgchart.webp)
 
 Image: [Industrial organization chart, 1921](https://commons.wikimedia.org/wiki/File:Industrial_Organization_Chart,_1921.jpg), public domain.
 
@@ -122,7 +122,7 @@ Let's say somehow we have an AI bot system capable of replacing a human employee
 
 Back then, if you wanted to make a game engine from scratch, it would take you months of work, possibly multiple engineers, and tons of investment money. Today, with AI, an individual with little experience can build an entire engine, just by prompting some form of AI. It's getting crazy.
 
-![Can AI Make a Game Engine? — The Cherno](/blog/ai-replacement/cherno.jpg)
+![Can AI Make a Game Engine? — The Cherno](/blog/ai-replacement/cherno.webp)
 
 Video: [Can AI Make a Game Engine?](https://www.youtube.com/watch?v=R_uf5OfMGio) — The Cherno.
 
@@ -148,8 +148,13 @@ Jobs will be less about memorization of "industry ball knowledge," but they won'
 
 Take the English vs math savant example. They may be great at their field, yet terrible at each other's. With AI, memorizing everything — like the syntax of a specific language or the entirety of some programming language — is no longer important. The only thing that can distinguish you in a world of AI users is your own intellect.
 
-![Deep Blue versus Kasparov, 1996](/blog/ai-replacement/deepblue.jpg)
+![Deep Blue versus Kasparov, 1996](/blog/ai-replacement/deepblue.webp)
 
 Image: [Deep Blue versus Kasparov, 1996, Game 1](https://commons.wikimedia.org/wiki/File:Deep_Blue_versus_Kasparov,_1996,_Game_1.gif), CC0.
 
 You may recall that I said at the start that the architect notion is wrong. Well... I should rephrase. The idea of micromanaging AI because your architectural knowledge reigns supreme isn't going to work in the near future. But leveraging AI tools to solve problems and create *value*? That's not something that can be replaced.
+
+## related
+
+- [Make GTA 7, make no mistakes: AI agent swarms and GPT-6.3 Astra](/blog/make-gta7-make-no-mistakes/)
+- [Make Native Apps Great Again: Electron bloat and native rewrites](/blog/bloat-is-everywhere/)

@@ -469,7 +469,7 @@ export default function TowerDefence() {
       <main className="page">
         <div className="wrap">
           <Reveal>
-            <Link to="/games" className="back-link">
+            <Link to="/games/" className="back-link">
               ← Games
             </Link>
             <p className="kicker">

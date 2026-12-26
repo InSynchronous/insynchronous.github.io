@@ -1,8 +1,8 @@
 ---
-title: make gta7 make no mistakes
+title: Make GTA 7, make no mistakes: AI agent swarms and GPT-6.3 Astra
 date: 2026-12-13
-summary: ai swarms and blender mcp are getting scary good
-tags: [ai,blender,art,games,development,replacement,accelerate ]
+summary: AI agent swarms and Blender MCP are getting scary good. What autonomous swarms mean for game development and creative work.
+tags: [ai, agents, gamedev]
 ---
 
 AI swarms are like really scary powerful. It's like having an entire office of employees for 2 seconds.
@@ -17,9 +17,9 @@ could parallelism even do? But they do have their uses. Imagine you have a list 
 
 ### maniac prompting
 I saw that famous `poteto` tweet saying you should be delusional in your prompts. I tried it and it sort of works. I managed to get a [WebAssembly](https://webassembly.org/) compile time from 4 seconds to 1.2 seconds once.
-[https://x.com/poteto/status/2126754224843473374](https://x.com/poteto/status/2126754224843473374)
+[poteto's delusional prompting tweet](https://x.com/poteto/status/2126754224843473374)
 
-![poteto tweet about delusional prompts](/blog/gta7/poteto.jpg)
+![poteto tweet describing delusional AI prompts for game development](/blog/gta7/poteto.webp)
 
 Besides, the crazy thing is, watching XQC with 0 knowledge of how prompting works, what models to use, what reasoning mode means, what ultracode does, what fast mode does, manage to vibe code a roblox game just by yelling like a caveman really shocked me at how good ai was getting. I now take this maniac prompting ideology more seriously than just jokes, and perhaps `poteto`'s tweet wasn't super exaggerated.
 
@@ -34,7 +34,7 @@ I tried subagents out again for the first time in a long time, and told it to sp
 
 It took about 20 min, used 3 waves of 10 subagents, and produced me a website with all the EV deals in town sorted by usefulness. 
 
-![Car deals site](/blog/gta7/cars.jpg)
+![Car deals site](/blog/gta7/cars.webp)
 
 
 I then worked on fine-tuning this output to my mom's liking, interior colors, cost, size, brand names, etc etc. Then I had another wave of agents download about 50 youtube videos (across 33 cars), read the transcript as a review, and sort out the worst cars. This was honestly the most impressive thing I tried today since it did a great job of eliminating actual lemons (no srsly).
@@ -53,30 +53,30 @@ From the hour it launched, the stuff I saw on my X feed was just mindblowing. Pe
 This post from Peter Gostev, the AI Capability Lead at Arena, really blew my mind. That wasn't [Blender](https://www.blender.org/) [MCP](https://modelcontextprotocol.io/). That was C++ code ????? 
 I sent it to some friends who work on AI-assisted motion graphics rendering and they also were pretty shocked.
 
-[https://x.com/petergostev/status/2131487507871322476](https://x.com/petergostev/status/2131487507871322476)
+[Peter Gostev's GPT-6.3 Astra C++ render](https://x.com/petergostev/status/2131487507871322476)
 
-![Peter Gostev GPT-6.3-Astra C++ render](/blog/gta7/gostev.jpg)
+![Peter Gostev GPT-6.3-Astra C++ render](/blog/gta7/gostev.webp)
 
 For reference, 1 year ago, this is what AI could draw.
 
-![AI drawing of a unicorn in TikZ](/blog/gta7/ai-drawing.jpg)
+![AI drawing of a unicorn in TikZ](/blog/gta7/ai-drawing.webp)
 
 ### public use
 
 Then, a few hours later, we saw some of the products made by people who had lots of tokens to burn, and the stuff they generated was quite amusing as well. Now, are some of these fake? Yes, probably. I'm sure some people made super cool path-traced pre-rendered videos to then pose as real-time to hype up the model for clout on Twitter, but some of these are definitely real.
 
 Here are some examples:
-[https://x.com/norio/status/2131707015533871262](https://x.com/norio/status/2131707015533871262)
+[norio's three.js station render](https://x.com/norio/status/2131707015533871262)
 
-![norio GPT-6.3-Astra three.js station](/blog/gta7/norio.jpg)
+![norio GPT-6.3-Astra three.js station](/blog/gta7/norio.webp)
 
-[https://x.com/mattshumer_/status/2131474253505573013](https://x.com/mattshumer_/status/2131474253505573013)
+[Matt Shumer's Astra destruction game](https://x.com/mattshumer_/status/2131474253505573013)
 
-![Matt Shumer Astra destruction game](/blog/gta7/shumer.jpg)
+![Matt Shumer Astra destruction game](/blog/gta7/shumer.webp)
 
-[https://x.com/earthtojake/status/2131870709098107222](https://x.com/earthtojake/status/2131870709098107222)
+[Jake Fitzgerald's Spider-Verse game](https://x.com/earthtojake/status/2131870709098107222)
 
-![Jake Fitzgerald Spider-Verse game](/blog/gta7/jake.jpg)
+![Jake Fitzgerald Spider-Verse game](/blog/gta7/jake.webp)
 
 ## back to xqc
 Seeing Astra excel at both coding work and also creating models in software like Blender, I realized the true power of these agent swarms. 
@@ -90,7 +90,7 @@ Watching that XQC stream was super crazy because the city was just appearing out
 
 ## equalizer theory
 
-I wrote a while ago in [a different blog post](#/blog/ai-replacement) that AI would act, in a way, like the great equalizer. Back in the day, if you wanted to build your own Adobe Photoshop, that would be considered impossible solo. I wrote about how AI would delete these gatekept barriers in CS and that while it would likely "replace" a lot of jobs, in the process it would likely create many more, and the skills separating prompters would really just be their intelligence and ability to sell products.
+I wrote a while ago in [AI replacement and the great equalizer](/blog/ai-replacement/) that AI would act, in a way, like the great equalizer. Back in the day, if you wanted to build your own Adobe Photoshop, that would be considered impossible solo. I wrote about how AI would delete these gatekept barriers in CS and that while it would likely "replace" a lot of jobs, in the process it would likely create many more, and the skills separating prompters would really just be their intelligence and ability to sell products.
 
 I really failed to see, however, the true power of swarms. We aren't talking about AI replacing one person. It's getting to the point where someone alone in a room can run an entire company of agents. Like I'm being so serious when I say this, if you had the tokens, right now, you could very likely just say:
 
@@ -106,7 +106,7 @@ Imagine having the power of an entire company, just at your fingertips, ready to
 ### oldie but a goodie example
 
 Take the rewrite of [Bun](https://bun.sh/) from [Zig](https://ziglang.org/) to [Rust](https://www.rust-lang.org/) back in the ancient times of July 2026. Jarred Sumner alone finished in days what would've taken a team of devs months at least.
-[bun.com/blog/bun-in-rust](https://bun.com/blog/bun-in-rust)
+[Bun rewritten from Zig to Rust](https://bun.com/blog/bun-in-rust)
 
 And this was with Mythos 5, which although is still insanely good today, is not really comparable to the insane power of today's 6.3 Astra.
 
@@ -138,3 +138,8 @@ feel free to flame me on December 31st, 2027 if these don't happen:
 
 No. I agree that the actions that some of these companies do are deplorable. Especially the ones related to the defense industry, lobbying, and data center construction without the consideration of local residents. I also don't support mass surveillance. 
 I'm not some AI hype bro shill, believe me.
+
+## related
+
+- [AI replacement: will AI replace engineers, or become the great equalizer?](/blog/ai-replacement/)
+- [Manipulating my pawns with an AI clone of myself](/blog/manipulating-my-pawns-with-an-ai-clone-of-myself/)

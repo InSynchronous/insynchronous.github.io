@@ -1,16 +1,45 @@
 import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import { HashRouter } from 'react-router-dom'
+import { createRoot, hydrateRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
+import { initAnalytics } from './analytics.js'
 import './index.css'
 
-// HashRouter, not BrowserRouter: GitHub Pages serves static files with no
-// SPA fallback, so hash-based routes (#/blog/slug) are the only way
-// deep links and refreshes keep working once deployed.
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <HashRouter>
-      <App />
-    </HashRouter>
-  </StrictMode>,
+// GitHub Pages serves static files with no SPA fallback. Every public route is
+// prerendered to its own dist/<route>/index.html at build time, so real paths
+// work on refresh and are indexable; BrowserRouter handles navigation after
+// hydration.
+const GAME_PATHS = [
+  '/tictactoe',
+  '/connect4',
+  '/2048',
+  '/snake',
+  '/chess',
+  '/carrom',
+  '/soccer',
+  '/wave',
+  '/tower-defence',
+]
+const isGameRoute = GAME_PATHS.some(
+  (p) => window.location.pathname === p || window.location.pathname === `${p}/`,
 )
+
+initAnalytics()
+
+const root = document.getElementById('root')
+const tree = (
+  <StrictMode>
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
+  </StrictMode>
+)
+
+// Game engines seed random state in initializers; let them render fresh on
+// the client instead of hydrating mismatched random boards. Every other route
+// hydrates the prerendered HTML.
+if (root.hasChildNodes() && !isGameRoute && !window.location.search) {
+  hydrateRoot(root, tree)
+} else {
+  createRoot(root).render(tree)
+}

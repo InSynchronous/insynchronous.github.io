@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -185,7 +186,10 @@ export default function Game2048() {
       <Navbar />
       <main className="page">
         <div className="wrap">
-          <Reveal>
+          <Reveal immediate>
+            <Link to="/games/" className="back-link">
+              ← Games
+            </Link>
             <p className="kicker">
               <span className="kicker-rule" />
               secret · single player

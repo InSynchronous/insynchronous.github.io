@@ -1,7 +1,7 @@
 ---
-title: manipulating my pawns with an ai clone of myself
+title: Manipulating my pawns with an AI clone of myself
 date: 2026-12-11
-summary: My friends thought they were talking to me. They were talking to my AI clone and didn't even know. I manipulated them into doing what I wanted, automated.
+summary: Friends thought they were talking to me, but an AI clone was answering. A satire about building a DM harness trained on manipulation.
 tags: [ai, satire]
 ---
 
@@ -16,7 +16,7 @@ The show is really good, but that's a different topic for another day.
 
 In one of the episodes, two programmers who always argue with each other are slacking off and arguing on Slack. One of them, Gilfoyle, decides to use his newfound AI tool to ragebait the other all day while he does work. It was pretty funny to watch, and I honestly thought this would never happen in real life. Then the LLM boom happened, and the omniscient superintelligent AI in that season wasn't a joke anymore. They even predicted that one of their AIs breaks encryption. Ironic, isn't it?
 
-![Silicon Valley AI bot scene](/blog/pawns/silicon-valley.jpg)
+![Silicon Valley AI bot scene](/blog/pawns/silicon-valley.webp)
 
 Video: [Gilfoyle Made A Bot (HBO)](https://www.youtube.com/watch?v=Y1gFSENorEY).
 
@@ -29,7 +29,7 @@ I was working on a project for my robotics team when I realized the writing soun
 ## flashback
 About a month ago, I remember scrolling on X and noticing that Clavicular (yes, the one with 50 allegations who promotes drugs and looksmaxxing culture to his youth audience) was posting about really technical stuff out of seemingly nowhere. It only took me a couple of seconds to realize he was hired by a casino, which probably took over his social media.
 
-![Clavicular tweet](/blog/pawns/clavicular.jpg)
+![Screenshot of Clavicular post about AI-moderated Discord conversations](/blog/pawns/clavicular.webp)
 
 
 P.S. My guess was super correct, because when the whole "Bitcoin is hacked by Anthropic" scare was pushed by Matthew Prince (CEO of Cloudflare), Clavicular started talking about elliptic curve encryption out of nowhere. And then, out of nowhere, the rapper Lil Pump started talking about it too.
@@ -39,7 +39,7 @@ Well, I saw this tweet a month ago, found it pretty funny, and moved on with my 
 ## idea formulation and testing
 If the AI sucks at long-form writing, what if I just get my DMs with my friends itemized? Just for fun, I sent two agents to grab my Discord and Instagram DMs with selected people, then had them analyze as much as they could about my writing style before creating a skill about it. Well... let's just say the results were subpar for the continued existence of the Turing test.
 
-![Clavicular AI DM tweet](/blog/pawns/clavicular-dm.jpg)
+![Screenshot of an AI-controlled DM conversation with Clavicular](/blog/pawns/clavicular-dm.webp)
 
 
 I had an agent build me an A/B website where I would see a random conversation thread and have to guess if AI or I wrote the response. Except it kinda sucked, since I had a good memory of the messages I sent and therefore knew which one was AI. 
@@ -56,7 +56,7 @@ To solve the issue of me remembering exactly what I wrote, I flipped the script 
 
 Somehow, it worked. I was genuinely confident in the responses it was outputting and realized how crazy accurate it was to my writing style.
 
-![A/B practice site](/blog/pawns/ab-test.jpg)
+![Screenshot of an A/B testing practice page built to test persuasive copy](/blog/pawns/ab-test.webp)
 
 
 ### reel engine
@@ -72,7 +72,7 @@ The cool thing about Reels is that you can literally just reply with an emoji so
 ## Le Harness
 Finally, I put this all together and used a Discord bot as the front door. The bot watches DMs, queues messages, builds a context window, and calls the model with my style skill, a short profile of the person, and the goal for that thread. Then it waits a few seconds and sends the reply, so my pawns don't realize the operation.
 
-![Dispatch architecture](/blog/pawns/architecture.svg)
+![Architecture diagram of the automated DM dispatch and AI reply harness](/blog/pawns/architecture.svg)
 
 
 ### the loop
@@ -81,7 +81,7 @@ The operation is quite simple: a message comes in, the bot checks if it's a Reel
 
 I also added rules that had nothing to do with the model. Don't reply to every message. Don't reply in the same number of seconds every time. Don't send three paragraphs when one line will do. Don't use "LMAO" twice in a row.
 
-![Dispatch dashboard](/blog/pawns/harness.jpg)
+![Dispatch dashboard](/blog/pawns/harness.webp)
 
 Image: the dashboard, paused. **Names changed to anonymize them.**
 
@@ -103,7 +103,7 @@ Looking at my writing right now, I feel like I'm using that AI slop rule-of-twos
 
 I realized I didn't become Ayanokoji; I was just watching a bot do a better job at maintaining a social life than me.
 
-![AI lane thread](/blog/pawns/thread.jpg)
+![AI lane thread](/blog/pawns/thread.webp)
 
 Image: an AI lane thread from the dashboard. **Names and text were ran through ai to anonymize them.**
 
@@ -122,7 +122,7 @@ The operation ran for about 3 days before I decided to go for it. I gave the age
 
 And **IT WORKED??????**
 
-![Recreated invite thread](/blog/pawns/invite.jpg)
+![Recreated invite thread](/blog/pawns/invite.webp)
 
 
 ### ai summarization
@@ -142,3 +142,8 @@ I think the biggest concern I have is just how easy it was to clone my texting s
 I want to clarify: I don't write like AI. I managed to make AI write like me. 
 
 For the reasons above, I chose not to open-source this project. It's sketchy and janky right now (literally using headless browsers to send automated messages), and to be honest, this sounds like something I can improve significantly if I figure out the missing piece. Perhaps it's better AI models. DeepSeek V4.1 Flash is like not that smart.
+
+## related
+
+- [AI replacement: will AI replace engineers, or become the great equalizer?](/blog/ai-replacement/)
+- [Make GTA 7, make no mistakes: AI agent swarms and GPT-6.3 Astra](/blog/make-gta7-make-no-mistakes/)

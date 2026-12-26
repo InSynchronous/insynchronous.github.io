@@ -7,11 +7,12 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { showcase } from '../data/showcase'
+import { getImageMeta } from '../data/imageMeta'
 
 export default function ShotCarousel() {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
-  const [inView, setInView] = useState(true)
+  const [inView, setInView] = useState(false)
   const [reduceMotion] = useState(
     () =>
       typeof window !== 'undefined' &&
@@ -37,20 +38,25 @@ export default function ShotCarousel() {
     [total],
   )
 
-  // Preload the neighbouring shots so flipping never flashes a blank frame.
+  // Preload only the next shot, once the carousel is visible and motion is
+  // allowed. Avoids fetching the whole showcase (and animated assets) up front.
   useEffect(() => {
-    for (const offset of [1, -1]) {
-      const src = showcase[(((index + offset) % total) + total) % total].image
-      const img = new Image()
-      img.src = src
-    }
-  }, [index, total])
+    if (!inView || paused || reduceMotion || typeof Image === 'undefined') return
+    const nextSlide = showcase[(index + 1) % total]
+    if (!nextSlide) return
+    const img = new Image()
+    img.decoding = 'async'
+    img.src = nextSlide.image
+  }, [index, total, inView, paused, reduceMotion])
 
   // Auto-rotate every 2.5s. Pauses while hovered or focused, while the
   // carousel is offscreen, while the tab is hidden, and for reduced motion.
   useEffect(() => {
     const el = figureRef.current
-    if (!el || typeof IntersectionObserver === 'undefined') return
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setInView(true)
+      return
+    }
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry.isIntersecting),
       { threshold: 0.25 },
@@ -100,7 +106,7 @@ export default function ShotCarousel() {
   return (
     <div className="shot-wrap">
       <div className="shot-head">
-        <h3 className="shot-heading">Screenshots</h3>
+        <h2 className="shot-heading">Screenshots</h2>
         <span className="section-note">{total} shots · rotates every 2.5s</span>
       </div>
 
@@ -129,9 +135,11 @@ export default function ShotCarousel() {
             className="shot-img"
             src={slide.image}
             alt={slide.alt}
+            width={getImageMeta(slide.image).width}
+            height={getImageMeta(slide.image).height}
             draggable={false}
-            loading={index === 0 ? 'eager' : 'lazy'}
-            fetchPriority={index === 0 ? 'high' : 'auto'}
+            loading="lazy"
+            decoding="async"
           />
         </div>
 

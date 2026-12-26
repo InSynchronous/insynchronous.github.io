@@ -23,7 +23,7 @@ export const PIECE_VALUES = {
 export const BOT_CONFIG = {
   easy: { maxDepth: 0, timeMs: 0, tieWindow: 0 },
   medium: { maxDepth: 4, timeMs: 450, tieWindow: 25 },
-  hard: { maxDepth: 6, timeMs: 1000, tieWindow: 10 },
+  hard: { maxDepth: 6, timeMs: 1400, tieWindow: 10 },
 }
 
 // Opening moves as from+to keys, used only to vary among near-equal moves.
@@ -133,6 +133,22 @@ function isInCheck(game) {
 function parsePosition(game) {
   const pieces = []
   const occupancy = new Array(64).fill(null)
+  // Fast path: chess.js exposes its 0x88 board internally. Reading it directly
+  // avoids regenerating a FEN string at every evaluation leaf.
+  if (Array.isArray(game._board) && game._board.length >= 128) {
+    for (let r = 0; r < 8; r += 1) {
+      for (let f = 0; f < 8; f += 1) {
+        const cell = game._board[r * 16 + f]
+        if (!cell || !cell.type) continue
+        const rank = 7 - r
+        const sq = r * 8 + f
+        const piece = { type: cell.type, color: cell.color, file: f, rank, sq }
+        pieces.push(piece)
+        occupancy[sq] = piece
+      }
+    }
+    return { pieces, occupancy }
+  }
   let file = 0
   let rank = 7 // rank index: 0 = rank 1, 7 = rank 8
   for (const ch of game.fen()) {
@@ -349,29 +365,70 @@ function internalFlags(bitwise) {
   return flags || 'n'
 }
 
+function toPublicMove(internal) {
+  return {
+    from: algebraicSquare(internal.from),
+    to: algebraicSquare(internal.to),
+    piece: internal.piece,
+    captured: internal.captured || null,
+    promotion: internal.promotion || null,
+    flags: internalFlags(internal.flags),
+    san: null,
+    _internal: internal,
+  }
+}
+
 export function legalMoves(game) {
   if (typeof game._moves === 'function') {
-    return game._moves().map((internal) => ({
-      from: algebraicSquare(internal.from),
-      to: algebraicSquare(internal.to),
-      piece: internal.piece,
-      captured: internal.captured || null,
-      promotion: internal.promotion || null,
-      flags: internalFlags(internal.flags),
-      san: null,
-      _internal: internal,
-    }))
+    return game._moves().map(toPublicMove)
   }
-  return legalMoves(game).map((move) => ({
-    from: move.from,
-    to: move.to,
-    piece: move.piece,
-    captured: move.captured || null,
-    promotion: move.promotion || null,
-    flags: move.flags,
-    san: move.san,
-    _internal: null,
-  }))
+  return game
+    .moves({ verbose: true })
+    .map((move) => ({
+      from: move.from,
+      to: move.to,
+      piece: move.piece,
+      captured: move.captured || null,
+      promotion: move.promotion || null,
+      flags: move.flags,
+      san: move.san,
+      _internal: null,
+    }))
+}
+
+// Quiescence only searches captures and promotions. Generating pseudo-legal
+// moves and checking just those candidates is much cheaper than making
+// chess.js filter every quiet move for legality first.
+function legalTacticalMoves(game) {
+  if (
+    typeof game._moves === 'function' &&
+    typeof game._isKingAttacked === 'function' &&
+    typeof game._makeMove === 'function'
+  ) {
+    const us = game._turn
+    const pseudo = game._moves({ legal: false })
+    const out = []
+    for (const internal of pseudo) {
+      if (
+        !(
+          internal.flags &
+          (BITS.CAPTURE | BITS.EP_CAPTURE | BITS.PROMOTION)
+        )
+      ) {
+        continue
+      }
+      game._makeMove(internal)
+      let legal
+      try {
+        legal = !game._isKingAttacked(us)
+      } finally {
+        game._undoMove()
+      }
+      if (legal) out.push(toPublicMove(internal))
+    }
+    return out
+  }
+  return legalMoves(game).filter((move) => move.captured || move.promotion)
 }
 
 // Returns true when the private make/undo pair was used.
@@ -454,6 +511,9 @@ function mateScoreForRestore(score, ply) {
 function positionKey(game) {
   // Board + side to move + castling + en passant; clocks excluded so
   // transpositions reached in a different move order still hit.
+  // chess.js maintains an incremental Zobrist hash updated by _makeMove
+  // and _undoMove; use it when available instead of rebuilding a FEN string.
+  if (game._hash !== undefined && game._hash !== null) return game._hash
   return game.fen().split(' ').slice(0, 4).join(' ')
 }
 
@@ -467,9 +527,11 @@ function quiescence(game, alpha, beta, ply, state, qdepth) {
   checkDeadline(state)
 
   const inCheck = isInCheck(game)
-  const moves = legalMoves(game)
-  if (moves.length === 0) {
-    return inCheck ? -MATE + ply : 0
+  if (inCheck && qdepth >= MAX_QDEPTH) return evaluateSideToMove(game)
+
+  const moves = inCheck ? legalMoves(game) : legalTacticalMoves(game)
+  if (moves.length === 0 && inCheck) {
+    return -MATE + ply
   }
 
   let best = -Infinity
@@ -480,13 +542,9 @@ function quiescence(game, alpha, beta, ply, state, qdepth) {
     if (standPat > alpha) alpha = standPat
     best = standPat
     if (qdepth >= MAX_QDEPTH) return standPat
-  } else if (qdepth >= MAX_QDEPTH) {
-    return evaluateSideToMove(game)
   }
 
-  const candidates = inCheck
-    ? moves
-    : moves.filter((move) => move.captured || move.promotion)
+  const candidates = moves
   const ordered = orderMoves(candidates, state, ply, null, null)
 
   for (const move of ordered) {

@@ -2,6 +2,16 @@
 // everything is built from React elements, so raw HTML in posts is inert.
 // Supports: headings, paragraphs, bold, italic, inline code, links, images,
 // fenced code blocks, unordered/ordered lists, blockquotes, tables, hr.
+import { Link } from 'react-router-dom'
+import { getImageMeta } from '../data/imageMeta'
+
+function slugify(text) {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .trim()
+    .replace(/\s+/g, '-')
+}
 
 function renderInline(text, prefix) {
   const out = []
@@ -21,21 +31,35 @@ function renderInline(text, prefix) {
     const key = `${prefix}-${i++}`
     if (tok.startsWith('![')) {
       const mt = /!\[([^\]]*)\]\(((?:[^()]|\([^()]*\))+)\)/.exec(tok)
-      if (mt) out.push(<img key={key} src={mt[2]} alt={mt[1]} loading="lazy" />)
-      else out.push(tok)
+      if (mt) {
+        const dims = getImageMeta(mt[2])
+        out.push(
+          <img
+            key={key}
+            src={mt[2]}
+            alt={mt[1]}
+            width={dims.width}
+            height={dims.height}
+            loading="lazy"
+            decoding="async"
+          />,
+        )
+      } else out.push(tok)
     } else if (tok.startsWith('[')) {
       const mt = /\[([^\]]+)\]\(((?:[^()]|\([^()]*\))+)\)/.exec(tok)
       if (mt) {
         const href = mt[2]
         const external = /^(https?:|mailto:)/.test(href)
         out.push(
-          <a
-            key={key}
-            href={href}
-            {...(external ? { target: '_blank', rel: 'noreferrer' } : {})}
-          >
-            {mt[1]}
-          </a>,
+          external ? (
+            <a key={key} href={href} target="_blank" rel="noreferrer">
+              {mt[1]}
+            </a>
+          ) : (
+            <Link key={key} to={href}>
+              {mt[1]}
+            </Link>
+          ),
         )
       } else out.push(tok)
     } else if (tok.startsWith('`')) {
@@ -69,6 +93,7 @@ export default function Markdown({ text }) {
   let i = 0
   let n = 0
   const key = () => `b${n++}`
+  const usedIds = new Map()
 
   while (i < lines.length) {
     const line = lines[i]
@@ -98,9 +123,14 @@ export default function Markdown({ text }) {
     const heading = /^(#{1,4})\s+(.*)$/.exec(line)
     if (heading) {
       const level = heading[1].length
-      const Tag = `h${level + 1}` // h1 reserved for post title
+      // h1 is the post title; post bodies start at ## and map to h2.
+      const Tag = `h${Math.min(Math.max(level, 2), 4)}`
+      const base = slugify(heading[2].replace(/[`*_]/g, '')) || `section-${n}`
+      const count = usedIds.get(base) || 0
+      usedIds.set(base, count + 1)
+      const id = count === 0 ? base : `${base}-${count + 1}`
       blocks.push(
-        <Tag key={key()} className="md-heading">
+        <Tag key={key()} id={id} className="md-heading">
           {renderInline(heading[2], `h${n}`)}
         </Tag>,
       )

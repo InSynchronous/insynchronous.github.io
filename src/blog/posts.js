@@ -46,6 +46,19 @@ function parseFrontmatter(raw) {
   return { data, body: match[2] }
 }
 
+function firstSentence(body) {
+  const plain = body
+    .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/[#>*`_|-]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  if (!plain) return ''
+  const sentence = plain.split(/(?<=[.!?])\s/)[0]
+  return sentence.length > 160 ? `${sentence.slice(0, 157)}...` : sentence
+}
+
 function readingMinutes(body) {
   const words = body.trim().split(/\s+/).filter(Boolean).length
   return Math.max(1, Math.round(words / 200))
@@ -69,18 +82,38 @@ export const posts = Object.entries(modules)
       slug,
       title: data.title || slug,
       date: data.date || '1970-01-01',
-      summary: data.summary || '',
-      tags: Array.isArray(data.tags) ? data.tags : [],
+      summary: data.summary || firstSentence(body),
+      tags: Array.isArray(data.tags)
+        ? data.tags.map((t) => t.trim().toLowerCase()).filter(Boolean)
+        : [],
       draft: data.draft === true,
       body,
       minutes: readingMinutes(body),
     }
   })
   .filter((p) => (import.meta.env.PROD ? !p.draft : true))
-  .sort((a, b) => (a.date < b.date ? 1 : -1))
+  .sort((a, b) => {
+    if (a.date !== b.date) return a.date < b.date ? 1 : -1
+    return a.slug < b.slug ? -1 : a.slug > b.slug ? 1 : 0
+  })
 
 export function getPost(slug) {
   return posts.find((p) => p.slug === slug)
+}
+
+export function getRelatedPosts(slug, limit = 2) {
+  const current = getPost(slug)
+  if (!current) return []
+  return posts
+    .filter((p) => p.slug !== slug && !p.draft)
+    .map((p) => ({
+      post: p,
+      score: p.tags.filter((t) => current.tags.includes(t)).length,
+    }))
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || (a.post.slug < b.post.slug ? -1 : 1))
+    .slice(0, limit)
+    .map((x) => x.post)
 }
 
 export function getNeighbors(slug) {

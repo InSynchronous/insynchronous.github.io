@@ -1,7 +1,7 @@
 ---
-title: networking is fun
+title: Networking is fun: homelab on a student budget with WireGuard and DuckDNS
 date: 2026-12-10
-summary: Homelabbing on a student budget: WireGuard, DuckDNS, and why you don't need a rack.
+summary: Homelabbing on a student budget: WireGuard, DuckDNS, and why you do not need a rack to learn networking from home.
 tags: [networking, homelab]
 ---
 
@@ -16,7 +16,7 @@ I learned almost everything there was to know about networking, and found it rea
 Your device is connected by Wi-Fi or Ethernet and goes through some kind of network switch, which allows it to communicate with other devices on your LAN (local area network).
 But when you try to visit a website that lives outside of your local network, aka when the IP isn't a local one like [10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16](https://datatracker.ietf.org/doc/html/rfc1918), your switch sends it up to something called a router. The router **has a global IP** and uses [BGP](https://en.wikipedia.org/wiki/Border_Gateway_Protocol), which allows it to communicate with other routers that also have their own global IP addresses. Then, the router belonging to the website has a [port forwarding](https://en.wikipedia.org/wiki/Port_forwarding) setup, where their global IP:80 is forwarded to a LAN IP like 192.168.1.25:80 (on their network). The distinction here is that a LAN IP means a completely different thing on every network; it's only a local identifier. It's like how many houses can have the same house number, depending on what street they're on. Also, most modern internet providers probably provide you with a box that handles everything: wireless access point (Wi-Fi), switch, router, all in one unit.
 
-![TP-Link router](/blog/networking/router.jpg)
+![TP-Link router](/blog/networking/router.webp)
 
 Image: [TP-Link TL-WR740N router](https://commons.wikimedia.org/wiki/File:TP-Link_TL-WR740N_router_HS1.jpg), Hayden Schiff, CC BY 4.0.
 
@@ -36,7 +36,7 @@ And honestly, most of this is a complete waste. Why on earth would you seriously
 
 Like there are some insane homelab setups out there. But I find most of it pointless.
 
-![Server rack](/blog/networking/rack.jpg)
+![Server rack](/blog/networking/rack.webp)
 
 Image: [19-inch rackmount Ethernet switches and patch panels](https://commons.wikimedia.org/wiki/File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg), Dsimic, CC BY-SA 4.0.
 
@@ -73,7 +73,7 @@ Somehow, the Pi decided to send a request to some random Chinese server, which m
 
 Looking at the logs, I saw some requests, mostly from bots trying to SSH into my Pi (all failed), and when I had port 80 open, a few Google indexing bots.
 
-![Raspberry Pi 5](/blog/networking/raspberry-pi.jpg)
+![Raspberry Pi 5](/blog/networking/raspberry-pi.webp)
 
 Image: [Raspberry Pi 5](https://commons.wikimedia.org/wiki/File:Raspberry_Pi_5_Board.jpg), SimonWaldherr, CC BY-SA 4.0.
 
@@ -134,3 +134,8 @@ I have some goals for the future. These mostly center around the fact that this 
 - web server with port 443 actually exposed (in case my websites need some server to do stuff)
 - exposed Minecraft server linked to a subdomain
 - email server
+
+## related
+
+- [C++ is awesome: from pretending to know C to a raytracer and voxel engine](/blog/cpp-is-awesome/)
+- [all projects](/projects/)

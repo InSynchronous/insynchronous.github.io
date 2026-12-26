@@ -1,11 +1,16 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
-import Peer from 'peerjs'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
 
 const COLS = 7
 const ROWS = 6
+async function loadPeer() {
+  const mod = await import('peerjs')
+  return mod.default || mod.Peer
+}
+
 const ID_PREFIX = 'ahsan-c4-'
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
 
@@ -158,9 +163,10 @@ export default function Connect4() {
     conn.on('error', () => setStatus('Connection error. Try again.'))
   }
 
-  function createRoom() {
+  async function createRoom() {
     peerRef.current?.destroy()
     const newCode = makeCode()
+    const Peer = await loadPeer()
     const peer = new Peer(ID_PREFIX + newCode, PEER_OPTS)
     peerRef.current = peer
     setCode(newCode)
@@ -184,13 +190,14 @@ export default function Connect4() {
     })
   }
 
-  function joinRoom() {
+  async function joinRoom() {
     const wanted = joinCode.trim().toLowerCase()
     if (wanted.length !== 6) {
       setStatus('Codes are 6 characters.')
       return
     }
     peerRef.current?.destroy()
+    const Peer = await loadPeer()
     const peer = new Peer(PEER_OPTS)
     peerRef.current = peer
     setPhase('joining')
@@ -261,7 +268,10 @@ export default function Connect4() {
       <Navbar />
       <main className="page">
         <div className="wrap">
-          <Reveal>
+          <Reveal immediate>
+            <Link to="/games/" className="back-link">
+              ← Games
+            </Link>
             <p className="kicker">
               <span className="kicker-rule" />
               secret · games

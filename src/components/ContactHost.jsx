@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import ContactModal from './ContactModal'
-import { CONTACT_EVENT } from './Navbar'
+import { CONTACT_EVENT } from '../utils/navigation'
+import { track } from '../analytics'
 
 // Global contact dialog host. The navbar's Contact button dispatches
 // CONTACT_EVENT, but the modal used to live inside Hero — so on any
@@ -10,7 +11,10 @@ export default function ContactHost() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const show = () => setOpen(true)
+    const show = () => {
+      track('contact_open', { source: 'site' })
+      setOpen(true)
+    }
     window.addEventListener(CONTACT_EVENT, show)
     return () => window.removeEventListener(CONTACT_EVENT, show)
   }, [])

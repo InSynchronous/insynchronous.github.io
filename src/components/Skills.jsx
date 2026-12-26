@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
 import { toolkit } from '../data/projects'
 
@@ -7,7 +7,6 @@ const command = 'ls ~/toolkit'
 
 function Terminal() {
   const ref = useRef(null)
-  const navigate = useNavigate()
   const [visible, setVisible] = useState(false)
   const [typed, setTyped] = useState(0)
 
@@ -31,8 +30,8 @@ function Terminal() {
     if (!visible) return
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     if (reduce) {
-      setTyped(command.length)
-      return
+      const t = setTimeout(() => setTyped(command.length), 0)
+      return () => clearTimeout(t)
     }
     const id = setInterval(() => {
       setTyped((n) => {
@@ -66,18 +65,17 @@ function Terminal() {
         </p>
         <div className={`terminal-output${done ? ' is-ready' : ''}`}>
           {toolkit.map(({ name, tag }, i) => (
-            <button
-              type="button"
+            <Link
               className="terminal-row"
               key={name}
+              to={`/projects?stack=${encodeURIComponent(name)}`}
               style={{ '--delay': `${0.1 + i * 0.05}s` }}
-              onClick={() => navigate(`/projects?stack=${encodeURIComponent(name)}`)}
               title={`Show projects built with ${name}`}
             >
               <span className="terminal-perms">-rwxr-xr-x</span>
               <span className="terminal-tool">{name}</span>
               <span className="terminal-tag">{tag}</span>
-            </button>
+            </Link>
           ))}
         </div>
         <p className="terminal-line" aria-hidden="true">

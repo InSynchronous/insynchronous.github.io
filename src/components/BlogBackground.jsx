@@ -89,24 +89,34 @@ export default function BlogBackground() {
     resize()
     draw(0)
 
+    let resizeTimer = 0
     if (!reduce) {
       let start = 0
+      let lastDraw = 0
       const loop = (now) => {
         if (!start) start = now
-        draw((now - start) / 1000)
+        // ~30fps and no work while the tab is hidden.
+        if (!document.hidden && now - lastDraw >= 32) {
+          lastDraw = now
+          draw((now - start) / 1000)
+        }
         raf = requestAnimationFrame(loop)
       }
       raf = requestAnimationFrame(loop)
     }
 
     const onResize = () => {
-      resize()
-      draw(0)
+      clearTimeout(resizeTimer)
+      resizeTimer = setTimeout(() => {
+        resize()
+        draw(0)
+      }, 150)
     }
     window.addEventListener('resize', onResize)
 
     return () => {
       cancelAnimationFrame(raf)
+      clearTimeout(resizeTimer)
       window.removeEventListener('resize', onResize)
     }
   }, [])

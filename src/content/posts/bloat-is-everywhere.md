@@ -1,14 +1,14 @@
 ---
-title: Make Native Apps Great Again
+title: Make Native Apps Great Again: Electron bloat and native rewrites
 date: 2026-12-09
-summary:
-tags: [native, electron, performance]
+summary: Electron apps eat RAM and disk. Why native C++, Rust, and AI-assisted rewrites may finally make fast desktop software normal again.
+tags: [native-apps, electron, performance]
 ---
 
 ## Make a desktop app, make no mistakes
 How do you build a desktop app? 9/10 times a company will say "TypeScript + React + Electron.js", and we'll get another massive app that runs an entire Chromium instance using all the RAM our PC has once Sam Altman takes it all.
 
-![Pile of RAM modules](/blog/bloat/ram.jpg)
+![Pile of RAM modules](/blog/bloat/ram.webp)
 
 Image: [Pile of laptop and desktop RAM modules](https://commons.wikimedia.org/wiki/File:Pile_of_Laptop_%26_Desktop_RAM_Memory_Modules.jpg), Wikimedia Commons, CC BY-SA 4.0.
 
@@ -30,7 +30,7 @@ But do we even realize the true complexity of the software stack we run on? I'm 
 Take the `i915` kernel module for example. Most people have 0 clue what it is, but it is the fundamental driver for (legacy) Intel integrated graphics on Linux.
 It's crazy to imagine that between the CPU and the internal GPU there is this entire secret language humans have come up with, so complex that it needs hundreds of thousands of lines of code, just to send signals at insane speeds, to communicate between entire cities of transistors designed just to generate pixels on the screen. It's so complex that reading the entirety of it would take roughly 2,000 to 3,300 hours (about 1 to 1.5 years of full-time, 40-hour weeks).
 
-![Intel Wolfdale CPU die shot](/blog/bloat/die.jpg)
+![Intel Wolfdale CPU die shot](/blog/bloat/die.webp)
 
 Image: [Intel Wolfdale die shot (E8400)](https://commons.wikimedia.org/wiki/File:Intel_Wolfdale_die_shot_(E8400)_etched.jpg), public domain.
 
@@ -51,7 +51,7 @@ No. And there's an important distinction between admiring complexity and unneces
 
 People often point out that the Apollo rockets landed humans on the moon with 4KB of RAM and 80KB of ROM whenever pointing out software bloat, but they fail to see the tradeoff between software complexity and time saved.
 
-![Apollo DSKY](/blog/bloat/dsky.jpg)
+![Apollo DSKY](/blog/bloat/dsky.webp)
 
 Image: [Apollo DSKY](https://commons.wikimedia.org/wiki/File:Apollo_DSKY_CHM.agr.jpg), Computer History Museum, CC BY-SA 4.0.
 
@@ -66,13 +66,13 @@ But it doesn't have to be this way. With the era of AI, it isn't impossible to r
 
 Take Discord, probably the most used Electron app out there. Recently (likely using AI), they are working on a developer build written entirely in Rust, which has proven itself to use significantly less RAM and CPU than the former Electron version.
 
-![Rust logo](/blog/bloat/rust.png)
+![Rust programming language logo next to native-app performance discussion](/blog/bloat/rust.webp)
 
 Image: [Rust programming language logo](https://commons.wikimedia.org/wiki/File:127-1276589_rust-programming-language-logo.png), Wikimedia Commons, CC BY-SA 4.0.
 
 We don't need to have massive Electron whales anymore if the "difficulty" of writing native apps is solved. This notion also applies to other fields. Some ML researchers are experimenting with going around PyTorch and using AI to write CUDA kernels directly, finding better performance gains.
 
-![Nvidia Quadro P1000](/blog/bloat/gpu.jpg)
+![Nvidia Quadro P1000](/blog/bloat/gpu.webp)
 
 Image: [PNY Nvidia Quadro P1000](https://commons.wikimedia.org/wiki/File:PNY_Nvidia_Quadro_P1000.jpg), Wikimedia Commons, CC BY-SA 4.0.
 
@@ -80,3 +80,8 @@ Image: [PNY Nvidia Quadro P1000](https://commons.wikimedia.org/wiki/File:PNY_Nvi
 Apps these days are really bloated. They rely on an insane amount of technology, always more than the developer can even recite (which is ok), but recently it's been getting out of hand.
 Nobody wants another Electron app that uses 8GB of their RAM idling, especially in a world where RAM and other computer parts are getting quite expensive. It's finally time to return to
 native apps, and I hope more companies choose to go down Discord's path of transitioning to one.
+
+## related
+
+- [AI replacement: will AI replace engineers, or become the great equalizer?](/blog/ai-replacement/)
+- [C++ is awesome: from pretending to know C to a raytracer and voxel engine](/blog/cpp-is-awesome/)

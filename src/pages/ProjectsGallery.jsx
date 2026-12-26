@@ -6,6 +6,7 @@ import Reveal from '../components/Reveal'
 import ShotCarousel from '../components/ShotCarousel'
 import { GITHUB_URL } from '../components/ContactModal'
 import { projects, toolkit } from '../data/projects'
+import { getImageMeta } from '../data/imageMeta'
 
 export default function ProjectsGallery() {
   const [params, setParams] = useSearchParams()
@@ -28,14 +29,14 @@ export default function ProjectsGallery() {
       <Navbar />
       <main className="page">
         <div className="wrap">
-          <Reveal>
+          <Reveal immediate>
             <p className="kicker">
               <span className="kicker-rule" />
               Index — {projects.length} builds
             </p>
             <h1 className="page-title">Project gallery</h1>
             <p className="page-sub">
-              Every project, sorted by what it&apos;s built with. The toolkit
+              Every project, filtered by what it&apos;s built with. The toolkit
               links here already filtered.
             </p>
           </Reveal>
@@ -71,29 +72,27 @@ export default function ProjectsGallery() {
             <div className="gallery-grid">
               {list.map((p, i) => (
                 <Reveal key={p.slug} delay={Math.min(i * 0.05, 0.15)}>
-                  <a
-                    href={p.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="g-card"
-                  >
+                  <Link to={`/projects/${p.slug}/`} className="g-card">
                     <img
                       className="g-thumb"
                       src={p.image}
                       alt={p.alt}
+                      width={getImageMeta(p.image).width}
+                      height={getImageMeta(p.image).height}
                       loading="lazy"
+                      decoding="async"
                     />
                     <span className="g-body">
-                      <span className="g-title">{p.title}</span>
+                      <h2 className="g-title">{p.title}</h2>
                       <span className="g-subtitle">{p.subtitle}</span>
                       <span className="g-desc">{p.description}</span>
                       <span className="g-tech">{p.tech.join(' · ')}</span>
                       <span className="g-foot">
                         <span>{p.stack.join(' · ')}</span>
-                        <span aria-hidden="true">↗</span>
+                        <span aria-hidden="true">Details →</span>
                       </span>
                     </span>
-                  </a>
+                  </Link>
                 </Reveal>
               ))}
             </div>

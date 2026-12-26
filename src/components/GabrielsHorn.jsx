@@ -169,22 +169,59 @@ export default function GabrielsHorn() {
 
     if (!resize()) return
     draw(0)
-    const ro = new ResizeObserver(() => resize())
+    const ro = new ResizeObserver(() => {
+      resize()
+      draw(0)
+    })
 
     let raf = 0
-    if (!reduce) {
-      const start = performance.now()
+    let running = false
+    let inView = true
+    let hidden = document.hidden
+    let loopStart = 0
+
+    const stop = () => {
+      running = false
+      cancelAnimationFrame(raf)
+    }
+    const start = () => {
+      if (reduce || running || !inView || hidden) return
+      running = true
+      loopStart = performance.now()
       const loop = (now) => {
-        draw((now - start) / 1000)
+        if (!running) return
+        draw((now - loopStart) / 1000)
         raf = requestAnimationFrame(loop)
       }
       raf = requestAnimationFrame(loop)
     }
 
+    let io = null
+    if (typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting
+          if (inView) start()
+          else stop()
+        },
+        { threshold: 0.05 },
+      )
+      io.observe(canvas)
+    }
+    const onVisibility = () => {
+      hidden = document.hidden
+      if (hidden) stop()
+      else start()
+    }
+    document.addEventListener('visibilitychange', onVisibility)
+    start()
+
     ro.observe(canvas)
     return () => {
-      cancelAnimationFrame(raf)
+      stop()
+      io?.disconnect()
       ro.disconnect()
+      document.removeEventListener('visibilitychange', onVisibility)
     }
   }, [])
 

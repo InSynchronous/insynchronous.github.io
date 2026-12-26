@@ -1,10 +1,15 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Chess } from 'chess.js'
-import Peer from 'peerjs'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
 import { chooseBotMove } from '../chess/engine'
+
+async function loadPeer() {
+  const mod = await import('peerjs')
+  return mod.default || mod.Peer
+}
 
 const ID_PREFIX = 'ahsan-chess-'
 const CODE_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789'
@@ -65,7 +70,7 @@ const BOT_LEVELS = [
 ]
 
 // Delay before the synchronous search runs. The search itself takes up to
-// ~450ms (medium) / ~1000ms (hard), so these stay short to keep the total
+// ~450ms (medium) / ~1400ms (hard), so these stay short to keep the total
 // response near a second without freezing the page on a long timer first.
 const BOT_THINK_MS = {
   easy: 400,
@@ -494,10 +499,11 @@ export default function ChessGame() {
     conn.on('error', () => setStatus('Connection error. Try again.'))
   }
 
-  function createRoom() {
+  async function createRoom() {
     peerRef.current?.destroy()
     leavingRef.current = false
     const newCode = makeCode()
+    const Peer = await loadPeer()
     const peer = new Peer(ID_PREFIX + newCode, PEER_OPTS)
     peerRef.current = peer
     setCode(newCode)
@@ -521,7 +527,7 @@ export default function ChessGame() {
     })
   }
 
-  function joinRoom() {
+  async function joinRoom() {
     const wanted = joinCode.trim().toLowerCase()
     if (wanted.length !== 6) {
       setStatus('Codes are 6 characters.')
@@ -529,6 +535,7 @@ export default function ChessGame() {
     }
     peerRef.current?.destroy()
     leavingRef.current = false
+    const Peer = await loadPeer()
     const peer = new Peer(PEER_OPTS)
     peerRef.current = peer
     setPhase('joining')
@@ -677,7 +684,10 @@ export default function ChessGame() {
       <Navbar />
       <main className="page">
         <div className="wrap">
-          <Reveal>
+          <Reveal immediate>
+            <Link to="/games/" className="back-link">
+              ← Games
+            </Link>
             <p className="kicker">
               <span className="kicker-rule" />
               secret · games

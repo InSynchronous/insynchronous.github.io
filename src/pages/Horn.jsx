@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -42,7 +42,7 @@ export default function Horn() {
   const conf = (x) => top + maxR - ry(x)
   const lower = (x) => top + maxR + ry(x)
 
-  const points = useMemo(() => {
+  const points = (() => {
     const N = 220
     const up = []
     const down = []
@@ -54,7 +54,7 @@ export default function Horn() {
       down.push([sx(x), lower(x)])
     }
     return { up, down }
-  }, [n])
+  })()
 
   const pathFrom = (pts) =>
     pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
@@ -67,15 +67,15 @@ export default function Horn() {
       <Navbar />
       <main className="page">
         <div className="wrap">
-          <Reveal>
+          <Reveal immediate>
             <Link to="/" className="back-link">
               ← Home
             </Link>
             <p className="kicker">
               <span className="kicker-rule" />
-              secret · analytic geometry
+              analytic geometry · calculus
             </p>
-            <h1 className="page-title">the paradox of the limit</h1>
+            <h1 className="page-title">Gabriel&apos;s horn: finite volume, infinite surface area</h1>
             <p className="page-sub">
               Revolve y = 1/x around the x-axis and you get a horn with finite
               volume and infinite surface area. You could fill it with paint,
@@ -162,7 +162,7 @@ export default function Horn() {
 
           <Reveal delay={0.12}>
             <div className="prose post-body horn-proof">
-              <h3>the integrals</h3>
+              <h2>the integrals</h2>
               <pre className="horn-math">
 {`volume  = π ∫₁^∞  1/x² dx            = π
 area    = 2π ∫₁^∞ (1/x)√(1 + 1/x⁴) dx  → ∞`}

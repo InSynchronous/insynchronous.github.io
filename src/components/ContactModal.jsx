@@ -48,7 +48,7 @@ export default function ContactModal({ open, onClose }) {
           <span className="kicker-rule" />
           Contact
         </p>
-        <h3 className="modal-title">Get in touch</h3>
+        <h2 className="modal-title">Get in touch</h2>
         <p className="modal-subtitle">
           The fastest way to reach me is via LinkedIn. I check my messages frequently.
         </p>

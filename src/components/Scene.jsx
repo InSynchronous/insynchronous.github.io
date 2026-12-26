@@ -1,12 +1,12 @@
-import { Suspense, useMemo, useRef } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, Vector3 } from 'three'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Stars, useTexture } from '@react-three/drei'
 
 const ACCENT = '#ffffff'
 const base = import.meta.env.BASE_URL
-const EARTH_MAP = `${base}textures/earth-map.jpg`
-const MOON_MAP = `${base}textures/moon.jpg`
+const EARTH_MAP = `${base}textures/earth-map.webp`
+const MOON_MAP = `${base}textures/moon.webp`
 
 function useReducedMotion() {
   return (
@@ -49,7 +49,7 @@ const ATMO_FRAG = /* glsl */ `
 // filter says there's surface. Earth skips ocean-blue pixels; the moon
 // keeps everything above black and tints dots by brightness.
 function buildDots(image, radius, variant, seed) {
-  const W = variant === 'moon' ? 512 : 768
+  const W = variant === 'moon' ? 384 : 512
   const H = W / 2
   const step = variant === 'moon' ? 3 : 2
   const canvas = document.createElement('canvas')
@@ -279,20 +279,49 @@ function SceneContent() {
   )
 }
 
-if (typeof window === 'undefined' || window.innerWidth >= 720) {
-  useTexture.preload(MOON_MAP)
-}
-
 export default function Scene() {
-  useTexture.preload(EARTH_MAP)
+  const wrapRef = useRef(null)
+  const [inView, setInView] = useState(true)
+  const [hidden, setHidden] = useState(false)
+  const reduce = useReducedMotion()
+
+  useEffect(() => {
+    const el = wrapRef.current
+    if (el && typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver(
+        ([entry]) => setInView(entry.isIntersecting),
+        { threshold: 0.01 },
+      )
+      observer.observe(el)
+      return () => observer.disconnect()
+    }
+  }, [])
+
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden)
+    onVisibility()
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
+
+  const gl = useMemo(
+    () => ({
+      antialias: ((typeof window !== 'undefined' && window.devicePixelRatio) || 1) <= 1.5,
+      alpha: true,
+      powerPreference: 'default',
+    }),
+    [],
+  )
+
   return (
-    <div className="scene" aria-hidden="true">
+    <div ref={wrapRef} className="scene" aria-hidden="true">
       <Canvas
         camera={{ position: [0, 0.4, 8], fov: 55 }}
         dpr={[1, 1.25]}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={gl}
+        frameloop={reduce ? 'demand' : inView && !hidden ? 'always' : 'never'}
       >
-        <Stars radius={70} depth={40} count={2200} factor={3} saturation={0} fade speed={0.3} />
+        <Stars radius={70} depth={40} count={1400} factor={3} saturation={0} fade speed={0.3} />
         <SceneContent />
       </Canvas>
     </div>
