@@ -16,6 +16,31 @@ const serverEntry = path.join(root, 'dist-ssr', 'entry-server.js')
 const template = fs.readFileSync(templatePath, 'utf8')
 const server = await import(pathToFileURL(serverEntry).href)
 
+// Route-level CSS chunks (e.g. the shared games stylesheet) are code-split by
+// Vite for client navigation; also link the chunk in each prerendered HTML so
+// a direct load of /chess/ gets the same styling before JS runs.
+const manifestPath = path.join(distDir, '.vite', 'manifest.json')
+const manifest = fs.existsSync(manifestPath)
+  ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  : {}
+const ROUTE_SOURCES = {
+  '/games/': 'src/pages/Games.jsx',
+  '/tictactoe/': 'src/pages/TicTacToe.jsx',
+  '/connect4/': 'src/pages/Connect4.jsx',
+  '/2048/': 'src/pages/Game2048.jsx',
+  '/snake/': 'src/pages/Snake.jsx',
+  '/chess/': 'src/pages/Chess.jsx',
+  '/carrom/': 'src/pages/Carrom.jsx',
+  '/soccer/': 'src/pages/Soccer.jsx',
+  '/wave/': 'src/pages/Wave.jsx',
+  '/tower-defence/': 'src/pages/TowerDefence.jsx',
+}
+function routeCssLinks(urlPath) {
+  const source = ROUTE_SOURCES[urlPath === '/' ? '/' : urlPath.endsWith('/') ? urlPath : `${urlPath}/`]
+  const css = manifest[source]?.css || []
+  return css.map((href) => `<link rel="stylesheet" crossorigin href="/${href}" />`).join('\n    ')
+}
+
 const options = {
   googleSiteVerification: process.env.GOOGLE_SITE_VERIFICATION || '',
   bingSiteVerification: process.env.BING_SITE_VERIFICATION || '',
@@ -52,7 +77,10 @@ let rendered = 0
 
 for (const urlPath of paths) {
   const { html, head } = await server.render(urlPath)
-  const fullHead = server.renderHead(server.getRouteMeta(urlPath), options)
+  const cssLinks = routeCssLinks(urlPath)
+  const fullHead = [server.renderHead(server.getRouteMeta(urlPath), options), cssLinks]
+    .filter(Boolean)
+    .join('\n    ')
   const page = inject(template, html, fullHead)
   const filename = urlPath === '/' ? 'index.html' : path.join(urlPath.replace(/^\//, ''), 'index.html')
   writeRoute(urlPath, page, filename)

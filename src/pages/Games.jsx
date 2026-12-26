@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom'
+import '../styles/games.css'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
