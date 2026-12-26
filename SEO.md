@@ -44,7 +44,7 @@ prerendered `<head>` for Google/Bing and the client for analytics):
 GOOGLE_SITE_VERIFICATION=...   # HTML tag verification in Search Console
 BING_SITE_VERIFICATION=...     # msvalidate.01 in Bing Webmaster Tools
 VITE_PLAUSIBLE_DOMAIN=ahsan.foo  # enables Plausible analytics
-# optional: VITE_PLAUSIBLE_SRC=https://plausible.io/js/script.js
+# optional: VITE_PLAUSIBLE_SRC=https://plausible.io/js/script.manual.js
 ```
 
 Then:

@@ -1,9 +1,18 @@
 import { posts, getPost } from '../blog/posts'
 import { projects } from '../data/projects'
+import { getImageMeta } from '../data/imageMeta'
 
 export const SITE_URL = 'https://ahsan.foo'
 export const SITE_NAME = 'Ahsan Ahmed'
 export const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`
+
+export function getImageDimensions(src) {
+  const meta = getImageMeta(src)
+  return {
+    width: meta.width || 1200,
+    height: meta.height || 630,
+  }
+}
 
 const AUTHOR = {
   '@type': 'Person',

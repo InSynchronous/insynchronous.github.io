@@ -11,8 +11,8 @@ export default function ContactHost() {
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
-    const show = () => {
-      track('contact_open', { source: 'site' })
+    const show = (event) => {
+      track('contact_open', { source: event?.detail?.source || 'site' })
       setOpen(true)
     }
     window.addEventListener(CONTACT_EVENT, show)

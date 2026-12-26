@@ -1,4 +1,4 @@
-import { SITE_URL } from './metadata'
+import { SITE_URL, getImageDimensions } from './metadata'
 
 function escapeHtml(value) {
   return String(value)
@@ -9,6 +9,7 @@ function escapeHtml(value) {
 }
 
 export function renderHead(meta, options = {}) {
+  const image = getImageDimensions(meta.image)
   const verification = []
   if (options.googleSiteVerification) {
     verification.push(
@@ -32,8 +33,8 @@ export function renderHead(meta, options = {}) {
     `<meta property="og:description" content="${escapeHtml(meta.description)}" />`,
     `<meta property="og:type" content="${meta.type || 'website'}" />`,
     `<meta property="og:image" content="${escapeHtml(meta.image)}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:width" content="${image.width}" />`,
+    `<meta property="og:image:height" content="${image.height}" />`,
     `<meta property="og:image:alt" content="${escapeHtml(meta.imageAlt || meta.title)}" />`,
     ...(meta.canonical ? [`<meta property="og:url" content="${escapeHtml(meta.canonical)}" />`] : []),
     `<meta name="twitter:card" content="summary_large_image" />`,

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
-import { getRouteMeta } from '../seo/metadata'
+import { getRouteMeta, getImageDimensions } from '../seo/metadata'
 import { trackPageview } from '../analytics'
 
 function setMeta(selector, attrs) {
@@ -30,6 +30,7 @@ export default function SeoManager() {
     trackPageview(pathname)
     const meta = getRouteMeta(pathname)
     const fullTitle = meta.title
+    const image = getImageDimensions(meta.image)
     document.title = fullTitle
 
     setMeta('meta[name="description"]', { name: 'description', content: meta.description })
@@ -41,6 +42,14 @@ export default function SeoManager() {
     setMeta('meta[property="og:description"]', { property: 'og:description', content: meta.description })
     setMeta('meta[property="og:type"]', { property: 'og:type', content: meta.type })
     setMeta('meta[property="og:image"]', { property: 'og:image', content: meta.image })
+    setMeta('meta[property="og:image:width"]', {
+      property: 'og:image:width',
+      content: String(image.width),
+    })
+    setMeta('meta[property="og:image:height"]', {
+      property: 'og:image:height',
+      content: String(image.height),
+    })
     setMeta('meta[property="og:image:alt"]', { property: 'og:image:alt', content: meta.imageAlt || fullTitle })
     setMeta('meta[name="twitter:card"]', { name: 'twitter:card', content: 'summary_large_image' })
     setMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: fullTitle })

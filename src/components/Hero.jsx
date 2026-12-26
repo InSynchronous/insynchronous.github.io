@@ -4,13 +4,11 @@ import Reveal from './Reveal'
 import ErrorBoundary from './ErrorBoundary'
 import { GITHUB_URL } from './ContactModal'
 import { CONTACT_EVENT } from '../utils/navigation'
-import { track } from '../analytics'
 
 const Scene = lazy(() => import('./Scene'))
 
 function fireContact() {
-  track('contact_open', { source: 'hero' })
-  window.dispatchEvent(new CustomEvent(CONTACT_EVENT))
+  window.dispatchEvent(new CustomEvent(CONTACT_EVENT, { detail: { source: 'hero' } }))
 }
 
 export default function Hero() {
@@ -113,7 +111,7 @@ export default function Hero() {
             <div>
               <dt>PCBs manufactured</dt>
               <dd>
-                <Link to="/neural/">15</Link>
+                <a href="/neural/">15</a>
               </dd>
             </div>
             <div>

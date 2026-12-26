@@ -15,7 +15,7 @@ export default function Navbar() {
   const locationKey = `${location.pathname}${location.search}${location.hash}`
   const open = openPath === locationKey
   const onBlog = location.pathname.startsWith('/blog')
-  const onGames = location.pathname.startsWith('/games') || location.pathname === '/'
+  const onGames = location.pathname.startsWith('/games')
   const onProjects = location.pathname.startsWith('/projects')
   const onHome = location.pathname === '/'
 

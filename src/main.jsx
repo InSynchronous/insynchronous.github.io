@@ -3,6 +3,7 @@ import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import { initAnalytics } from './analytics.js'
+import { isKnownPath } from './seo/metadata.js'
 import './index.css'
 
 // GitHub Pages serves static files with no SPA fallback. Every public route is
@@ -36,9 +37,15 @@ const tree = (
 )
 
 // Game engines seed random state in initializers; let them render fresh on
-// the client instead of hydrating mismatched random boards. Every other route
-// hydrates the prerendered HTML.
-if (root.hasChildNodes() && !isGameRoute && !window.location.search) {
+// the client instead of hydrating mismatched random boards. Unknown paths get
+// the prerendered 404 shell, so render client-side instead of hydrating.
+const hasPrerenderedMarkup = root.firstElementChild !== null
+const canHydrate =
+  hasPrerenderedMarkup &&
+  !isGameRoute &&
+  !window.location.search &&
+  isKnownPath(window.location.pathname)
+if (canHydrate) {
   hydrateRoot(root, tree)
 } else {
   createRoot(root).render(tree)

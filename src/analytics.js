@@ -1,6 +1,7 @@
 // Privacy-friendly analytics hook. Set VITE_PLAUSIBLE_DOMAIN at build time
-// (e.g. ahsan.foo) to enable Plausible pageviews and custom events. When the
-// variable is unset no third-party script or network request is made.
+// (e.g. ahsan.foo) to enable Plausible pageviews and custom events. The manual
+// script disables Plausible's automatic pageview so SeoManager reports every
+// route exactly once. When the variable is unset no script or request is made.
 const domain = import.meta.env.VITE_PLAUSIBLE_DOMAIN
 
 export function initAnalytics() {
@@ -16,7 +17,7 @@ export function initAnalytics() {
   script.defer = true
   script.dataset.analytics = 'plausible'
   script.dataset.domain = domain
-  script.src = import.meta.env.VITE_PLAUSIBLE_SRC || 'https://plausible.io/js/script.js'
+  script.src = import.meta.env.VITE_PLAUSIBLE_SRC || 'https://plausible.io/js/script.manual.js'
   document.head.appendChild(script)
   document.addEventListener('click', (e) => {
     const link = e.target instanceof Element ? e.target.closest('a[href^="http"]') : null

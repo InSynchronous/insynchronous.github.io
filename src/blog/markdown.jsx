@@ -4,6 +4,7 @@
 // fenced code blocks, unordered/ordered lists, blockquotes, tables, hr.
 import { Link } from 'react-router-dom'
 import { getImageMeta } from '../data/imageMeta'
+import { isKnownPath } from '../seo/metadata'
 
 function slugify(text) {
   return text
@@ -55,10 +56,14 @@ function renderInline(text, prefix) {
             <a key={key} href={href} target="_blank" rel="noreferrer">
               {mt[1]}
             </a>
-          ) : (
+          ) : isKnownPath(href) ? (
             <Link key={key} to={href}>
               {mt[1]}
             </Link>
+          ) : (
+            <a key={key} href={href}>
+              {mt[1]}
+            </a>
           ),
         )
       } else out.push(tok)

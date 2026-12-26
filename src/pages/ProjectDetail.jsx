@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
+import NotFound from './NotFound'
 import { projects } from '../data/projects'
 import { getImageMeta } from '../data/imageMeta'
 
@@ -9,22 +10,7 @@ export default function ProjectDetail() {
   const { slug } = useParams()
   const project = projects.find((p) => p.slug === slug)
 
-  if (!project) {
-    return (
-      <>
-        <Navbar />
-        <main className="page">
-          <div className="wrap" style={{ padding: '6rem 0' }}>
-            <h1 className="page-title">Project not found</h1>
-            <p className="page-sub">
-              <Link to="/projects/">← Back to all projects</Link>
-            </p>
-          </div>
-        </main>
-        <Footer />
-      </>
-    )
-  }
+  if (!project) return <NotFound />
 
   const dims = getImageMeta(project.image)
   const index = projects.findIndex((p) => p.slug === project.slug)

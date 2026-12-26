@@ -41,7 +41,7 @@ export default function Footer() {
                 <Link to="/games/">Games</Link>
               </li>
               <li>
-                <Link to="/neural/">Neural network demo</Link>
+                <a href="/neural/">Neural network demo</a>
               </li>
               <li>
                 <Link to="/horn/">Gabriel&apos;s horn</Link>
