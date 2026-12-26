@@ -57,7 +57,7 @@ export default function Hero() {
       navigate('/games/')
     } else if (a === 'ahsan' && b === '14' && c === 'ahmed') {
       history.current = []
-      window.location.assign('https://github.com/InSynchronous/quizletbutfree')
+      window.location.assign('https://quizzy.ahsan.foo/')
     }
   }
 
