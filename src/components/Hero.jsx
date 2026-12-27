@@ -74,7 +74,7 @@ export default function Hero() {
         <Reveal immediate>
           <p className="kicker">
             <span className="kicker-rule" />
-            SF Bay Area — embedded systems &amp; aerospace
+            SF Bay Area — embedded systems, robotics &amp; aerospace
           </p>
         </Reveal>
         <Reveal delay={0.08} immediate>

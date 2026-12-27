@@ -1338,9 +1338,16 @@
   gap: 1.25rem;
 }
 
-.g-card {
+.gallery-grid > .reveal {
   display: flex;
   flex-direction: column;
+}
+
+.g-card {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  height: 100%;
   border: 1px solid var(--line);
   border-radius: 6px;
   overflow: hidden;
@@ -1354,7 +1361,10 @@
 }
 
 .g-thumb {
+  display: block;
   width: 100%;
+  height: auto;
+  flex-shrink: 0;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-bottom: 1px solid var(--line-soft);
@@ -1414,7 +1424,6 @@
   font-size: 0.75rem;
   color: var(--faint);
   border-top: 1px solid var(--line-soft);
-  margin-top: 1rem;
 }
 
 .g-card:hover .g-foot {

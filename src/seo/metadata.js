@@ -83,7 +83,7 @@ const STATIC_META = {
   '/': {
     title: 'Ahsan Ahmed — Embedded Systems, Robotics & Aerospace Portfolio',
     description:
-      'Ahsan Ahmed builds STM32 flight computers, drones, PCBs, C++ rendering engines, and open-source software in the SF Bay Area.',
+      'Ahsan Ahmed builds STM32 flight computers, drones, PCBs, robotics control systems, C++ rendering engines, and open-source software in the SF Bay Area.',
     jsonLd: [
       AUTHOR,
       {
@@ -129,6 +129,7 @@ const STATIC_META = {
     title: 'Games',
     description:
       'Browser games by Ahsan Ahmed: peer-to-peer chess, tic-tac-toe, Connect 4 and carrom, plus soccer, tower defence, 2048, Snake, Wave, and blackjack.',
+    noindex: true,
     jsonLd: [
       {
         '@type': 'CollectionPage',
@@ -159,6 +160,7 @@ const STATIC_META = {
 for (const [route, meta] of Object.entries(GAME_META)) {
   STATIC_META[route] = {
     ...meta,
+    noindex: true,
     jsonLd: [
       {
         '@type': 'WebApplication',
@@ -200,7 +202,7 @@ export function getRouteMeta(pathname) {
       image: DEFAULT_IMAGE,
       imageAlt: `${SITE_NAME} — embedded systems, robotics, and aerospace`,
       type: 'website',
-      noindex: false,
+      noindex: Boolean(staticMeta.noindex),
       jsonLd: [{ '@context': 'https://schema.org', '@graph': staticMeta.jsonLd }],
     }
   }
@@ -294,22 +296,26 @@ export function isKnownPath(pathname) {
   return Boolean(projectMatch && projects.find((p) => p.slug === projectMatch[1]))
 }
 
+// Indexable routes: these are prerendered and listed in sitemap.xml.
 export function getPrerenderPaths() {
   return [
     '/',
     '/blog/',
     '/projects/',
-    '/games/',
     '/horn/',
-    ...Object.keys(GAME_META).map((p) => `${p}/`),
     ...posts.filter((p) => !p.draft).map((p) => `/blog/${p.slug}/`),
     ...projects.map((p) => `/projects/${p.slug}/`),
   ]
 }
 
+// Hidden games hub and game pages: prerendered so direct loads work, marked
+// noindex, and left out of sitemap.xml and site navigation.
+export function getSecretPaths() {
+  return ['/games/', ...Object.keys(GAME_META).map((p) => `${p}/`)]
+}
+
 export function getStaticAppPages() {
   return [
-    { path: '/blackjack/', title: 'Blackjack — Ahsan Ahmed', description: 'Single-player blackjack against the dealer. Six decks, dealer stands on all 17s, blackjack pays 3:2.', lastmod: '2026-12-25' },
     { path: '/neural/', title: 'MNIST Neural Network — Ahsan Ahmed', description: 'An animated black-and-white walkthrough of a real MNIST convolutional neural network: kernels, feature maps, flattening, and dense layers.', lastmod: '2026-12-25' },
   ]
 }

@@ -73,9 +73,10 @@ function inject(html, body, head) {
 }
 
 const paths = server.getPrerenderPaths()
+const secretPaths = server.getSecretPaths()
 let rendered = 0
 
-for (const urlPath of paths) {
+for (const urlPath of [...paths, ...secretPaths]) {
   const { html, head } = await server.render(urlPath)
   const cssLinks = routeCssLinks(urlPath)
   const fullHead = [server.renderHead(server.getRouteMeta(urlPath), options), cssLinks]

@@ -66,6 +66,10 @@ Then:
 - Tags link to `/blog/?tag=<tag>` filter views; the canonical URL for all of
   them is `/blog/`.
 - Project filters (`/projects/?stack=<slug>`) canonicalize to `/projects/`.
+- Games are a hidden easter egg (the hero name sequence opens `/games/`).
+  `/games/`, the individual game routes, and `/blackjack/` are prerendered
+  with `noindex`, omitted from `sitemap.xml`, and kept out of the navbar,
+  footer, and other public pages.
 
 ## Verification
 
