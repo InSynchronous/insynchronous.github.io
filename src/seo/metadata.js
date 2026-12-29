@@ -4,7 +4,7 @@ import { getImageMeta } from '../data/imageMeta'
 
 export const SITE_URL = 'https://ahsan.foo'
 export const SITE_NAME = 'Ahsan Ahmed'
-export const DEFAULT_IMAGE = `${SITE_URL}/og-image.png`
+export const DEFAULT_IMAGE = `${SITE_URL}/og-image.png?v=2`
 
 export function getImageDimensions(src) {
   const meta = getImageMeta(src)
