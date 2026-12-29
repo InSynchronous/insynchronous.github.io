@@ -1108,6 +1108,7 @@
 }
 
 .post-nav-next {
+  grid-column: 2;
   text-align: right;
   align-items: flex-end;
 }
@@ -1611,6 +1612,7 @@
   }
 
   .post-nav-next {
+    grid-column: auto;
     text-align: left;
     align-items: flex-start;
   }
