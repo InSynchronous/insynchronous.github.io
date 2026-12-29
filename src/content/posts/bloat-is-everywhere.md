@@ -1,7 +1,7 @@
 ---
 title: Make Native Apps Great Again: Electron bloat and native rewrites
 date: 2026-12-09
-summary: Electron apps eat RAM and disk. Why native C++, Rust, and AI-assisted rewrites may finally make fast desktop software normal again.
+summary: I'm tired of Electron apps eating 8GB of RAM to render a button. Now that AI makes native rewrites cheap, maybe C++ and Rust can be the default again.
 tags: [native-apps, electron, performance]
 ---
 

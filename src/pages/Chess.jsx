@@ -80,7 +80,7 @@ const BOT_THINK_MS = {
 }
 
 function formatClock(ms) {
-  if (ms == null) return '—'
+  if (ms == null) return '-'
   const total = Math.max(0, Math.ceil(ms / 1000))
   const minutes = Math.floor(total / 60)
   const seconds = total % 60
@@ -512,7 +512,7 @@ export default function ChessGame() {
     setStatus('Waiting for your friend to join…')
     setPhase('hosting')
 
-    peer.on('open', () => setStatus('Room open — share the code.'))
+    peer.on('open', () => setStatus('Room open: share the code.'))
     peer.on('connection', (conn) => wireConnection(conn, true))
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') {
@@ -575,7 +575,7 @@ export default function ChessGame() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setStatus('Copy failed — select the code and copy manually.')
+      setStatus('Copy failed: select the code and copy manually.')
     }
   }
 

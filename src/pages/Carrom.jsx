@@ -271,7 +271,7 @@ export default function Carrom() {
   const [joinCode, setJoinCode] = useState('')
   const [netStatus, setNetStatus] = useState('')
   const [copied, setCopied] = useState(false)
-  const [message, setMessage] = useState('Your break — drag the striker, then pull back to shoot.')
+  const [message, setMessage] = useState('Your break: drag the striker, then pull back to shoot.')
   const [power, setPower] = useState(0)
   const [ui, setUi] = useState(null)
 
@@ -352,8 +352,8 @@ export default function Carrom() {
     gameRef.current = createGame()
     setMessage(
       nextMode === 'bot'
-        ? 'Your break — drag the striker, then pull back to shoot.'
-        : 'White breaks — drag the striker, then pull back to shoot.',
+        ? 'Your break: drag the striker, then pull back to shoot.'
+        : 'White breaks: drag the striker, then pull back to shoot.',
     )
     syncUi()
     requestAnimationFrame(draw)
@@ -428,7 +428,7 @@ export default function Carrom() {
       applySnapshot(game, msg.snapshot)
       aimRef.current = null
       setPower(0)
-      setMessage(msg.message || 'New game — White breaks.')
+      setMessage(msg.message || 'New game: White breaks.')
       syncUi()
       draw()
     } else if (msg.type === 'resetRequest' && host) {
@@ -436,7 +436,7 @@ export default function Carrom() {
       connRef.current?.send({
         type: 'reset',
         snapshot: snapshotGame(gameRef.current),
-        message: 'New game — White breaks.',
+        message: 'New game: White breaks.',
       })
     }
   }
@@ -452,14 +452,14 @@ export default function Carrom() {
       setPower(0)
       lastSentPlaceRef.current = null
       if (host) {
-        setMessage('Friend joined — you break as White.')
+        setMessage('Friend joined: you break as White.')
         conn.send({
           type: 'state',
           snapshot: snapshotGame(gameRef.current),
-          message: 'Connected — White breaks.',
+          message: 'Connected: White breaks.',
         })
       } else {
-        setMessage('Connected — waiting for White to break.')
+        setMessage('Connected: waiting for White to break.')
       }
       syncUi()
       draw()
@@ -488,7 +488,7 @@ export default function Carrom() {
     setNetPhase('hosting')
 
     peer.on('open', () => {
-      setNetStatus('Room open — share the code.')
+      setNetStatus('Room open: share the code.')
     })
     peer.on('connection', (conn) => {
       wireConnection(conn, true)
@@ -556,7 +556,7 @@ export default function Carrom() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setNetStatus('Copy failed — select the code and copy manually.')
+      setNetStatus('Copy failed: select the code and copy manually.')
     }
   }
 
@@ -579,11 +579,11 @@ export default function Carrom() {
       connRef.current?.send({
         type: 'reset',
         snapshot: snapshotGame(gameRef.current),
-        message: 'New game — White breaks.',
+        message: 'New game: White breaks.',
       })
     } else {
       connRef.current?.send({ type: 'resetRequest' })
-      setMessage('New game requested — waiting for the host.')
+      setMessage('New game requested: waiting for the host.')
     }
   }
 
@@ -794,7 +794,7 @@ export default function Carrom() {
         : isMultiPlaying
           ? ui.turn === myIndex
             ? queenCoverText ?? 'Your shot: slide the striker, then pull back and release.'
-            : queenCoverText ?? `Waiting — ${turnName} to shoot.`
+            : queenCoverText ?? `Waiting: ${turnName} to shoot.`
           : mode === 'multi'
             ? 'Multiplayer: host a room or join with a code.'
             : queenCoverText ??

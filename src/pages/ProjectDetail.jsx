@@ -25,10 +25,6 @@ export default function ProjectDetail() {
             <Link to="/projects/" className="back-link">
               ← All projects
             </Link>
-            <p className="kicker">
-              <span className="kicker-rule" />
-              project
-            </p>
             <h1 className="page-title">{project.title}</h1>
             <p className="page-sub">{project.subtitle}</p>
           </Reveal>

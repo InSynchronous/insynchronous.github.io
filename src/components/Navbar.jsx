@@ -3,8 +3,8 @@ import { Link, useLocation } from 'react-router-dom'
 import { CONTACT_EVENT, scrollToId } from '../utils/navigation'
 
 const sections = [
-  { label: 'About', id: 'about', index: '01' },
-  { label: 'Toolkit', id: 'skills', index: '02' },
+  { label: 'Toolkit', id: 'skills', index: '01' },
+  { label: 'About', id: 'about', index: '02' },
   { label: 'Projects', id: 'projects', index: '03' },
 ]
 

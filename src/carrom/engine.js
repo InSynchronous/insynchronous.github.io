@@ -326,9 +326,9 @@ export function resolveShot(state) {
     if (penalty) {
       state.scores[player] -= POINTS[penalty.type]
       placeAtCentre(state, penalty)
-      messages.push(`Foul — striker pocketed. A ${penalty.type} coin comes back as penalty.`)
+      messages.push(`Foul: striker pocketed. A ${penalty.type} coin comes back as penalty.`)
     } else {
-      messages.push('Foul — striker pocketed. Turn passes over.')
+      messages.push('Foul: striker pocketed. Turn passes over.')
     }
     setupNextShot(state, 1 - player)
     return messages.join(' ')
@@ -346,7 +346,7 @@ export function resolveShot(state) {
   }
   if (own.length > 0) {
     continueTurn = true
-    messages.push(`${own.length} coin${own.length > 1 ? 's' : ''} pocketed — shoot again.`)
+    messages.push(`${own.length} coin${own.length > 1 ? 's' : ''} pocketed: shoot again.`)
   }
   if (opponents.length > 0) {
     messages.push(
@@ -364,7 +364,7 @@ export function resolveShot(state) {
       const queenPiece = state.pieces.find((p) => p.type === 'queen')
       placeAtCentre(state, queenPiece)
       state.pendingQueen = null
-      messages.push('Queen not covered — she returns to the centre.')
+      messages.push('Queen not covered: she returns to the centre.')
     }
   }
   if (queen) {
@@ -376,7 +376,7 @@ export function resolveShot(state) {
     } else {
       state.pendingQueen = player
       continueTurn = true
-      messages.push('Queen pocketed — pocket one of your coins next shot to cover her.')
+      messages.push('Queen pocketed: pocket one of your coins next shot to cover her.')
     }
   }
   // Win: first to clear their own coins (queen must be resolved first).

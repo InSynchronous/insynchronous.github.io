@@ -22,7 +22,8 @@ const AUTHOR = {
     'https://github.com/InSynchronous',
     'https://www.linkedin.com/in/ahsan-ahmed-646664371/',
   ],
-  jobTitle: 'Embedded Systems & Aerospace Engineer',
+  jobTitle: 'Aerospace, Simulation, Robotics & Graphics Programmer',
+  email: 'me@ahsan.foo',
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'SF Bay Area',
@@ -81,14 +82,14 @@ const GAME_META = {
 
 const STATIC_META = {
   '/': {
-    title: 'Ahsan Ahmed — Embedded Systems, Robotics & Aerospace Portfolio',
+    title: 'Ahsan Ahmed | Aerospace, Simulation, Robotics, Graphics Programming, Circuit design',
     description:
-      'Ahsan Ahmed builds STM32 flight computers, drones, PCBs, robotics control systems, C++ rendering engines, and open-source software in the SF Bay Area.',
+      'Ahsan Ahmed works on aerospace, simulation, robotics, graphics programming, and circuit design in the SF Bay Area. Projects include OrbitalX, UltraHawk, Ballistic, and open-source software.',
     jsonLd: [
       AUTHOR,
       {
         '@type': 'WebSite',
-        name: `${SITE_NAME} — Portfolio`,
+        name: `${SITE_NAME} | Portfolio`,
         url: `${SITE_URL}/`,
         author: { '@type': 'Person', name: SITE_NAME },
       },
@@ -97,11 +98,11 @@ const STATIC_META = {
   '/blog': {
     title: 'Blog',
     description:
-      'Build notes on embedded systems, C++, graphics engines, AI agents, networking, and software performance by Ahsan Ahmed.',
+      'Writing on AI, C++, graphics programming, native desktop apps, and homelabbing by Ahsan Ahmed.',
     jsonLd: [
       {
         '@type': 'Blog',
-        name: `${SITE_NAME} — Blog`,
+        name: `${SITE_NAME} | Blog`,
         url: `${SITE_URL}/blog/`,
         author: { '@type': 'Person', name: SITE_NAME },
       },
@@ -114,7 +115,7 @@ const STATIC_META = {
     jsonLd: [
       {
         '@type': 'CollectionPage',
-        name: `${SITE_NAME} — Projects`,
+        name: `${SITE_NAME} | Projects`,
         url: `${SITE_URL}/projects/`,
         about: projects.map((p) => ({
           '@type': 'CreativeWork',
@@ -133,7 +134,7 @@ const STATIC_META = {
     jsonLd: [
       {
         '@type': 'CollectionPage',
-        name: `${SITE_NAME} — Games`,
+        name: `${SITE_NAME} | Games`,
         url: `${SITE_URL}/games/`,
       },
     ],
@@ -145,7 +146,7 @@ const STATIC_META = {
     jsonLd: [
       {
         '@type': 'WebPage',
-        name: "Gabriel's Horn — Ahsan Ahmed",
+        name: "Gabriel's Horn | Ahsan Ahmed",
         url: `${SITE_URL}/horn/`,
         mainEntity: {
           '@type': 'Thing',
@@ -164,7 +165,7 @@ for (const [route, meta] of Object.entries(GAME_META)) {
     jsonLd: [
       {
         '@type': 'WebApplication',
-        name: `${meta.title} — Ahsan Ahmed`,
+        name: `${meta.title} | Ahsan Ahmed`,
         url: `${SITE_URL}${route}/`,
         description: meta.description,
         applicationCategory: 'GameApplication',
@@ -196,11 +197,11 @@ export function getRouteMeta(pathname) {
       title:
         path === '/'
           ? staticMeta.title
-          : `${staticMeta.title} — ${SITE_NAME}`,
+          : `${staticMeta.title} | ${SITE_NAME}`,
       description: staticMeta.description,
       canonical: canonicalFor(path),
       image: DEFAULT_IMAGE,
-      imageAlt: `${SITE_NAME} — embedded systems, robotics, and aerospace`,
+      imageAlt: `${SITE_NAME}: aerospace, simulation, robotics, graphics programming, circuit design`,
       type: 'website',
       noindex: Boolean(staticMeta.noindex),
       jsonLd: [{ '@context': 'https://schema.org', '@graph': staticMeta.jsonLd }],
@@ -212,7 +213,7 @@ export function getRouteMeta(pathname) {
     const post = getPost(blogMatch[1])
     if (post) {
       return {
-        title: `${post.title} — ${SITE_NAME}`,
+        title: `${post.title} | ${SITE_NAME}`,
         description: post.summary,
         canonical: canonicalFor(path),
         image: DEFAULT_IMAGE,
@@ -251,7 +252,7 @@ export function getRouteMeta(pathname) {
         ? project.image
         : `${SITE_URL}/${project.image.replace(/^\//, '')}`
       return {
-        title: `${project.title} — ${SITE_NAME}`,
+        title: `${project.title} | ${SITE_NAME}`,
         description: project.description,
         canonical: canonicalFor(path),
         image,
@@ -276,7 +277,7 @@ export function getRouteMeta(pathname) {
   }
 
   return {
-    title: `Page not found — ${SITE_NAME}`,
+    title: `Page not found | ${SITE_NAME}`,
     description: 'The page you were looking for could not be found.',
     canonical: '',
     image: DEFAULT_IMAGE,
@@ -316,6 +317,6 @@ export function getSecretPaths() {
 
 export function getStaticAppPages() {
   return [
-    { path: '/neural/', title: 'MNIST Neural Network — Ahsan Ahmed', description: 'An animated black-and-white walkthrough of a real MNIST convolutional neural network: kernels, feature maps, flattening, and dense layers.', lastmod: '2026-12-25' },
+    { path: '/neural/', title: 'MNIST Neural Network | Ahsan Ahmed', description: 'An animated black-and-white walkthrough of a real MNIST convolutional neural network: kernels, feature maps, flattening, and dense layers.', lastmod: '2026-12-25' },
   ]
 }

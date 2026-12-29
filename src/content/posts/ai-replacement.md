@@ -1,7 +1,7 @@
 ---
 title: AI replacement: will AI replace engineers, or become the great equalizer?
 date: 2026-12-09
-summary: AI can automate whole jobs, but the same tools may equalize opportunity. Notes on engineers, intellectual work, and who actually benefits.
+summary: AI can do your whole job, and pretending it can't won't save you. I think it's the great equalizer: one person with an idea can now do the work of an entire team.
 tags: [ai, jobs, software-engineering]
 ---
 

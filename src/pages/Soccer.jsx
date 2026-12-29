@@ -576,11 +576,11 @@ export default function Soccer() {
 
               <p className="carrom-rules">
                 Press and drag: your controlled player (gold ring) runs
-                toward your pointer — farther away sprints, and the ball
+                toward your pointer; farther away sprints, and the ball
                 rides just ahead of you while you dribble. Let go to kick
                 or pass in the flick direction, harder the bigger the
                 flick (a plain click never launches it). Flick toward a
-                teammate and they run onto the pass (green ring) — you
+                teammate and they run onto the pass (green ring). You
                 instantly take control of them when they trap it. Loose
                 balls are chased to their intercept point by the nearest
                 players on both teams, and you always control the teammate

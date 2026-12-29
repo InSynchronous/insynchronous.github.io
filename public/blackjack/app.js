@@ -133,7 +133,7 @@ function canBet() {
 }
 
 function formatHand(cards) {
-  if (!cards.length) return '—'
+  if (!cards.length) return '-'
   const value = handValue(cards)
   if (isBlackjack(cards)) return 'Blackjack'
   if (value.bust) return `Bust (${value.total})`
@@ -197,7 +197,7 @@ function render() {
   const bettable = canBet()
 
   els.bankroll.textContent = state.bankroll.toLocaleString('en-US')
-  els.record.textContent = `${state.wins}–${state.losses}–${state.pushes}`
+  els.record.textContent = `${state.wins}-${state.losses}-${state.pushes}`
   els.blackjacks.textContent = String(state.blackjacks)
   els.shoeCount.textContent = String(shoe.length)
   els.betValue.textContent = state.bet.toLocaleString('en-US')

@@ -33,7 +33,7 @@ test('static standalone pages expose canonical metadata and valid links', () => 
 
   const neural = fs.readFileSync('public/neural/index.html', 'utf8')
   assert.ok(neural.includes('rel="canonical" href="https://ahsan.foo/neural/"'))
-  assert.ok(neural.includes('MNIST Neural Network — Ahsan Ahmed'))
+  assert.ok(neural.includes('MNIST Neural Network | Ahsan Ahmed'))
   assert.ok(!neural.includes('fonts.googleapis.com'))
   assert.ok(neural.includes('defer src="model.js"'))
 })

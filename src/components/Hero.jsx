@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Reveal from './Reveal'
 import ErrorBoundary from './ErrorBoundary'
+import Skills from './Skills'
 import { GITHUB_URL } from './ContactModal'
 import { CONTACT_EVENT } from '../utils/navigation'
 
@@ -14,7 +15,42 @@ function fireContact() {
 export default function Hero() {
   const navigate = useNavigate()
   const history = useRef([])
+  const innerRef = useRef(null)
   const [showScene, setShowScene] = useState(false)
+
+  // Fade and drift the hero copy slower than the scroll so the first screen
+  // hands off to About instead of just sliding away.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const inner = innerRef.current
+    if (!inner) return
+    const reduce =
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+    let frame = 0
+    const update = () => {
+      frame = 0
+      const y = window.scrollY
+      const vh = window.innerHeight || 1
+      const progress = Math.min(y / vh, 1)
+      inner.style.transform = `translate3d(0, ${(y * 0.18).toFixed(1)}px, 0)`
+      inner.style.opacity = `${Math.max(0, 1 - progress * 1.15).toFixed(3)}`
+    }
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update)
+    }
+    update()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll)
+    return () => {
+      if (frame) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      inner.style.transform = ''
+      inner.style.opacity = ''
+    }
+  }, [])
 
   // Defer the WebGL scene until after hydration/first paint, and skip it for
   // reduced-motion or save-data visitors so decorative 3D never competes
@@ -70,11 +106,11 @@ export default function Hero() {
           </Suspense>
         </ErrorBoundary>
       )}
-      <div className="wrap hero-inner">
+      <div className="wrap hero-inner" ref={innerRef}>
         <Reveal immediate>
           <p className="kicker">
             <span className="kicker-rule" />
-            SF Bay Area — embedded systems, robotics &amp; aerospace
+            SF Bay Area
           </p>
         </Reveal>
         <Reveal delay={0.08} immediate>
@@ -85,8 +121,8 @@ export default function Hero() {
         </Reveal>
         <Reveal delay={0.16} immediate>
           <p className="lede">
-            <span className="secret-word" onClick={() => secret('14')}>14</span>. Builds
-            systems that sense, think, and act.
+            <span className="secret-word" onClick={() => secret('14')}>14</span>.
+            Aerospace, Simulation, Robotics, Graphics Programming, Circuit design.
           </p>
         </Reveal>
         <Reveal delay={0.24} immediate>
@@ -110,20 +146,23 @@ export default function Hero() {
           <dl className="hero-meta">
             <div>
               <dt>PCBs manufactured</dt>
-              <dd>
-                <a href="/neural/">15</a>
-              </dd>
+              <dd>15</dd>
             </div>
             <div>
               <dt>Currently</dt>
               <dd>
-                <a href={GITHUB_URL} target="_blank" rel="noreferrer">
-                  UltraHawk ↗
+                <a
+                  href={`${GITHUB_URL}/OrbitalX`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  OrbitalX ↗
                 </a>
               </dd>
             </div>
           </dl>
         </Reveal>
+        <Skills />
       </div>
     </section>
   )

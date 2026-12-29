@@ -1,17 +1,12 @@
 import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
-import ErrorBoundary from './ErrorBoundary'
-import GabrielsHorn from './GabrielsHorn'
 
 const specs = [
-  { term: 'Location', detail: 'SF Bay Area, California' },
-  { term: 'Age', detail: '14 — high-school student' },
-  { term: 'Focus', detail: 'Embedded systems, robotics, aerospace GNC, agent tooling' },
   {
-    term: 'Work',
-    detail: 'Circuit design, PCB layout, firmware, control algorithms',
+    term: 'Focus',
+    detail: 'Aerospace, Simulation, Robotics, Graphics Programming, Circuit design',
   },
-  { term: 'Currently', detail: 'UltraHawk flight computer + ground station' },
+  { term: 'Currently', detail: 'OrbitalX spacecraft sim' },
 ]
 
 export default function About() {
@@ -20,42 +15,36 @@ export default function About() {
       <div className="wrap">
         <Reveal>
           <div className="section-head">
-            <span className="section-index">01</span>
+            <span className="section-index">02</span>
             <h2 className="section-title">About</h2>
             <span className="section-rule" aria-hidden="true" />
           </div>
         </Reveal>
 
         <div className="about-grid">
-          <Reveal delay={0.08}>
+          <Reveal delay={0.08} variant="left">
             <div className="prose">
               <p>
-                I&apos;m Ahsan Ahmed. I&apos;m 14, live in the SF Bay Area, and
-                build systems that sense, think, and act: flight computers,
-                drones, agent tooling, and graphics engines.
+                I&apos;m Ahsan Ahmed. I&apos;m 14 and live in the SF Bay Area.
+                I build flight computers, the firmware and control loops that
+                run on them, and graphics and simulation code.
               </p>
               <p>
-                I do the whole stack for those: circuit design, PCB layout,
-                firmware, control loops. Sensors in, actuators out, and the
-                control code that keeps the machine from falling over.
+                Right now I&apos;m working on an orbital simulation with
+                satellite paths, maneuvers, and rendered camera views. I&apos;ve
+                also built a 2-layer STM32-H7 flight computer for an autonomous
+                drone and its ground station, handling circuit design, PCB
+                layout, firmware, SPI IMU bring-up, sensor fusion, and the
+                stabilization loop.
               </p>
               <p>
-                Everything is open source. When something works or breaks, I
-                write it down in the <Link to="/blog/">blog</Link>.
+                Everything is on GitHub. I also write heavily in my{' '}
+                <Link to="/blog/">blog</Link> for fun.
               </p>
-              <Link
-                className="horn-secret"
-                to="/horn/"
-                aria-label="Gabriel's horn"
-              >
-                <ErrorBoundary>
-                  <GabrielsHorn />
-                </ErrorBoundary>
-              </Link>
             </div>
           </Reveal>
 
-          <Reveal delay={0.16}>
+          <Reveal delay={0.16} variant="right">
             <dl className="spec">
               {specs.map(({ term, detail }) => (
                 <div className="spec-row" key={term}>

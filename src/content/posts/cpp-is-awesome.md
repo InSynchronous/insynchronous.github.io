@@ -1,7 +1,7 @@
 ---
 title: C++ is awesome: from pretending to know C to a raytracer and voxel engine
 date: 2026-12-10
-summary: How I went from faking C knowledge to writing a CPU raytracer and a voxel engine, and why C++ remains fun for recreational programming.
+summary: C++ is like really really really good. I went from pretending to know C to writing a CPU raytracer and a multithreaded voxel engine, and it made programming fun again.
 tags: [c++, graphics, programming]
 ---
 

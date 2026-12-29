@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 /* ============================================================
-   MNIST / NEURAL NETWORK — duotone storyboard
+   MNIST / NEURAL NETWORK - duotone storyboard
    ============================================================ */
 (() => {
   "use strict";
@@ -732,10 +732,10 @@
   }
 
   function resetPrediction() {
-    predDigit.textContent = "—";
-    confValue.textContent = "—";
-    runner.textContent = "—";
-    verdict.textContent = "—";
+    predDigit.textContent = "-";
+    confValue.textContent = "-";
+    runner.textContent = "-";
+    verdict.textContent = "-";
     verdict.className = "";
   }
 
@@ -768,7 +768,7 @@
     hasInput = false;
     activeSample = -1;
     syncSampleHighlight();
-    sampleLabel.textContent = "—";
+    sampleLabel.textContent = "-";
     PROBS_NOW.fill(0);
     H1.fill(0);
     H2.fill(0);
@@ -1088,7 +1088,7 @@
   function boot() {
     statParams.textContent = PARAMS.toLocaleString("en-US");
     statAcc.textContent = (TEST_ACC * 100).toFixed(1) + "%";
-    statLatency.textContent = "—";
+    statLatency.textContent = "-";
     buildSamples();
     resizeStory();
     requestAnimationFrame(frame);

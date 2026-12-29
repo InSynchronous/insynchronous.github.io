@@ -1,5 +1,5 @@
 // Shared project + toolkit data. The home section, the gallery page, and
-// the toolkit terminal all read from here so filtering stays consistent.
+// the toolkit marquee all read from here so filtering stays consistent.
 //
 // Each project's `stack` lists toolkit slugs (see `toolkit` below). Clicking
 // a toolkit row sends you to /projects/?stack=<slug>, filtered to matches.
@@ -18,12 +18,24 @@ export const toolkit = [
   { name: 'stm32', tag: 'STM32-H7 firmware, SPI sensors & flight control' },
   { name: 'verilog', tag: 'RTL & digital logic' },
   { name: 'opengl', tag: 'real-time 3D, shaders & camera simulation' },
-  { name: 'bgfx', tag: 'cross-backend rendering — OrbitalX over OpenGL/Vulkan/Metal' },
+  { name: 'bgfx', tag: 'cross-backend rendering over OpenGL/Vulkan/Metal' },
   { name: 'bambu', tag: 'slicing, printing & tuning' },
   { name: 'picoctf', tag: 'CTFs & reverse engineering' },
 ]
 
 export const projects = [
+  {
+    slug: 'ballistic',
+    title: 'Ballistic platformer',
+    subtitle: 'Physics platformer & level editor',
+    description:
+      '3D platformer built around rolling balls in C++ with bgfx and ReactPhysics3D. Includes a level editor with gizmo manipulation, rigid-body physics, Blinn-Phong lighting, shadow maps, and miniaudio sound.',
+    tech: ['C++', 'bgfx', 'ReactPhysics3D', 'GLFW', 'ImGui'],
+    stack: ['c/c++', 'bgfx'],
+    url: 'https://github.com/InSynchronous/ballistic',
+    image: `${base}projects/ballistic.webp`,
+    alt: 'Ballistic level editor showing a rolling ball, checkered block, floating platforms, and a transform gizmo',
+  },
   {
     slug: 'temubot',
     title: 'TemuBot personal agent',
@@ -98,7 +110,7 @@ export const projects = [
   },
   {
     slug: 'cpu',
-    title: 'Supercomputer — 8-bit CPU',
+    title: 'Supercomputer: 8-bit CPU',
     subtitle: 'Verilog softcore on Artix-7',
     description:
       '8-bit accumulator CPU in Verilog for the Cmod A7. Sixteen instructions, sixteen registers, 128-word ROM, 256 bytes of RAM as the stack. Synthesized and running on the board.',

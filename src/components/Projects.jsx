@@ -1,11 +1,22 @@
 import { Link } from 'react-router-dom'
 import Reveal from './Reveal'
-import ShotCarousel from './ShotCarousel'
+import ErrorBoundary from './ErrorBoundary'
+import GabrielsHorn from './GabrielsHorn'
 import { projects } from '../data/projects'
 import { getImageMeta } from '../data/imageMeta'
 
-// Front page shows the four newest; the gallery has the full index.
-const featured = projects.slice(0, 4)
+// Front page shows six selected projects in a 3x2 grid; the gallery has the full index.
+const featuredSlugs = [
+  'orbitalx',
+  'temubot',
+  'ultrahawk',
+  'ballistic',
+  'cpu',
+  'rendrx',
+]
+const featured = featuredSlugs
+  .map((slug) => projects.find((p) => p.slug === slug))
+  .filter(Boolean)
 
 export default function Projects() {
   return (
@@ -16,17 +27,12 @@ export default function Projects() {
             <span className="section-index">03</span>
             <h2 className="section-title">Projects</h2>
             <span className="section-rule" aria-hidden="true" />
-            <span className="section-note">latest four</span>
           </div>
         </Reveal>
 
-        <Reveal delay={0.08}>
-          <ShotCarousel />
-        </Reveal>
-
-        <div className="gallery-grid">
+        <div className="gallery-grid gallery-grid-featured">
           {featured.map((p, i) => (
-            <Reveal key={p.slug} delay={Math.min(i * 0.05, 0.15)}>
+            <Reveal key={p.slug} delay={Math.min(i * 0.07, 0.35)}>
               <Link to={`/projects/${p.slug}/`} className="g-card">
                 <img
                   className="g-thumb"
@@ -43,7 +49,6 @@ export default function Projects() {
                   <span className="g-desc">{p.description}</span>
                   <span className="g-tech">{p.tech.join(' · ')}</span>
                   <span className="g-foot">
-                    <span>{p.stack.join(' · ')}</span>
                     <span aria-hidden="true">Details →</span>
                   </span>
                 </span>
@@ -56,6 +61,18 @@ export default function Projects() {
           <p className="more-link">
             <Link to="/projects/">Full gallery →</Link>
           </p>
+        </Reveal>
+
+        <Reveal variant="scale">
+          <Link
+            className="horn-secret"
+            to="/horn/"
+            aria-label="Gabriel's horn"
+          >
+            <ErrorBoundary>
+              <GabrielsHorn />
+            </ErrorBoundary>
+          </Link>
         </Reveal>
       </div>
     </section>

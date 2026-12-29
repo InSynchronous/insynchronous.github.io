@@ -51,10 +51,6 @@ function Loading() {
 function Broken() {
   return (
     <div className="wrap" style={{ padding: '8rem 1.5rem' }}>
-      <p className="kicker">
-        <span className="kicker-rule" />
-        error
-      </p>
       <h1 className="page-title">Something broke</h1>
       <p className="page-sub">
         Reload the page, or <a href="/">head home</a>.

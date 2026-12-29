@@ -3,7 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
 import Reveal from '../components/Reveal'
-import ShotCarousel from '../components/ShotCarousel'
 import { GITHUB_URL } from '../components/ContactModal'
 import { projects, toolkit } from '../data/projects'
 import { getImageMeta } from '../data/imageMeta'
@@ -30,19 +29,11 @@ export default function ProjectsGallery() {
       <main className="page">
         <div className="wrap">
           <Reveal immediate>
-            <p className="kicker">
-              <span className="kicker-rule" />
-              Index — {projects.length} builds
-            </p>
             <h1 className="page-title">Project gallery</h1>
             <p className="page-sub">
               Every project, filtered by what it&apos;s built with. The toolkit
               links here already filtered.
             </p>
-          </Reveal>
-
-          <Reveal delay={0.08}>
-            <ShotCarousel />
           </Reveal>
 
           <Reveal delay={0.08}>
@@ -88,7 +79,6 @@ export default function ProjectsGallery() {
                       <span className="g-desc">{p.description}</span>
                       <span className="g-tech">{p.tech.join(' · ')}</span>
                       <span className="g-foot">
-                        <span>{p.stack.join(' · ')}</span>
                         <span aria-hidden="true">Details →</span>
                       </span>
                     </span>

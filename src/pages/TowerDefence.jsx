@@ -228,7 +228,7 @@ function drawWorld(ctx, game, hoverCell, selectedType, selectedId, time) {
     ctx.textAlign = 'center'
     ctx.fillText('VICTORY!', FIELD_W / 2, FIELD_H / 2 - 16)
     ctx.font = '400 19px sans-serif'
-    ctx.fillText(`Wave ${WIN_WAVE} cleared — continue endless if you dare.`, FIELD_W / 2, FIELD_H / 2 + 22)
+    ctx.fillText(`Wave ${WIN_WAVE} cleared. Continue endless if you dare.`, FIELD_W / 2, FIELD_H / 2 + 22)
   }
   if (game.phase === 'over') {
     ctx.fillStyle = 'rgba(24, 8, 8, 0.62)'
@@ -459,10 +459,10 @@ export default function TowerDefence() {
   const statusText = ui?.phase === 'over'
     ? `Game over on wave ${ui.wave}.`
     : ui?.phase === 'won'
-      ? `Victory — wave ${WIN_WAVE} cleared!`
+      ? `Victory: wave ${WIN_WAVE} cleared!`
       : ui?.phase === 'wave'
-        ? `Wave ${ui.wave} — ${ui.enemiesLeft} enemies left${paused ? ' (paused)' : ''}.`
-        : `Build phase — place towers, then start wave ${ui ? ui.wave + 1 : 1}.`
+        ? `Wave ${ui.wave}: ${ui.enemiesLeft} enemies left${paused ? ' (paused)' : ''}.`
+        : `Build phase: place towers, then start wave ${ui ? ui.wave + 1 : 1}.`
 
   return (
     <>
@@ -569,7 +569,7 @@ export default function TowerDefence() {
 
               <p className="td-selected-info">
                 {selectedTower
-                  ? `${TOWER_TYPES[selectedTower.type].label} at ${selectedTower.col},${selectedTower.row} — sell for ${Math.floor(selectedTower.invested * SELL_REFUND_RATE)}g.`
+                  ? `${TOWER_TYPES[selectedTower.type].label} at ${selectedTower.col},${selectedTower.row}: sell for ${Math.floor(selectedTower.invested * SELL_REFUND_RATE)}g.`
                   : `${spec.label}: ${spec.cost}g · range ${spec.range} · damage ${spec.damage} · ${spec.interval}s shots${spec.splash ? ` · splash ${spec.splash}` : ''}${spec.slowFactor ? ` · slows ${Math.round((1 - spec.slowFactor) * 100)}%` : ''}`}
                 {notice ? ` ${notice}` : ''}
               </p>
@@ -603,7 +603,7 @@ export default function TowerDefence() {
               />
 
               <p className="carrom-rules">
-                Pick a tower (keys 1–4), click/tap a grass cell to build —
+                Pick a tower (keys 1-4), click/tap a grass cell to build,
                 not on the path. Dart is cheap and rapid, Cannon splashes
                 groups, Frost slows enemies down, Sniper hits hard from
                 far away. Click a placed tower to sell it for 70% back.

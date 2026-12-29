@@ -498,7 +498,7 @@ export default function Wave() {
                 One button only: press and hold (mouse, touch, space, or ↑)
                 to fly up, let go to fall. Thread the gaps, skim the rails,
                 and don&apos;t touch anything. Speed keeps rising the longer
-                you last — tap anywhere to restart instantly after a crash.
+                you last. Tap anywhere to restart instantly after a crash.
               </p>
             </div>
           </Reveal>

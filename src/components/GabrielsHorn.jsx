@@ -228,7 +228,7 @@ export default function GabrielsHorn() {
   return (
     <figure className="horn" aria-hidden="true">
       <canvas ref={ref} className="horn-canvas" />
-      <figcaption>gabriel&apos;s horn - the paradox of the limit</figcaption>
+      <figcaption>coolest analytic geometry oat btw</figcaption>
     </figure>
   )
 }

@@ -1,7 +1,7 @@
 ---
 title: Networking is fun: homelab on a student budget with WireGuard and DuckDNS
 date: 2026-12-10
-summary: Homelabbing on a student budget: WireGuard, DuckDNS, and why you do not need a rack to learn networking from home.
+summary: Homelabbing sounds like something you need a rack for. I run mine on a Raspberry Pi and an old laptop with WireGuard, DuckDNS, and port forwarding.
 tags: [networking, homelab]
 ---
 

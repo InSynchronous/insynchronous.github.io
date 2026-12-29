@@ -1,7 +1,7 @@
 ---
 title: Make GTA 7, make no mistakes: AI agent swarms and GPT-6.3 Astra
 date: 2026-12-13
-summary: AI agent swarms and Blender MCP are getting scary good. What autonomous swarms mean for game development and creative work.
+summary: AI swarm tech is getting really scary these days and 2026 has been a crazy year in perspective.
 tags: [ai, agents, gamedev]
 ---
 

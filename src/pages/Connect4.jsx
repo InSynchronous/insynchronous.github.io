@@ -175,7 +175,7 @@ export default function Connect4() {
     setStatus('Waiting for your friend to join…')
     setPhase('hosting')
 
-    peer.on('open', () => setStatus('Room open — share the code.'))
+    peer.on('open', () => setStatus('Room open: share the code.'))
     peer.on('connection', (conn) => wireConnection(conn, true))
     peer.on('error', (err) => {
       if (err.type === 'unavailable-id') {
@@ -231,7 +231,7 @@ export default function Connect4() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setStatus('Copy failed — select the code and copy manually.')
+      setStatus('Copy failed: select the code and copy manually.')
     }
   }
 
@@ -360,7 +360,7 @@ export default function Connect4() {
                         ? 'You win.'
                         : 'You lose.'
                     : myTurn
-                      ? `Your move — ${myMark === 'A' ? 'filled' : 'hollow'}`
+                      ? `Your move: ${myMark === 'A' ? 'filled' : 'hollow'}`
                       : 'Waiting for the other player'}
                 </div>
                 <div className="c4-board" role="grid" aria-label="Connect 4 board">

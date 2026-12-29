@@ -149,7 +149,7 @@ export default function TicTacToe() {
     setPhase('hosting')
 
     peer.on('open', () => {
-      setStatus('Room open — share the code.')
+      setStatus('Room open: share the code.')
     })
     peer.on('connection', (conn) => {
       wireConnection(conn, true)
@@ -212,7 +212,7 @@ export default function TicTacToe() {
       setCopied(true)
       setTimeout(() => setCopied(false), 1500)
     } catch {
-      setStatus('Copy failed — select the code and copy manually.')
+      setStatus('Copy failed: select the code and copy manually.')
     }
   }
 
@@ -334,8 +334,8 @@ export default function TicTacToe() {
                         ? 'You win.'
                         : 'You lose.'
                     : myTurn
-                      ? `Your move — ${myMark}`
-                      : `Waiting — ${myMark === 'X' ? 'O' : 'X'} to move`}
+                      ? `Your move: ${myMark}`
+                      : `Waiting: ${myMark === 'X' ? 'O' : 'X'} to move`}
                 </div>
                 <div className="ttt-board" role="grid" aria-label="Tic-tac-toe board">
                   {board.map((cell, i) => (

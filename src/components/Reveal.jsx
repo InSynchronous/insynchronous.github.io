@@ -5,7 +5,13 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
 /* reveal animation: visible by default so SSR/no-JS/above-the-fold content
    paints immediately; only elements below the fold are hidden on the client
    and revealed as they scroll into view. */
-export default function Reveal({ children, className = '', delay = 0, immediate = false }) {
+export default function Reveal({
+  children,
+  className = '',
+  delay = 0,
+  immediate = false,
+  variant = 'up',
+}) {
   const ref = useRef(null)
   const [visible, setVisible] = useState(true)
 
@@ -31,20 +37,16 @@ export default function Reveal({ children, className = '', delay = 0, immediate 
           observer.disconnect()
         }
       },
-      { threshold: 0.12 },
+      { threshold: 0.12, rootMargin: '0px 0px -8% 0px' },
     )
     observer.observe(el)
-    const failsafe = setTimeout(() => setVisible(true), 1400)
-    return () => {
-      observer.disconnect()
-      clearTimeout(failsafe)
-    }
+    return () => observer.disconnect()
   }, [immediate])
 
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? 'visible' : ''} ${className}`}
+      className={`reveal reveal-${variant} ${visible ? 'visible' : ''} ${className}`}
       style={{ transitionDelay: `${delay}s` }}
     >
       {children}

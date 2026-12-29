@@ -1,7 +1,7 @@
 ---
 title: Manipulating my pawns with an AI clone of myself
 date: 2026-12-11
-summary: Friends thought they were talking to me, but an AI clone was answering. A satire about building a DM harness trained on manipulation.
+summary: I built an AI clone that answers my Discord DMs in my voice and gave it the 48 Laws of Power. It got me invited to a friend's house.
 tags: [ai, satire]
 ---
 
