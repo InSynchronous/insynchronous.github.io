@@ -6,51 +6,51 @@ import Reveal from '../components/Reveal'
 
 const games = [
   {
-    to: '/tictactoe',
+    to: '/tictactoe/',
     title: 'Tic-tac-toe',
     note: '3×3. First to three in a row. Runs over WebRTC with a room code.',
     tags: ['peer-to-peer'],
   },
   {
-    to: '/connect4',
+    to: '/connect4/',
     title: 'Connect 4',
     note: '7×6. Drop pieces, first to four in any direction. Same room-code setup.',
     tags: ['peer-to-peer'],
   },
   {
-    to: '/chess',
+    to: '/chess/',
     title: 'Chess',
     note: '8×8. Full legal move checking, clocks from bullet to rapid. Bots, room code, or local pass-and-play.',
     tags: ['peer-to-peer'],
   },
   {
-    to: '/tower-defence',
+    to: '/tower-defence/',
     title: 'Tower Defence',
     note: 'Hold the serpentine path. Spend gold on dart, cannon, frost, and sniper towers, pop endless waves, don’t let them reach the base.',
   },
   {
-    to: '/wave',
+    to: '/wave/',
     title: 'Wave',
     note: 'Geometry Dash wave, endless. Hold to climb, release to dive. One input, rising speed, best score saved locally.',
   },
   {
-    to: '/soccer',
+    to: '/soccer/',
     title: 'Soccer',
     note: 'Hold and drag to move, run into the ball to dribble, release to flick the shot. First to five against the CPU.',
   },
   {
-    to: '/carrom',
+    to: '/carrom/',
     title: 'Carrom',
     note: 'Striker, coins, pockets. Slide the striker along the baseline, pull back to shoot, pocket your colour and cover the queen. Two players on one screen, vs the bot, or peer-to-peer with a room code.',
     tags: ['peer-to-peer'],
   },
   {
-    to: '/2048',
+    to: '/2048/',
     title: '2048',
     note: '4×4. Slide and merge matching tiles, chase 2048, keep going after you hit it. Solo, score saved locally.',
   },
   {
-    to: '/snake',
+    to: '/snake/',
     title: 'Snake',
     note: '17×17. Eat, grow, and don’t bite yourself. Arrow keys, WASD, swipe, or the on-screen pad. Solo, best score saved locally.',
   },

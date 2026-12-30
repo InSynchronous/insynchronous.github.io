@@ -60,15 +60,24 @@ export function renderHead(meta, options = {}) {
 }
 
 export function generateSitemap(paths, posts, extraPages = []) {
+  const latestPostDate = posts
+    .filter((p) => !p.draft && p.date)
+    .map((p) => p.date)
+    .sort()
+    .at(-1) || ''
   const urls = []
   for (const item of paths) {
     if (typeof item === 'string') {
       const clean = item === '/' ? '/' : item.endsWith('/') ? item : `${item}/`
       let lastmod = ''
-      const blogMatch = /^\/blog\/([^/]+)\/$/.exec(clean)
-      if (blogMatch) {
-        const post = posts.find((p) => p.slug === blogMatch[1])
-        if (post) lastmod = post.date
+      if (clean === '/blog/') {
+        lastmod = latestPostDate
+      } else {
+        const blogMatch = /^\/blog\/([^/]+)\/$/.exec(clean)
+        if (blogMatch) {
+          const post = posts.find((p) => p.slug === blogMatch[1])
+          if (post) lastmod = post.date
+        }
       }
       urls.push(
         `  <url>\n    <loc>${escapeHtml(`${SITE_URL}${clean === '/' ? '/' : clean}`)}</loc>${

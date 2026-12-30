@@ -94,7 +94,12 @@ export default function BlogPost() {
             {post.tags.length > 0 && (
               <p className="post-tags">
                 {post.tags.map((t) => (
-                  <Link key={t} to={`/blog/?tag=${encodeURIComponent(t)}`} className="blog-tag">
+                  <Link
+                    key={t}
+                    to={`/blog/?tag=${encodeURIComponent(t)}`}
+                    rel="nofollow"
+                    className="blog-tag"
+                  >
                     #{t}
                   </Link>
                 ))}

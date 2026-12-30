@@ -52,6 +52,7 @@ export default function BlogIndex() {
                 <Link
                   key={t}
                   to={`/blog/?tag=${encodeURIComponent(t)}`}
+                  rel="nofollow"
                   className={`chip${activeTag === t ? ' active' : ''}`}
                   aria-current={activeTag === t ? 'true' : undefined}
                 >

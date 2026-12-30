@@ -105,6 +105,15 @@ const STATIC_META = {
         name: `${SITE_NAME} | Blog`,
         url: `${SITE_URL}/blog/`,
         author: { '@type': 'Person', name: SITE_NAME },
+        blogPost: posts
+          .filter((p) => !p.draft)
+          .map((p) => ({
+            '@type': 'BlogPosting',
+            headline: p.title,
+            description: p.summary,
+            datePublished: p.date,
+            url: `${SITE_URL}/blog/${p.slug}/`,
+          })),
       },
     ],
   },
