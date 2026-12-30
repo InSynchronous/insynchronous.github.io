@@ -1,0 +1,33 @@
+# Ahsan Ahmed (InSynchronous)
+
+> Personal portfolio and blog of Ahsan Ahmed (`InSynchronous`), a student engineer in the SF Bay Area working on aerospace, STM32 flight computers, spacecraft simulation, robotics, C++ graphics programming, Verilog/FPGA, and PCB design.
+
+- Website: https://ahsan.foo/
+- GitHub: https://github.com/InSynchronous
+- LinkedIn: https://www.linkedin.com/in/ahsan-ahmed-646664371/
+- Email: me@ahsan.foo
+- RSS Feed: https://ahsan.foo/rss.xml
+
+## Disambiguation
+
+This is the Ahsan Ahmed based in the SF Bay Area known online as **InSynchronous**, creator of OrbitalX, UltraHawk, RendrX, Ballistic, VectorX, and TemuBot.
+
+## Projects
+
+- [OrbitalX spacecraft sim](https://ahsan.foo/projects/orbitalx/): C++ orbital analysis and simulation with bgfx, OpenGL, GLFW, satellite paths, maneuvers, and rendered camera views.
+- [UltraHawk flight computer](https://ahsan.foo/projects/ultrahawk/): 2-layer STM32-H7 flight computer PCB and firmware for an autonomous drone with SPI IMU bring-up, sensor fusion, and stabilization loop.
+- [UltraHawk ground station](https://ahsan.foo/projects/basestation/): Cross-platform C++/Qt telemetry, flight planning, and stabilization tuning dashboard.
+- [RendrX voxel engine](https://ahsan.foo/projects/rendrx/): C++ and OpenGL voxel engine with worker-thread terrain generation, deferred rendering, shadow maps, and PBR lighting.
+- [Ballistic platformer](https://ahsan.foo/projects/ballistic/): 3D rolling-ball physics platformer and level editor built in C++ with bgfx and ReactPhysics3D.
+- [TemuBot personal agent](https://ahsan.foo/projects/temubot/): Python personal AI agent running coding jobs in git worktrees via OpenCode CLI, MCP, SQLite, and Telegram.
+- [Supercomputer: 8-bit CPU](https://ahsan.foo/projects/cpu/): Verilog softcore accumulator CPU synthesized for the Artix-7 Cmod A7 FPGA.
+- [VectorX TVC simulation](https://ahsan.foo/projects/vectorx/): 6DOF Python rocket simulation with two-axis thrust-vector control and rate-limited gimbals.
+- [Raytracer](https://ahsan.foo/projects/raytracer/): Plain C++ CPU raytracer with global illumination and .OBJ import.
+- [Quizlet but free (quizzy)](https://ahsan.foo/projects/quizzy/): Static browser study app with flashcards, grammar checking, localStorage, and WebRTC.
+
+## Sections
+
+- [Projects Gallery](https://ahsan.foo/projects/)
+- [Blog](https://ahsan.foo/blog/)
+- [Gabriel's Horn Interactive Demo](https://ahsan.foo/horn/)
+- [MNIST Neural Network Visualizer](https://ahsan.foo/neural/)

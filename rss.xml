@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ahsan Ahmed | Blog</title>
+    <link>https://ahsan.foo/blog/</link>
+    <description>Writing on AI, C++, graphics programming, native desktop apps, and homelabbing by Ahsan Ahmed (InSynchronous).</description>
+    <language>en-us</language>
+    <lastBuildDate>Sun, 13 Dec 2026 12:00:00 GMT</lastBuildDate>
+    <atom:link href="https://ahsan.foo/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Make GTA 7, make no mistakes: AI agent swarms and GPT-6.3 Astra</title>
+      <link>https://ahsan.foo/blog/make-gta7-make-no-mistakes/</link>
+      <guid isPermaLink="true">https://ahsan.foo/blog/make-gta7-make-no-mistakes/</guid>
+      <pubDate>Sun, 13 Dec 2026 12:00:00 GMT</pubDate>
+      <description>AI swarm tech is getting really scary these days and 2026 has been a crazy year in perspective.</description>
+      <category>ai</category>
+      <category>agents</category>
+      <category>gamedev</category>
+    </item>
+    <item>
+      <title>Manipulating my pawns with an AI clone of myself</title>
+      <link>https://ahsan.foo/blog/manipulating-my-pawns-with-an-ai-clone-of-myself/</link>
+      <guid isPermaLink="true">https://ahsan.foo/blog/manipulating-my-pawns-with-an-ai-clone-of-myself/</guid>
+      <pubDate>Fri, 11 Dec 2026 12:00:00 GMT</pubDate>
+      <description>I built an AI clone that answers my Discord DMs in my voice and gave it the 48 Laws of Power. It got me invited to a friend's house.</description>
+      <category>ai</category>
+      <category>satire</category>
+    </item>
+    <item>
+      <title>C++ is awesome: from pretending to know C to a raytracer and voxel engine</title>
+      <link>https://ahsan.foo/blog/cpp-is-awesome/</link>
+      <guid isPermaLink="true">https://ahsan.foo/blog/cpp-is-awesome/</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <description>C++ is like really really really good. I went from pretending to know C to writing a CPU raytracer and a multithreaded voxel engine, and it made programming fun again.</description>
+      <category>c++</category>
+      <category>graphics</category>
+      <category>programming</category>
+    </item>
+    <item>
+      <title>Networking is fun: homelab on a student budget with WireGuard and DuckDNS</title>
+      <link>https://ahsan.foo/blog/networking-is-fun/</link>
+      <guid isPermaLink="true">https://ahsan.foo/blog/networking-is-fun/</guid>
+      <pubDate>Thu, 10 Dec 2026 12:00:00 GMT</pubDate>
+      <description>Homelabbing sounds like something you need a rack for. I run mine on a Raspberry Pi and an old laptop with WireGuard, DuckDNS, and port forwarding.</description>
+      <category>networking</category>
+      <category>homelab</category>
+    </item>
+    <item>
+      <title>AI replacement: will AI replace engineers, or become the great equalizer?</title>
+      <link>https://ahsan.foo/blog/ai-replacement/</link>
+      <guid isPermaLink="true">https://ahsan.foo/blog/ai-replacement/</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description>AI can do your whole job, and pretending it can't won't save you. I think it's the great equalizer: one person with an idea can now do the work of an entire team.</description>
+      <category>ai</category>
+      <category>jobs</category>
+      <category>software-engineering</category>
+    </item>
+    <item>
+      <title>Make Native Apps Great Again: Electron bloat and native rewrites</title>
+      <link>https://ahsan.foo/blog/bloat-is-everywhere/</link>
+      <guid isPermaLink="true">https://ahsan.foo/blog/bloat-is-everywhere/</guid>
+      <pubDate>Wed, 09 Dec 2026 12:00:00 GMT</pubDate>
+      <description>I'm tired of Electron apps eating 8GB of RAM to render a button. Now that AI makes native rewrites cheap, maybe C++ and Rust can be the default again.</description>
+      <category>native-apps</category>
+      <category>electron</category>
+      <category>performance</category>
+    </item>
+  </channel>
+</rss>
