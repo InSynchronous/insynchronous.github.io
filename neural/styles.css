@@ -2,15 +2,15 @@
    MNIST / NEURAL NETWORK — duotone storyboard
    ============================================================ */
 :root {
-  --bg: #080808;
-  --panel: #0b0b0b;
-  --line: #232323;
-  --line-soft: #171717;
-  --text: #f1f1f1;
-  --muted: #8b8b8b;
-  --dim: #555;
-  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bg: #0a0a0a;
+  --panel: #111111;
+  --line: #2a2a2a;
+  --line-soft: #1a1a1a;
+  --text: #fafafa;
+  --muted: #bdbdbd;
+  --dim: #909090;
+  --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+  --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -49,16 +49,16 @@ body {
 .brand h1 {
   margin: 0;
   font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
 }
 
 .brand p {
-  margin: 5px 0 0;
+  margin: 4px 0 0;
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: 0.08em;
   color: var(--dim);
 }
 
@@ -69,15 +69,15 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 32px;
-  padding: 0 13px;
+  height: 36px;
+  padding: 0 14px;
   border: 1px solid var(--line);
-  border-radius: 3px;
+  border-radius: 4px;
   background: transparent;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.14em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   cursor: pointer;
   transition: color .15s, border-color .15s, background .15s;
 }
@@ -125,8 +125,8 @@ body {
   gap: 10px;
   margin-bottom: 9px;
   font-family: var(--mono);
-  font-size: 7.5px;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   color: var(--dim);
 }
 .sec-head span:last-child { color: var(--muted); }
@@ -155,9 +155,9 @@ body {
   justify-content: center;
   pointer-events: none;
   font-family: var(--mono);
-  font-size: 8px;
-  letter-spacing: 0.24em;
-  color: #3d3d3d;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: var(--dim);
   transition: opacity .3s;
 }
 .pad-hint.hide { opacity: 0; }
@@ -168,8 +168,8 @@ body {
   gap: 8px;
   margin: 16px 0 8px;
   font-family: var(--mono);
-  font-size: 7px;
-  letter-spacing: 0.16em;
+  font-size: 11px;
+  letter-spacing: 0.1em;
   color: var(--dim);
 }
 .samples-head span:last-child { color: var(--muted); }
@@ -200,8 +200,8 @@ body {
   top: 3px;
   right: 4px;
   font-family: var(--mono);
-  font-size: 6px;
-  color: #444;
+  font-size: 10px;
+  color: var(--dim);
   pointer-events: none;
 }
 .sample.active .n { color: #fff; }
@@ -228,10 +228,10 @@ body {
 
 .pred-meta { display: flex; flex-direction: column; gap: 4px; padding-bottom: 2px; }
 .conf { display: flex; align-items: baseline; gap: 2px; font-family: var(--mono); }
-.conf strong { font-size: 16px; font-weight: 500; color: #fff; }
-.conf span { font-size: 8px; color: var(--muted); }
-.runner { font-family: var(--mono); font-size: 7px; letter-spacing: .06em; color: var(--dim); }
-#verdict { font-family: var(--mono); font-size: 7px; letter-spacing: .12em; color: var(--dim); }
+.conf strong { font-size: 18px; font-weight: 500; color: #fff; font-variant-numeric: tabular-nums; }
+.conf span { font-size: 11px; color: var(--muted); }
+.runner { font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--dim); }
+#verdict { font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--dim); }
 #verdict.high { color: #fff; }
 
 /* ---------------- stats ---------------- */
@@ -246,17 +246,18 @@ body {
 .stats span {
   display: block;
   font-family: var(--mono);
-  font-size: 6px;
-  letter-spacing: .12em;
+  font-size: 10px;
+  letter-spacing: .08em;
   color: var(--dim);
 }
 .stats b {
   display: block;
   margin-top: 4px;
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--text);
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -275,16 +276,16 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  height: 33px;
+  height: 36px;
   padding: 0 14px;
   border-bottom: 1px solid var(--line);
   font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: .12em;
+  font-size: 11px;
+  letter-spacing: .08em;
   color: var(--dim);
   white-space: nowrap;
 }
-.stage-head span:first-child { color: #fff; letter-spacing: .18em; }
+.stage-head span:first-child { color: #fff; letter-spacing: .12em; }
 
 .stage-body { position: relative; flex: 1; min-height: 0; }
 #story { display: block; width: 100%; height: 100%; }
@@ -300,9 +301,9 @@ body {
   margin: 0 auto;
   padding: 0 24px 18px;
   font-family: var(--mono);
-  font-size: 6.5px;
-  letter-spacing: .12em;
-  color: #444;
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--dim);
 }
 
 /* ---------------- responsive ---------------- */
