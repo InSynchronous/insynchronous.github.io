@@ -95,3 +95,46 @@ export function generateSitemap(paths, posts, extraPages = []) {
   }
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`
 }
+
+export function generateRss(posts) {
+  const published = posts.filter((p) => !p.draft)
+  const items = published
+    .map((p) => {
+      const url = `${SITE_URL}/blog/${p.slug}/`
+      const pubDate = new Date(`${p.date}T12:00:00Z`).toUTCString()
+      const categories = (p.tags || [])
+        .map((t) => `      <category>${escapeHtml(t)}</category>`)
+        .join('\n')
+      return [
+        '    <item>',
+        `      <title>${escapeHtml(p.title)}</title>`,
+        `      <link>${escapeHtml(url)}</link>`,
+        `      <guid isPermaLink="true">${escapeHtml(url)}</guid>`,
+        `      <pubDate>${escapeHtml(pubDate)}</pubDate>`,
+        `      <description>${escapeHtml(p.summary)}</description>`,
+        categories,
+        '    </item>',
+      ]
+        .filter(Boolean)
+        .join('\n')
+    })
+    .join('\n')
+
+  const latest = published[0]?.date
+    ? new Date(`${published[0].date}T12:00:00Z`).toUTCString()
+    : new Date().toUTCString()
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Ahsan Ahmed | Blog</title>
+    <link>${SITE_URL}/blog/</link>
+    <description>Writing on AI, C++, graphics programming, native desktop apps, and homelabbing by Ahsan Ahmed (InSynchronous).</description>
+    <language>en-us</language>
+    <lastBuildDate>${escapeHtml(latest)}</lastBuildDate>
+    <atom:link href="${SITE_URL}/rss.xml" rel="self" type="application/rss+xml" />
+${items}
+  </channel>
+</rss>
+`
+}

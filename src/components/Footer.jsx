@@ -46,6 +46,9 @@ export default function Footer() {
                 <li>
                   <Link to="/horn/">Gabriel&apos;s horn</Link>
                 </li>
+                <li>
+                  <a href="/rss.xml">RSS feed</a>
+                </li>
               </ul>
               <ul className="footer-links" aria-label="Elsewhere">
                 <li>

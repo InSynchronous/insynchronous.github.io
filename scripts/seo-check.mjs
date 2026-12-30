@@ -35,7 +35,7 @@ if (!robots.includes('Sitemap: https://ahsan.foo/sitemap.xml')) {
   fail('robots.txt missing sitemap directive')
 }
 
-for (const required of ['CNAME', '404.html', 'og-image.png', 'sitemap.xml', 'robots.txt', 'manifest.webmanifest']) {
+for (const required of ['CNAME', '404.html', 'og-image.png', 'sitemap.xml', 'rss.xml', 'llms.txt', 'robots.txt', 'manifest.webmanifest']) {
   if (!fs.existsSync(path.join(dist, required))) fail(`missing dist/${required}`)
 }
 if (readFile(path.join(dist, 'CNAME')).trim() !== 'ahsan.foo') fail('CNAME is not ahsan.foo')

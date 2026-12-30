@@ -14,15 +14,40 @@ export function getImageDimensions(src) {
   }
 }
 
+const PERSON_ID = `${SITE_URL}/#person`
+const WEBSITE_ID = `${SITE_URL}/#website`
+
 const AUTHOR = {
   '@type': 'Person',
+  '@id': PERSON_ID,
   name: SITE_NAME,
+  alternateName: ['InSynchronous', 'ahsan.foo'],
   url: `${SITE_URL}/`,
+  image: DEFAULT_IMAGE,
+  description:
+    'SF Bay Area engineer building STM32 flight computers, spacecraft simulations, C++ rendering engines, PCBs, and open-source software under the handle InSynchronous.',
   sameAs: [
     'https://github.com/InSynchronous',
     'https://www.linkedin.com/in/ahsan-ahmed-646664371/',
   ],
   jobTitle: 'Aerospace, Simulation, Robotics & Graphics Programmer',
+  knowsAbout: [
+    'Aerospace engineering',
+    'Flight computers',
+    'STM32',
+    'Embedded systems',
+    'PCB design',
+    'KiCad',
+    'Robotics',
+    'Orbital mechanics',
+    'Spacecraft simulation',
+    'C++',
+    'OpenGL',
+    'bgfx',
+    'Graphics programming',
+    'Verilog',
+    'FPGA',
+  ],
   email: 'me@ahsan.foo',
   address: {
     '@type': 'PostalAddress',
@@ -30,6 +55,25 @@ const AUTHOR = {
     addressRegion: 'CA',
     addressCountry: 'US',
   },
+}
+
+const AUTHOR_REF = {
+  '@type': 'Person',
+  '@id': PERSON_ID,
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+}
+
+function breadcrumbs(items) {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map(([name, item], i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item,
+    })),
+  }
 }
 
 const GAME_META = {
@@ -82,16 +126,19 @@ const GAME_META = {
 
 const STATIC_META = {
   '/': {
-    title: 'Ahsan Ahmed | Aerospace, Simulation, Robotics, Graphics Programming, Circuit design',
+    title: 'Ahsan Ahmed | Flight Computers, Simulation & C++ Graphics',
     description:
-      'Ahsan Ahmed works on aerospace, simulation, robotics, graphics programming, and circuit design in the SF Bay Area. Projects include OrbitalX, UltraHawk, Ballistic, and open-source software.',
+      'Ahsan Ahmed (InSynchronous) builds STM32 flight computers, spacecraft simulations, robotics, C++ graphics engines, and PCBs in the SF Bay Area. Projects include OrbitalX, UltraHawk, Ballistic, and RendrX.',
     jsonLd: [
       AUTHOR,
       {
         '@type': 'WebSite',
-        name: `${SITE_NAME} | Portfolio`,
+        '@id': WEBSITE_ID,
+        name: SITE_NAME,
+        alternateName: ['ahsan.foo', 'InSynchronous'],
         url: `${SITE_URL}/`,
-        author: { '@type': 'Person', name: SITE_NAME },
+        author: AUTHOR_REF,
+        publisher: AUTHOR_REF,
       },
     ],
   },
@@ -104,7 +151,7 @@ const STATIC_META = {
         '@type': 'Blog',
         name: `${SITE_NAME} | Blog`,
         url: `${SITE_URL}/blog/`,
-        author: { '@type': 'Person', name: SITE_NAME },
+        author: AUTHOR_REF,
         blogPost: posts
           .filter((p) => !p.draft)
           .map((p) => ({
@@ -115,6 +162,10 @@ const STATIC_META = {
             url: `${SITE_URL}/blog/${p.slug}/`,
           })),
       },
+      breadcrumbs([
+        ['Home', `${SITE_URL}/`],
+        ['Blog', `${SITE_URL}/blog/`],
+      ]),
     ],
   },
   '/projects': {
@@ -126,6 +177,7 @@ const STATIC_META = {
         '@type': 'CollectionPage',
         name: `${SITE_NAME} | Projects`,
         url: `${SITE_URL}/projects/`,
+        author: AUTHOR_REF,
         about: projects.map((p) => ({
           '@type': 'CreativeWork',
           name: p.title,
@@ -133,6 +185,10 @@ const STATIC_META = {
           url: `${SITE_URL}/projects/${p.slug}/`,
         })),
       },
+      breadcrumbs([
+        ['Home', `${SITE_URL}/`],
+        ['Projects', `${SITE_URL}/projects/`],
+      ]),
     ],
   },
   '/games': {
@@ -237,16 +293,26 @@ export function getRouteMeta(pathname) {
         jsonLd: [
           {
             '@context': 'https://schema.org',
-            '@type': 'BlogPosting',
-            headline: post.title,
-            description: post.summary,
-            datePublished: post.date,
-            dateModified: post.date,
-            author: { '@type': 'Person', name: SITE_NAME, url: `${SITE_URL}/` },
-            image: DEFAULT_IMAGE,
-            mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalFor(path) },
-            keywords: post.tags.join(', '),
-            url: canonicalFor(path),
+            '@graph': [
+              {
+                '@type': 'BlogPosting',
+                headline: post.title,
+                description: post.summary,
+                datePublished: post.date,
+                dateModified: post.date,
+                author: AUTHOR_REF,
+                publisher: AUTHOR_REF,
+                image: DEFAULT_IMAGE,
+                mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalFor(path) },
+                keywords: post.tags.join(', '),
+                url: canonicalFor(path),
+              },
+              breadcrumbs([
+                ['Home', `${SITE_URL}/`],
+                ['Blog', `${SITE_URL}/blog/`],
+                [post.title, canonicalFor(path)],
+              ]),
+            ],
           },
         ],
       }
@@ -271,14 +337,23 @@ export function getRouteMeta(pathname) {
         jsonLd: [
           {
             '@context': 'https://schema.org',
-            '@type': 'CreativeWork',
-            name: project.title,
-            description: project.description,
-            url: canonicalFor(path),
-            image,
-            codeRepository: project.url,
-            author: { '@type': 'Person', name: SITE_NAME, url: `${SITE_URL}/` },
-            keywords: project.tech.join(', '),
+            '@graph': [
+              {
+                '@type': 'CreativeWork',
+                name: project.title,
+                description: project.description,
+                url: canonicalFor(path),
+                image,
+                codeRepository: project.url,
+                author: AUTHOR_REF,
+                keywords: project.tech.join(', '),
+              },
+              breadcrumbs([
+                ['Home', `${SITE_URL}/`],
+                ['Projects', `${SITE_URL}/projects/`],
+                [project.title, canonicalFor(path)],
+              ]),
+            ],
           },
         ],
       }

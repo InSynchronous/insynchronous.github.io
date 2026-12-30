@@ -7,7 +7,7 @@ const specs = [
     detail: 'Aerospace, Simulation, Robotics, Graphics Programming, Circuit design',
   },
   { term: 'Base', detail: 'SF Bay Area' },
-  { term: 'Source', detail: 'Open source on GitHub' },
+  { term: 'Handle', detail: 'InSynchronous (GitHub)' },
 ]
 
 export default function About() {

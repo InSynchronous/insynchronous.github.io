@@ -100,7 +100,10 @@ const extraPages = server.getStaticAppPages()
 const sitemap = server.generateSitemap(paths, server.posts, extraPages)
 writeRoute('/sitemap.xml', sitemap, 'sitemap.xml')
 
+const rss = server.generateRss(server.posts)
+writeRoute('/rss.xml', rss, 'rss.xml')
+
 const robots = `User-agent: *\nAllow: /\n\nSitemap: ${'https://ahsan.foo'}/sitemap.xml\n`
 writeRoute('/robots.txt', robots, 'robots.txt')
 
-console.log(`prerendered ${rendered} routes, wrote 404.html, sitemap.xml, robots.txt`)
+console.log(`prerendered ${rendered} routes, wrote 404.html, sitemap.xml, rss.xml, robots.txt`)

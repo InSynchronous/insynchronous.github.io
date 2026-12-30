@@ -53,5 +53,5 @@ export async function render(url) {
 }
 
 export { getRouteMeta, getPrerenderPaths, getSecretPaths, getStaticAppPages, isKnownPath } from './src/seo/metadata'
-export { renderHead, generateSitemap } from './src/seo/head'
+export { renderHead, generateSitemap, generateRss } from './src/seo/head'
 export { posts } from './src/blog/posts'
