@@ -50,17 +50,17 @@ export default function BlogBackground() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
 
-    function draw(t) {
+    function draw() {
       ctx.clearRect(0, 0, w, h)
-      const gap = 30
-      const drift = window.scrollY * 0.04
+      const gap = 34
+      const drift = reduce ? 0 : window.scrollY * 0.04
       for (let y = -gap; y < h + gap; y += gap) {
         for (let x = -gap; x < w + gap; x += gap) {
           const jx = x + (hash(x * 0.37, y * 0.71) - 0.5) * gap * 0.85
           const jy = y + (hash(y * 0.53, x * 0.29) - 0.5) * gap * 0.85
-          const n = noise(jx * 0.011 + t * 0.025, (jy + drift) * 0.011 - t * 0.018)
-          const r = 0.4 + Math.pow(n, 1.6) * 3.1
-          const alpha = 0.03 + Math.pow(n, 1.4) * 0.32
+          const n = noise(jx * 0.011, (jy + drift) * 0.011)
+          const r = 0.45 + Math.pow(n, 1.6) * 2.9
+          const alpha = 0.03 + Math.pow(n, 1.4) * 0.28
           ctx.beginPath()
           ctx.arc(jx, jy, r, 0, Math.PI * 2)
           ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`
@@ -87,36 +87,31 @@ export default function BlogBackground() {
     }
 
     resize()
-    draw(0)
+    draw()
 
     let resizeTimer = 0
-    if (!reduce) {
-      let start = 0
-      let lastDraw = 0
-      const loop = (now) => {
-        if (!start) start = now
-        // ~30fps and no work while the tab is hidden.
-        if (!document.hidden && now - lastDraw >= 32) {
-          lastDraw = now
-          draw((now - start) / 1000)
-        }
-        raf = requestAnimationFrame(loop)
-      }
-      raf = requestAnimationFrame(loop)
+    const onScroll = () => {
+      if (reduce || raf) return
+      raf = requestAnimationFrame(() => {
+        raf = 0
+        draw()
+      })
     }
 
     const onResize = () => {
       clearTimeout(resizeTimer)
       resizeTimer = setTimeout(() => {
         resize()
-        draw(0)
+        draw()
       }, 150)
     }
+    window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize)
 
     return () => {
       cancelAnimationFrame(raf)
       clearTimeout(resizeTimer)
+      window.removeEventListener('scroll', onScroll)
       window.removeEventListener('resize', onResize)
     }
   }, [])

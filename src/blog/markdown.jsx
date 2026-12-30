@@ -2,6 +2,7 @@
 // everything is built from React elements, so raw HTML in posts is inert.
 // Supports: headings, paragraphs, bold, italic, inline code, links, images,
 // fenced code blocks, unordered/ordered lists, blockquotes, tables, hr.
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getImageMeta } from '../data/imageMeta'
 import { isKnownPath } from '../seo/metadata'
@@ -12,6 +13,64 @@ function slugify(text) {
     .replace(/[^a-z0-9\s-]/g, '')
     .trim()
     .replace(/\s+/g, '-')
+}
+
+function stripInlineFormatting(text) {
+  return text.replace(/[`*_]/g, '')
+}
+
+// eslint-disable-next-line react-refresh/only-export-components
+export function extractHeadings(text) {
+  const lines = text.replace(/\r\n/g, '\n').split('\n')
+  const headings = []
+  const usedIds = new Map()
+  let inCode = false
+  let n = 0
+
+  for (const line of lines) {
+    if (line.startsWith('```')) {
+      inCode = !inCode
+      continue
+    }
+    if (inCode) continue
+    const heading = /^(#{1,3})\s+(.*)$/.exec(line)
+    if (!heading) continue
+    const level = Math.min(Math.max(heading[1].length, 2), 3)
+    const raw = stripInlineFormatting(heading[2]).trim()
+    const base = slugify(raw) || `section-${n}`
+    const count = usedIds.get(base) || 0
+    usedIds.set(base, count + 1)
+    const id = count === 0 ? base : `${base}-${count + 1}`
+    headings.push({ id, text: raw, level })
+    n++
+  }
+
+  return headings
+}
+
+function CodeCopyButton({ code }) {
+  const [copied, setCopied] = useState(false)
+
+  async function onCopy() {
+    try {
+      await navigator.clipboard.writeText(code)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // Clipboard unavailable (insecure context or permission denied)
+    }
+  }
+
+  return (
+    <button
+      type="button"
+      className="md-copy-btn"
+      onClick={onCopy}
+      aria-label={copied ? 'Copied code' : 'Copy code'}
+    >
+      {copied ? 'Copied' : 'Copy'}
+    </button>
+  )
 }
 
 function renderInline(text, prefix) {
@@ -113,11 +172,15 @@ export default function Markdown({ text }) {
         i++
       }
       i++ // closing fence
+      const code = buf.join('\n')
       blocks.push(
         <figure className="md-code" key={key()}>
-          {lang && <figcaption>{lang}</figcaption>}
+          <figcaption className="md-code-head">
+            <span className="md-code-lang">{lang || 'code'}</span>
+            <CodeCopyButton code={code} />
+          </figcaption>
           <pre>
-            <code>{buf.join('\n')}</code>
+            <code>{code}</code>
           </pre>
         </figure>,
       )
@@ -130,13 +193,21 @@ export default function Markdown({ text }) {
       const level = heading[1].length
       // h1 is the post title; post bodies start at ## and map to h2.
       const Tag = `h${Math.min(Math.max(level, 2), 4)}`
-      const base = slugify(heading[2].replace(/[`*_]/g, '')) || `section-${n}`
+      const plain = stripInlineFormatting(heading[2]).trim()
+      const base = slugify(plain) || `section-${n}`
       const count = usedIds.get(base) || 0
       usedIds.set(base, count + 1)
       const id = count === 0 ? base : `${base}-${count + 1}`
       blocks.push(
         <Tag key={key()} id={id} className="md-heading">
           {renderInline(heading[2], `h${n}`)}
+          <a
+            href={`#${id}`}
+            className="md-heading-anchor"
+            aria-label={`Link to section ${plain}`}
+          >
+            #
+          </a>
         </Tag>,
       )
       i++

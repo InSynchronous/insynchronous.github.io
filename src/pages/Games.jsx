@@ -65,7 +65,7 @@ export default function Games() {
   return (
     <>
       <Navbar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="wrap">
           <Reveal immediate>
             <p className="kicker">

@@ -1,4 +1,3 @@
-import { useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import Navbar from '../components/Navbar'
 import Footer from '../components/Footer'
@@ -7,16 +6,19 @@ import { GITHUB_URL } from '../components/ContactModal'
 import { projects, toolkit } from '../data/projects'
 import { getImageMeta } from '../data/imageMeta'
 
+const counts = new Map(
+  toolkit.map(({ name }) => [
+    name,
+    projects.filter((p) => p.stack.includes(name)).length,
+  ]),
+)
+
 export default function ProjectsGallery() {
   const [params, setParams] = useSearchParams()
   const active = params.get('stack') || ''
   const list = active
     ? projects.filter((p) => p.stack.includes(active))
     : projects
-
-  useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [active])
 
   function pick(slug) {
     if (slug === active) setParams({})
@@ -26,7 +28,7 @@ export default function ProjectsGallery() {
   return (
     <>
       <Navbar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="wrap">
           <Reveal immediate>
             <h1 className="page-title">Project gallery</h1>
@@ -42,20 +44,26 @@ export default function ProjectsGallery() {
                 type="button"
                 className={`chip${active === '' ? ' active' : ''}`}
                 onClick={() => setParams({})}
+                aria-pressed={active === ''}
               >
-                all
+                <span>all</span>
+                <span className="chip-count">{projects.length}</span>
               </button>
-              {toolkit.map(({ name }) => (
-                <button
-                  key={name}
-                  type="button"
-                  className={`chip${active === name ? ' active' : ''}`}
-                  onClick={() => pick(name)}
-                  aria-pressed={active === name}
-                >
-                  {name}
-                </button>
-              ))}
+              {toolkit.map(({ name }) => {
+                const count = counts.get(name) || 0
+                return (
+                  <button
+                    key={name}
+                    type="button"
+                    className={`chip${active === name ? ' active' : ''}${count === 0 ? ' chip-empty' : ''}`}
+                    onClick={() => pick(name)}
+                    aria-pressed={active === name}
+                  >
+                    <span>{name}</span>
+                    <span className="chip-count">{count}</span>
+                  </button>
+                )
+              })}
             </div>
           </Reveal>
 

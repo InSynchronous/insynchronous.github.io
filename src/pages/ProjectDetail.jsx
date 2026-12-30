@@ -14,12 +14,13 @@ export default function ProjectDetail() {
 
   const dims = getImageMeta(project.image)
   const index = projects.findIndex((p) => p.slug === project.slug)
+  const prev = projects[(index - 1 + projects.length) % projects.length]
   const next = projects[(index + 1) % projects.length]
 
   return (
     <>
       <Navbar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="wrap">
           <Reveal immediate>
             <Link to="/projects/" className="back-link">
@@ -47,8 +48,7 @@ export default function ProjectDetail() {
               <article className="prose">
                 <p>{project.description}</p>
                 <p>
-                  Stack: {project.tech.join(' · ')}.{' '}
-                  <a href={project.url} target="_blank" rel="noreferrer">
+                  <a href={project.url} className="textlink" target="_blank" rel="noreferrer">
                     View source on GitHub <span aria-hidden="true">↗</span>
                   </a>
                 </p>
@@ -62,7 +62,15 @@ export default function ProjectDetail() {
                 </div>
                 <div className="spec-row">
                   <dt>Toolkit</dt>
-                  <dd>{project.stack.join(', ')}</dd>
+                  <dd>
+                    <div className="spec-toolkit-links">
+                      {project.stack.map((tag) => (
+                        <Link key={tag} to={`/projects/?stack=${encodeURIComponent(tag)}`}>
+                          {tag}
+                        </Link>
+                      ))}
+                    </div>
+                  </dd>
                 </div>
                 <div className="spec-row">
                   <dt>Repository</dt>
@@ -77,7 +85,11 @@ export default function ProjectDetail() {
           </div>
 
           <nav className="post-nav" aria-label="Project navigation">
-            <Link to={`/projects/${next.slug}`} className="post-nav-link post-nav-next">
+            <Link to={`/projects/${prev.slug}/`} className="post-nav-link">
+              <span className="post-nav-dir">← Previous project</span>
+              <span className="post-nav-title">{prev.title}</span>
+            </Link>
+            <Link to={`/projects/${next.slug}/`} className="post-nav-link post-nav-next">
               <span className="post-nav-dir">Next project →</span>
               <span className="post-nav-title">{next.title}</span>
             </Link>

@@ -65,7 +65,7 @@ export default function Horn() {
   return (
     <>
       <Navbar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="wrap">
           <Reveal immediate>
             <Link to="/" className="back-link">

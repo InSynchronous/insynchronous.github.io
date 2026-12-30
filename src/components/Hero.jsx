@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import Reveal from './Reveal'
 import ErrorBoundary from './ErrorBoundary'
-import Skills from './Skills'
 import { GITHUB_URL } from './ContactModal'
 import { CONTACT_EVENT } from '../utils/navigation'
 
@@ -106,6 +105,7 @@ export default function Hero() {
           </Suspense>
         </ErrorBoundary>
       )}
+      <div className="hero-scrim" aria-hidden="true" />
       <div className="wrap hero-inner" ref={innerRef}>
         <Reveal immediate>
           <p className="kicker">
@@ -127,7 +127,7 @@ export default function Hero() {
         </Reveal>
         <Reveal delay={0.24} immediate>
           <div className="hero-actions">
-            <a className="textlink" href="#projects">
+            <a className="btn-primary" href="#projects">
               View projects <span aria-hidden="true">→</span>
             </a>
             <Link to="/blog/" className="textlink textlink-muted">
@@ -149,7 +149,7 @@ export default function Hero() {
               <dd>15</dd>
             </div>
             <div>
-              <dt>Currently</dt>
+              <dt>Building</dt>
               <dd>
                 <a
                   href={`${GITHUB_URL}/OrbitalX`}
@@ -162,7 +162,6 @@ export default function Hero() {
             </div>
           </dl>
         </Reveal>
-        <Skills />
       </div>
     </section>
   )

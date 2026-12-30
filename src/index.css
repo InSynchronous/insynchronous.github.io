@@ -9,6 +9,10 @@
 :root {
   --bg: #0a0a0a;
   --bg-raised: #141414;
+  --surface: rgba(255, 255, 255, 0.03);
+  --surface-2: rgba(255, 255, 255, 0.06);
+  --overlay: rgba(5, 6, 7, 0.78);
+  --nav-bg: rgba(10, 10, 10, 0.9);
   --ink: #fafafa;
   --muted: #bdbdbd;
   --faint: #909090;
@@ -17,6 +21,12 @@
   --hover: rgba(255, 255, 255, 0.05);
   --accent: #ffffff;
   --accent-dim: rgba(255, 255, 255, 0.1);
+  --focus: #ffffff;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
   --sans: system-ui, -apple-system, "Segoe UI", Inter, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
@@ -31,20 +41,49 @@
 body {
   min-height: 100vh;
   background: var(--bg);
-  font-feature-settings: "tnum" 1, "ss01" 1;
+  font-feature-settings: "ss01" 1;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
 
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
 ::selection {
-  background: #fff;
-  color: #000;
+  background: var(--ink);
+  color: var(--bg);
 }
 
 :focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
   border-radius: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 300;
+  padding: 0.55rem 0.9rem;
+  background: var(--ink);
+  color: var(--bg);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  transform: translateY(-200%);
+  transition: transform 0.15s var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
 }
 
 ::-webkit-scrollbar {
@@ -67,8 +106,12 @@ html {
 }
 
 section[id],
-footer[id] {
-  scroll-margin-top: 4.5rem;
+footer[id],
+.md-heading,
+h2[id],
+h3[id],
+h4[id] {
+  scroll-margin-top: 5rem;
 }
 
 @media (prefers-reduced-motion: reduce) {

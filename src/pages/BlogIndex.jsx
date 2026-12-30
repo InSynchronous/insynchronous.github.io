@@ -8,7 +8,13 @@ import { posts, formatDate } from '../blog/posts'
 export default function BlogIndex() {
   const [params, setParams] = useSearchParams()
   const activeTag = (params.get('tag') || '').toLowerCase()
-  const allTags = [...new Set(posts.flatMap((p) => p.tags))].sort()
+  const tagCounts = new Map()
+  for (const p of posts) {
+    for (const t of p.tags) {
+      tagCounts.set(t, (tagCounts.get(t) || 0) + 1)
+    }
+  }
+  const allTags = [...tagCounts.keys()].sort()
   const list = activeTag
     ? posts.filter((p) => p.tags.includes(activeTag))
     : posts
@@ -17,7 +23,7 @@ export default function BlogIndex() {
     <>
       <BlogBackground />
       <Navbar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="wrap">
           <Reveal immediate>
             <p className="kicker">
@@ -37,8 +43,10 @@ export default function BlogIndex() {
               <Link
                 to="/blog/"
                 className={`chip${activeTag === '' ? ' active' : ''}`}
+                aria-current={activeTag === '' ? 'true' : undefined}
               >
-                all
+                <span>all</span>
+                <span className="chip-count">{posts.length}</span>
               </Link>
               {allTags.map((t) => (
                 <Link
@@ -47,7 +55,8 @@ export default function BlogIndex() {
                   className={`chip${activeTag === t ? ' active' : ''}`}
                   aria-current={activeTag === t ? 'true' : undefined}
                 >
-                  #{t}
+                  <span>#{t}</span>
+                  <span className="chip-count">{tagCounts.get(t)}</span>
                 </Link>
               ))}
             </div>

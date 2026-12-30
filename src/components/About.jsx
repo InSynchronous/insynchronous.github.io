@@ -6,7 +6,8 @@ const specs = [
     term: 'Focus',
     detail: 'Aerospace, Simulation, Robotics, Graphics Programming, Circuit design',
   },
-  { term: 'Currently', detail: 'OrbitalX spacecraft sim' },
+  { term: 'Base', detail: 'SF Bay Area' },
+  { term: 'Source', detail: 'Open source on GitHub' },
 ]
 
 export default function About() {
@@ -22,7 +23,7 @@ export default function About() {
         </Reveal>
 
         <div className="about-grid">
-          <Reveal delay={0.08} variant="left">
+          <Reveal delay={0.08}>
             <div className="prose">
               <p>
                 I&apos;m Ahsan Ahmed. I&apos;m 14 and live in the SF Bay Area.
@@ -44,7 +45,7 @@ export default function About() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.16} variant="right">
+          <Reveal delay={0.14}>
             <dl className="spec">
               {specs.map(({ term, detail }) => (
                 <div className="spec-row" key={term}>

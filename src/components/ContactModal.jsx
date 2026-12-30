@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 export const GITHUB_URL = 'https://github.com/InSynchronous'
 export const LINKEDIN_URL = 'https://www.linkedin.com/in/ahsan-ahmed-646664371/'
@@ -35,36 +35,82 @@ const socials = [
 ]
 
 export default function ContactModal({ open, onClose }) {
+  const dialogRef = useRef(null)
+  const triggerRef = useRef(null)
+  const [copied, setCopied] = useState(false)
+
   useEffect(() => {
-    if (!open) return
-    const onKey = (e) => {
-      if (e.key === 'Escape') onClose()
+    const dialog = dialogRef.current
+    if (!dialog) return
+
+    if (open) {
+      triggerRef.current = document.activeElement
+      if (!dialog.open && typeof dialog.showModal === 'function') {
+        dialog.showModal()
+      }
+      document.body.style.overflow = 'hidden'
+    } else {
+      if (dialog.open) dialog.close()
+      document.body.style.overflow = ''
+      const prev = triggerRef.current
+      if (prev && typeof prev.focus === 'function') {
+        prev.focus()
+      }
+      triggerRef.current = null
     }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+
     return () => {
-      document.removeEventListener('keydown', onKey)
       document.body.style.overflow = ''
     }
-  }, [open, onClose])
+  }, [open])
 
-  if (!open) return null
+  function handleBackdropClick(e) {
+    if (e.target === dialogRef.current) onClose()
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 1800)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
 
   return (
-    <div className="modal-overlay" onClick={onClose} role="dialog" aria-modal="true" aria-label="Get in touch">
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <button className="modal-close" onClick={onClose} aria-label="Close">
+    <dialog
+      ref={dialogRef}
+      className="modal-dialog"
+      aria-labelledby="contact-modal-title"
+      onCancel={(e) => {
+        e.preventDefault()
+        onClose()
+      }}
+      onClick={handleBackdropClick}
+    >
+      <div className="modal-inner">
+        <button type="button" className="modal-close" onClick={onClose} aria-label="Close contact dialog">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12" /></svg>
         </button>
         <p className="kicker">
           <span className="kicker-rule" />
           Contact
         </p>
-        <h2 className="modal-title">Get in touch</h2>
-        <p className="modal-subtitle">
-          The fastest way to reach me is email:{' '}
-          <a href={EMAIL_URL}>{EMAIL}</a>.
-        </p>
+        <h2 id="contact-modal-title" className="modal-title">Get in touch</h2>
+        <div className="modal-email-row">
+          <p className="modal-subtitle">
+            Fastest via email: <a href={EMAIL_URL}>{EMAIL}</a>
+          </p>
+          <button
+            type="button"
+            className="modal-copy-btn"
+            onClick={copyEmail}
+            aria-label={copied ? 'Email copied' : 'Copy email address'}
+          >
+            {copied ? 'Copied' : 'Copy email'}
+          </button>
+        </div>
         <div className="modal-socials">
           {socials.map(({ label, handle, url, icon, external }) => (
             <a
@@ -85,6 +131,6 @@ export default function ContactModal({ open, onClose }) {
           ))}
         </div>
       </div>
-    </div>
+    </dialog>
   )
 }

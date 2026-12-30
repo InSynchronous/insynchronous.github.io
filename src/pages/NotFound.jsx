@@ -6,7 +6,7 @@ export default function NotFound() {
   return (
     <>
       <Navbar />
-      <main className="page">
+      <main id="main" className="page">
         <div className="wrap" style={{ padding: '6rem 0' }}>
           <p className="kicker">
             <span className="kicker-rule" />
