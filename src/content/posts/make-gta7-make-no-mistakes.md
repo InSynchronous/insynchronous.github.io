@@ -25,7 +25,7 @@ Besides, the crazy thing is, watching XQC with 0 knowledge of how prompting work
 
 ## find car for mom
 
-My mom asked me to find her competitive deals on leasing/buying a certified pre-owned EV to capitalize off of their crippling depreciation today. My dad tried at first, but his laziness got the best of him and he just told ChatGPT to do it with his $20 plan. Except he used chat mode, not work mode, and doesn't even use codex (despite having access to it). He only uses his claude access for work. Well, I had a bunch of [DeepSeek](https://www.deepseek.com/) credits lying around from dilly-dallying around a while ago, and decided why not burn them.
+My mom asked me to find her competitive deals on leasing/buying a certified pre-owned EV to capitalize off of their crippling depreciation today. Well, I had a bunch of [DeepSeek](https://www.deepseek.com/) credits lying around from dilly-dallying around a while ago, and decided why not burn them.
 
 
 ### locating cars 
